@@ -782,7 +782,7 @@
         margin: 4px 0 2px;
       }
       .rank .gb i {
-        background: var(--deep);
+        background: light-dark(#00463c, #5fd0ae);
       }
       .rank .gb i.b {
         background: var(--coral);
@@ -1000,8 +1000,9 @@
       }
       .hero .who {
         padding: 10px 14px;
-        border-left: 4px solid var(--coral);
-        background: var(--soft);
+        border-left: 4px solid #ffb3a6;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
         border-radius: 8px;
         font-weight: 600;
       }
@@ -1182,7 +1183,7 @@
       <section id="quiz" class="wrap" aria-labelledby="quiz-h">
         <h2 class="big" id="quiz-h">질문 여섯 개로 나에게 맞는 학교 찾기</h2>
         <p class="intro">
-          진로 계획, 관심 분야, 통학 거리, 기숙사, 특목고 여부로 점수를 매겨 다섯
+          진로 계획, 관심 분야, 통학 거리, 기숙사, 특목고 여부와 광수중 선배 진학 기록으로 점수를 매겨 다섯
           곳을 보여 줍니다. 합격 가능성은 알려 주지 않습니다. 성적과 작년 합격선은
           진로 선생님과 꼭 상담하세요.
         </p>
@@ -1209,7 +1210,7 @@
           <p class="small">3명 이상 간 학교만 보여 줍니다. 막대의 진한 색은 2026년, 옅은 색은 2025년입니다. 학교 이름을 누르면 자세히 볼 수 있습니다. 전체는 아래 학교 정보에서 '선배 많이 간 순'으로 보입니다.</p>
         </section>
         <section id="schools" class="wrap" aria-labelledby="schools-h">
-          <h2 class="big" id="schools-h" tabindex="-1">광수중에서 지원할 수 있는 고등학교 <span id="ns"></span>곳</h2>
+          <h2 class="big" id="schools-h" tabindex="-1">광수중 학생이 볼 만한 고등학교 <span id="ns"></span>곳</h2>
           <p class="intro">
             광수중 선배가 최근 2년 동안 간 학교 전부와, 가까운 광주·하남·양평 학교,
             경기도의 마이스터고·과학고·외고·국제고·예술고를 모았습니다. 처음에는 선배가 많이
@@ -1394,12 +1395,15 @@
     <footer id="sources">
       <div class="wrap">
         <p style="margin: 0">
-          <b>출처와 한계</b> · 2026년 12월 18일 기준. 학교 정보는 해마다 바뀌니
+          <b>출처와 한계</b> · 2026년 12월 21일 기준. 학교 정보는 해마다 바뀌니
           원서 내기 전 학교 공지를 다시 보세요. 학과 이름은 나이스에 남은
           기록이라 지금은 없어진 학과가 섞여 있을 수 있습니다. 추천 결과는
-          거리와 관심사만으로 계산한 참고용입니다.
+          거리·관심사·선배 진학 기록으로 계산한 참고용입니다.
         </p>
         <ol>
+          <li>
+            광수중 진학 현황표(2025년·2026년 3학년, 학교 제공). 학교별 인원만 옮김
+          </li>
           <li>
             나이스 교육정보 개방 포털, 학교기본정보·학교학과정보 (<a
               href="https://open.neis.go.kr/"
@@ -1841,7 +1845,7 @@
           gwangju: { cm: "gjc", one: "광주시 일반고 중 하나뿐인 남학교" },
           kyunghwa: { cm: "gjc", one: "송정동 사립 여자 일반고. 4년제 진학률이 광주에서 높은 편(민간 집계)" },
           kheb: { cm: "gjc", one: "여자 특성화고. 비즈니스영어·경영정보·마케팅·공공행정 학과", tags: ["biz", "lang"] },
-          gjja: { cm: "gjst", one: "1952년 개교, 광주에서 가장 오래된 학교. 일반고 안에 직업 학과(조경 등)" },
+          gjja: { cm: "gjst", one: "광주에서 가장 오래된 학교(1952). 자율형 공립고로 표기되며, 일반고 안에 직업 학과(특성화학과)도 있음" },
           gwangnam: { cm: "nod", one: "2009년 개교한 남녀공학 일반고. 내신 관리에 유리하다는 후기" },
           taejeon: { cm: "nod", one: "2018년 개교한 태전지구 학교, 학생 약 980명" },
           chowol: { cm: "chowol", one: "퇴촌 옆 초월읍 학교. 퇴촌에서 학생 통학버스가 다님" },
@@ -1850,7 +1854,7 @@
           hanam: { cm: "hn", one: "하남 유일의 사립고. 기독교 학교" },
           namhan: { cm: "hn", one: "하남에서 가장 오래된 학교. 2026년부터 자율형 공립고" },
           shinjang: { cm: "hn", one: "국제화 교과 특성화 학교. 국제 계열 진학 희망자가 관심", tags: ["lang"] },
-          poongsan: { cm: "hn", one: "건축상을 받은 학교 건물, 독서 프로그램이 강점" },
+          poongsan: { cm: "hn", one: "2012년 개교한 덕풍·풍산 지역 일반고" },
           misa: { cm: "hn", one: "2014년 개교한 미사강변도시 학교" },
           msgb: { cm: "hn", one: "하남 첫 경기형 과학중점학교(과학·수학·정보 융합)", tags: ["sci"] },
           wirye: { cm: "hn", one: "위례신도시 학교. 하남 학교 중 퇴촌에서 가장 멂" },
@@ -2259,9 +2263,17 @@
               why.push(DORM[s.dorm] + (s.dorm === 1 ? " (확인 필요)" : ""));
             }
             if (a.dorm === "home" && s.km > 30) p -= 2;
-            if (s.x !== "공학") {
+            if (s.x === "남" || s.x === "여") {
               why.push(sexL[s.x]);
               if (a.me === "x") p -= 2;
+            }
+            if (goN(s) >= 3) {
+              p += 1;
+              why.push(`광수중 선배 2년간 ${goN(s)}명`);
+            }
+            if (s.eq) {
+              p -= 2;
+              why.push("평준화 지역이라 추첨 배정");
             }
             return { s, p, why };
           })
