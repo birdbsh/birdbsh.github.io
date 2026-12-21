@@ -1,0 +1,2336 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>광수중 3학년 고입 자료 모음</title>
+    <meta
+      name="claude:search"
+      content="중학생이 고등학교를 고를 때 쓰는 고입 도우미 웹앱이다. 몇 가지 질문에 답하면 맞는 학교를 추천하고, 주변 고등학교 20곳을 거리·지역·종류로 걸러 보며 관심 학교를 비교표로 나란히 볼 수 있다. 학교마다 메모를 남기고, 입시 일정까지 남은 날짜와 고입 용어 풀이도 볼 수 있다. 고교 선택 도우미, 고입 정보 모음."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0f1513);
+        --ink: light-dark(#14201c, #e7efe9);
+        --muted: light-dark(#4d5c56, #a7b5ae);
+        --line: light-dark(#d9e2dd, #2a3631);
+        --card: light-dark(#ffffff, #16201c);
+        --soft: light-dark(#f1f6f2, #18231f);
+        --deep: #00463c;
+        --lime: #e6f5c8;
+        --coral: light-dark(#c2412f, #ff8a76);
+        --acc: light-dark(#00695a, #7fd6c2);
+        --font:
+          "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui,
+          sans-serif;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.6 var(--font);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        overflow-x: clip;
+      }
+      a {
+        color: var(--acc);
+      }
+      .wrap {
+        width: min(100% - 32px, 1240px);
+        margin-inline: auto;
+      }
+      .skip {
+        position: absolute;
+        left: -999px;
+      }
+      .skip:focus {
+        left: 16px;
+        top: 16px;
+        z-index: 9;
+        background: #fff;
+        color: #000;
+        padding: 8px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--coral);
+        outline-offset: 2px;
+      }
+      .scroll {
+        overflow-x: auto;
+        display: flex;
+        gap: 2px;
+        white-space: nowrap;
+        scrollbar-width: thin;
+      }
+      .scroll a {
+        flex: none;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      /* 첫 화면 */
+      .top {
+        background: var(--deep);
+        color: #fff;
+      }
+      .top a {
+        color: var(--lime);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+        padding-block: 10px;
+        font-weight: 500;
+        flex-wrap: wrap;
+      }
+      .bar nav {
+        font-size: 15px;
+      }
+      .bar nav a {
+        color: #fff;
+        text-decoration: none;
+        padding: 10px 8px;
+        display: inline-block;
+        opacity: 0.9;
+      }
+      .bar nav a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 32px;
+        padding-block: 24px 40px;
+        align-items: start;
+      }
+      h1 {
+        font-size: clamp(32px, 4.4vw, 50px);
+        line-height: 1.08;
+        margin: 0 0 16px;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+      }
+      .hero p {
+        max-width: 60ch;
+        margin: 0 0 12px;
+        color: #e2ece7;
+      }
+      .go {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 6px;
+      }
+      .go a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 99px;
+        text-decoration: none;
+        font-weight: 700;
+        border: 1px solid #ffffff55;
+        color: #fff;
+      }
+      .go a.main {
+        background: var(--lime);
+        color: #10231d;
+        border-color: var(--lime);
+      }
+      .facts {
+        display: grid;
+        gap: 10px;
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .facts li {
+        border-top: 1px solid #ffffff33;
+        padding-top: 10px;
+      }
+      .facts b {
+        display: block;
+        color: var(--lime);
+        font-size: 19px;
+      }
+      .now {
+        background: var(--lime);
+        color: #10231d;
+        border-radius: 14px;
+        padding: 20px;
+      }
+      .now h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .dday {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 6px 0 10px;
+        padding: 12px 14px;
+        background: #10231d;
+        color: var(--lime);
+        border-radius: 10px;
+      }
+      .dday b {
+        font-size: 34px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .now .sub {
+        font-size: 14px;
+        margin: 0 0 8px;
+        color: #2c4239;
+      }
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .steps li {
+        display: grid;
+        grid-template-columns: 7.2em minmax(0, 1fr);
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid #10231d22;
+        font-size: 15px;
+      }
+      .steps .d {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .steps .past {
+        opacity: 0.5;
+      }
+      .steps .next {
+        font-weight: 700;
+      }
+      .now .foot {
+        font-size: 13px;
+        margin: 12px 0 0;
+        color: #2c4239;
+      }
+
+      section {
+        padding-block: 40px;
+      }
+      h2.big {
+        font-size: clamp(26px, 3vw, 34px);
+        line-height: 1.15;
+        margin: 0 0 8px;
+      }
+      .intro {
+        max-width: 70ch;
+        color: var(--muted);
+        margin: 0 0 18px;
+      }
+      .warn {
+        border-left: 4px solid var(--coral);
+        background: var(--soft);
+        padding: 12px 16px;
+        margin: 0 0 20px;
+        max-width: 80ch;
+        font-size: 15px;
+      }
+      .warn ul {
+        margin: 6px 0;
+        padding-left: 20px;
+      }
+      .warn p {
+        margin: 0 0 6px;
+      }
+      .totop {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 8;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 99px;
+        border: 2px solid #fff;
+        background: var(--deep);
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+        transition:
+          opacity 0.2s,
+          transform 0.2s,
+          visibility 0.2s;
+      }
+      .totop.show {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .totop {
+          transition: none;
+        }
+      }
+      .band {
+        background: var(--soft);
+        border-block: 1px solid var(--line);
+      }
+
+      /* 학교 찾기 질문 */
+      .quiz {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        gap: 18px 24px;
+      }
+      .quiz fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .quiz legend {
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 8px;
+        padding: 0;
+      }
+      .opt {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .opt label {
+        position: relative;
+      }
+      .opt input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .opt span {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: 15px;
+        cursor: pointer;
+      }
+      .opt input:checked + span {
+        background: var(--deep);
+        border-color: var(--deep);
+        color: #fff;
+      }
+      .opt input:focus-visible + span {
+        outline: 3px solid var(--coral);
+        outline-offset: 2px;
+      }
+      .qbtns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .btn {
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 16px;
+      }
+      .btn.main {
+        background: var(--deep);
+        border-color: var(--deep);
+        color: #fff;
+        font-weight: 700;
+      }
+      .result {
+        margin-top: 24px;
+        display: grid;
+        gap: 10px;
+      }
+      .result h3 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+      .pick {
+        display: grid;
+        grid-template-columns: 2.4em minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .pick .rk {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--acc);
+        text-align: center;
+      }
+      .pick h4 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .pick p {
+        margin: 2px 0 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .why {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .why li {
+        font-size: 13px;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+      }
+      .small {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 4px 0 0;
+      }
+
+      /* 학교 목록 */
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: end;
+        margin-bottom: 14px;
+      }
+      .tools fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .tools legend {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 4px;
+        padding: 0;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chips button,
+      .star {
+        font-size: 15px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+      }
+      .chips button[aria-pressed="true"] {
+        background: var(--deep);
+        border-color: var(--deep);
+        color: #fff;
+      }
+      label.search {
+        display: grid;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--muted);
+        flex: 1 1 220px;
+        max-width: 340px;
+      }
+      label.search input,
+      textarea {
+        font: inherit;
+        font-size: 16px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+      }
+      textarea {
+        width: 100%;
+        min-height: 72px;
+        padding: 10px 12px;
+        resize: vertical;
+      }
+      .count {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 4px 0 14px;
+      }
+      .count b {
+        color: var(--ink);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+        gap: 14px;
+      }
+      .school {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .school.fav {
+        border-color: var(--acc);
+        box-shadow: inset 0 0 0 1px var(--acc);
+      }
+      .school header {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: start;
+      }
+      .school h3 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.25;
+      }
+      .school .area {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 2px 0 0;
+      }
+      .km {
+        font-weight: 700;
+        color: var(--acc);
+      }
+      .star {
+        min-width: 44px;
+        padding: 0;
+        font-size: 20px;
+        line-height: 1;
+        flex: none;
+      }
+      .star[aria-pressed="true"] {
+        background: var(--deep);
+        color: var(--lime);
+        border-color: var(--deep);
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .pills li {
+        font-size: 13px;
+        padding: 2px 10px;
+        border-radius: 99px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+      }
+      .pills li.t {
+        background: var(--deep);
+        color: #fff;
+        border-color: var(--deep);
+      }
+      .pills li.v {
+        background: var(--coral);
+        color: #fff;
+        border-color: var(--coral);
+      }
+      .school ul.notes {
+        margin: 0;
+        padding-left: 1.1em;
+        font-size: 15px;
+      }
+      .school ul.notes li {
+        margin-bottom: 4px;
+      }
+      .meta {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0;
+      }
+      details.memo summary {
+        cursor: pointer;
+        font-size: 14px;
+        color: var(--acc);
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+      }
+      details.memo[data-has] summary::after {
+        content: " · 적어 둠";
+        color: var(--muted);
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 4px;
+      }
+      .links a,
+      .links .open {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 8px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        text-decoration: none;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .links a:hover {
+        border-color: var(--acc);
+      }
+      .school {
+        cursor: pointer;
+      }
+      .school:hover {
+        border-color: var(--acc);
+      }
+      .links .open {
+        font-weight: 700;
+        color: var(--acc);
+      }
+      dialog#sum {
+        width: min(100% - 24px, 620px);
+        max-height: min(88vh, 780px);
+        padding: 0;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+        color: var(--ink);
+      }
+      dialog#sum::backdrop {
+        background: rgb(0 0 0 / 0.45);
+      }
+      .sumhead {
+        position: sticky;
+        top: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 12px;
+        padding: 18px 20px 12px;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .sumhead h2 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 1.25;
+      }
+      .sumhead p {
+        margin: 4px 0 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .sumbody {
+        padding: 4px 20px 20px;
+      }
+      .sumbody .lead {
+        margin: 14px 0 0;
+        font-size: 16px;
+      }
+      .sumbody h3 {
+        font-size: 15px;
+        margin: 18px 0 4px;
+        color: var(--acc);
+      }
+      .sumbody p,
+      .sumbody ul {
+        margin: 0;
+        font-size: 15px;
+      }
+      .sumbody ul {
+        padding-left: 1.1em;
+      }
+      .sumbody li {
+        margin-bottom: 3px;
+      }
+      .sumbody .src {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .sumbody .past {
+        color: var(--muted);
+      }
+      .x {
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--soft);
+        color: var(--ink);
+        font-size: 18px;
+        flex: none;
+      }
+      .empty {
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        margin: 0;
+      }
+
+      /* 비교표 */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        background: var(--card);
+      }
+      th,
+      td {
+        text-align: start;
+        vertical-align: top;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 500;
+        background: var(--soft);
+      }
+      td b {
+        font-size: 16px;
+      }
+
+      /* 입시 방식 */
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 22px;
+      }
+      .cols h3 {
+        font-size: 18px;
+        margin: 0 0 6px;
+      }
+      .cols p {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      .flow {
+        display: grid;
+        gap: 8px;
+        margin-top: 22px;
+        padding: 0;
+        list-style: none;
+      }
+      .flow li {
+        display: grid;
+        grid-template-columns: 6.5em minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+      }
+      .flow span {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .flow i {
+        display: block;
+        border-radius: 6px;
+        background: var(--deep);
+        color: #fff;
+        font-style: normal;
+        font-size: 14px;
+        padding: 7px 10px;
+      }
+      .flow i.c {
+        background: var(--coral);
+      }
+      .check {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 4px;
+        max-width: 70ch;
+      }
+      .check label {
+        display: flex;
+        gap: 10px;
+        align-items: start;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+      .check input {
+        width: 22px;
+        height: 22px;
+        margin-top: 2px;
+        accent-color: var(--deep);
+        flex: none;
+      }
+      .prog {
+        height: 10px;
+        border-radius: 99px;
+        background: var(--line);
+        max-width: 420px;
+        margin: 6px 0 10px;
+        overflow: hidden;
+      }
+      .prog i {
+        display: block;
+        height: 100%;
+        background: var(--acc);
+        width: 0;
+      }
+
+      /* 용어 */
+      .words {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 10px;
+      }
+      .words details {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0 16px;
+      }
+      .words summary {
+        cursor: pointer;
+        font-weight: 700;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+      }
+      .words p {
+        margin: 0 0 14px;
+        font-size: 15px;
+      }
+
+      /* 자료 링크 */
+      .res {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 12px;
+      }
+      .res a {
+        display: block;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--card);
+      }
+      .res a b {
+        display: block;
+        color: var(--acc);
+        margin-bottom: 2px;
+      }
+      .res a span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      footer {
+        background: var(--deep);
+        color: #dce8e2;
+        padding-block: 28px 88px;
+        font-size: 14px;
+      }
+      footer a {
+        color: var(--lime);
+      }
+      footer ol {
+        padding-left: 1.2em;
+        margin: 8px 0 0;
+      }
+      footer li {
+        margin-bottom: 4px;
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bar nav {
+          width: 100%;
+          margin-inline: -8px;
+        }
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 14px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack td {
+          word-break: normal;
+        }
+        .stack tr {
+          grid-template-columns: minmax(0, 1fr);
+          display: grid;
+          padding-block: 10px;
+          border-bottom: 2px solid var(--line);
+        }
+        .stack td {
+          display: flow-root;
+          border: 0;
+          padding: 3px 0;
+          padding-inline-start: 6.5em;
+          text-align: start;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          float: inline-start;
+          width: 6em;
+          margin-inline-start: -6.5em;
+          white-space: normal;
+          color: var(--muted);
+          font-size: 13px;
+        }
+        .stack td:empty {
+          display: none;
+        }
+        .pick {
+          grid-template-columns: 2em minmax(0, 1fr);
+        }
+        .pick .star {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+    <script>
+      new MutationObserver(() => {
+        for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
+          let i = 0,
+            p = c;
+          while ((p = p.previousElementSibling)) i += p.colSpan;
+          c.dataset.l = c.closest("table").rows[0].cells[i]?.textContent || "";
+        }
+      }).observe(document, { childList: true, subtree: true });
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <div class="top">
+      <div class="wrap bar">
+        <span>광수중 고입 자료</span>
+        <nav class="scroll" aria-label="주요 메뉴">
+          <a href="#quiz">학교 찾기</a><a href="#schools">학교 20곳</a
+          ><a href="#compare">비교표</a><a href="#how">뽑는 방식</a
+          ><a href="#words">용어</a><a href="#links">공식 자료</a>
+        </nav>
+      </div>
+      <div class="wrap hero">
+        <div>
+          <h1 id="top-h" tabindex="-1">광주·하남 고등학교는 시험 없이 내신 성적으로 뽑습니다</h1>
+          <p>
+            광수중이 있는 경기 광주시와 옆 하남시는 '비평준화' 지역입니다.
+            추첨이 아니라 내가 고른 학교 한 곳에 원서를 내고, 그 학교가 중학교
+            내신으로 합격자를 정합니다. 그래서 어느 학교를 고르느냐가 가장
+            중요합니다.
+          </p>
+          <p>
+            질문 여섯 개에 답해 맞는 학교를 찾고, 마음에 드는 학교에 별표를 눌러
+            비교표로 나란히 보세요. 별표·메모·체크는 내 기기에만 저장됩니다.
+          </p>
+          <div class="go">
+            <a class="main" href="#quiz">나에게 맞는 학교 찾기</a
+            ><a href="#schools">학교 20곳 보기</a
+            ><a href="#compare">관심 학교 비교</a>
+          </div>
+          <ul class="facts">
+            <li>
+              <b>원서는 한 곳만</b>전기 학교(특성화고 등) 한 곳, 떨어지면 후기
+              학교(일반고) 한 곳. 두 곳에 동시에 내면 안 됩니다.
+            </li>
+            <li>
+              <b>특성화고는 11월, 먼저</b>특성화고에 붙으면 12월 일반고에는
+              원서를 낼 수 없습니다.
+            </li>
+          </ul>
+        </div>
+        <aside class="now" aria-labelledby="now-h">
+          <h2 id="now-h">2027학년도 경기도 고입 일정</h2>
+          <div class="dday" id="dday"></div>
+          <p class="sub" id="today"></p>
+          <ol class="steps" id="steps"></ol>
+          <p class="foot">
+            경기도교육청 「2027학년도 경기도 고등학교 입학전형
+            기본계획」(2026.3.)에서 옮겼습니다. 지금 2학년이면 내년 일정도
+            비슷한 달에 잡히지만, 정확한 날짜는 내년 3월쯤 나오는 새 계획으로
+            확인하세요.
+          </p>
+        </aside>
+      </div>
+    </div>
+
+    <main id="main">
+      <section id="quiz" class="wrap" aria-labelledby="quiz-h">
+        <h2 class="big" id="quiz-h">질문 여섯 개로 나에게 맞는 학교 찾기</h2>
+        <p class="intro">
+          진로 계획, 관심 분야, 통학 거리, 기숙사로 20곳에 점수를 매겨 다섯 곳을 보여
+          줍니다. 합격 가능성은 알려 주지 않습니다. 성적과 작년 합격선은 진로
+          선생님과 꼭 상담하세요.
+        </p>
+        <form id="qform">
+          <div class="quiz" id="qbox"></div>
+          <div class="qbtns">
+            <button class="btn main" type="submit">추천 학교 보기</button
+            ><button class="btn" type="button" id="qreset">다시 하기</button>
+          </div>
+        </form>
+        <div class="result" id="qres" aria-live="polite"></div>
+      </section>
+
+      <div class="band">
+        <section id="schools" class="wrap" aria-labelledby="schools-h">
+          <h2 class="big" id="schools-h">퇴촌에서 다니기 쉬운 고등학교 20곳</h2>
+          <p class="intro">
+            광주시 고등학교 9곳과 하남시 고등학교 10곳(공개 목록에서 확인한
+            전부), 그리고 가까운 양평군 양서고입니다. 학교 기본 정보는 나이스
+            교육정보 공개 자료(2026년 12월 조회)에서 가져왔습니다. 거리는
+            광수중에서 학교까지 지도 위 직선거리라 실제 길은 더 깁니다. 걸리는
+            시간은 '광수중에서 길찾기'로 확인하세요. 기숙사는 홈페이지에
+            기숙사 메뉴가 있는 한국애니고와 학생 후기로 알려진 양서고만
+            표시했습니다. 나머지 학교는 확인하지 못했으니 학교에 물어보세요. 학교 카드를 누르면 그 학교의 입시 요약이 열립니다.
+          </p>
+          <p class="warn">
+            광수중 졸업생이 학교별로 몇 명씩 갔는지는 공개 자료에 없습니다.
+            그래서 이 20곳은 '실제 진학 순위'가 아니라 '거리상 지원할 만한
+            학교'입니다. 담임·진로 선생님께 최근 진학 현황을 꼭 물어보세요.
+          </p>
+          <div class="tools">
+            <fieldset>
+              <legend>지역</legend>
+              <div class="chips" data-f="area"></div>
+            </fieldset>
+            <fieldset>
+              <legend>학교 종류</legend>
+              <div class="chips" data-f="type"></div>
+            </fieldset>
+            <fieldset>
+              <legend>학생 구성</legend>
+              <div class="chips" data-f="sex"></div>
+            </fieldset>
+            <fieldset>
+              <legend>정렬</legend>
+              <div class="chips" data-f="sort"></div>
+            </fieldset>
+            <fieldset>
+              <legend>보기</legend>
+              <div class="chips" data-f="fav"></div>
+            </fieldset>
+            <label class="search"
+              >학교 이름·학과 찾기<input
+                id="q"
+                type="search"
+                placeholder="예: 애니메이션, 미사, 간호"
+                autocomplete="off"
+            /></label>
+          </div>
+          <p class="count" id="count" aria-live="polite"></p>
+          <div class="grid" id="list"></div>
+        </section>
+      </div>
+
+      <section id="compare" class="wrap" aria-labelledby="cmp-h">
+        <h2 class="big" id="cmp-h">관심 학교 나란히 비교</h2>
+        <p class="intro">
+          학교 카드에서 별표(☆)를 누르면 여기에 모입니다. 두세 곳으로 좁힌 다음
+          부모님, 선생님과 같이 보세요.
+        </p>
+        <div id="cmp"></div>
+      </section>
+
+      <div class="band">
+        <section id="how" class="wrap" aria-labelledby="how-h">
+          <h2 class="big" id="how-h">
+            학교 종류별로 뽑는 시기와 방식이 다릅니다
+          </h2>
+          <p class="intro">
+            먼저 뽑는 '전기 학교'에 붙으면 나중에 뽑는 '후기 학교(일반고)'에는
+            지원할 수 없습니다. 아래는 2027학년도 원서 접수 시기입니다.
+          </p>
+          <ol class="flow" aria-label="원서 접수 시기 순서">
+            <li>
+              <span>8월 말</span
+              ><i class="c">과학고 원서 (경기과학고는 영재학교라 따로 뽑음)</i>
+            </li>
+            <li>
+              <span>10월 중순</span
+              ><i class="c">예술고·체육고·마이스터고 원서</i>
+            </li>
+            <li>
+              <span>11월 초·중순</span
+              ><i class="c">특성화고, 일반고 안의 직업 학과 원서</i>
+            </li>
+            <li>
+              <span>12월 초</span
+              ><i>광주·하남 일반고 원서, 외고·국제고·자사고 원서</i>
+            </li>
+            <li><span>1월 초</span><i>정원이 안 찬 학교 추가 모집</i></li>
+          </ol>
+          <div class="cols" style="margin-top: 28px">
+            <div>
+              <h3>광주·하남 일반고 (비평준화)</h3>
+              <p>
+                학교장이 직접 뽑습니다. 원서를 낸 학생 중에서 중학교 내신 성적
+                순으로 정원만큼 합격시킵니다. 교과 성적은 3학년 2학기 첫
+                정기시험까지 들어갑니다.
+              </p>
+              <p>
+                내신을 몇 학년 몇 %씩 넣는지는 학교마다 '입학전형 요강'에
+                있습니다. 가고 싶은 학교 홈페이지 공지에서 확인하세요.
+              </p>
+            </div>
+            <div>
+              <h3>특성화고 (직업 학과)</h3>
+              <p>
+                11월에 먼저 뽑습니다. 학교·학과마다 면접이나 실기를 보기도
+                합니다. 특별전형이 일반전형보다 먼저 열립니다.
+              </p>
+              <p>
+                붙으면 12월 일반고에는 원서를 낼 수 없으니, 특성화고와 일반고
+                사이에서 미리 마음을 정해야 합니다.
+              </p>
+            </div>
+            <div>
+              <h3>성남 등 평준화 지역 일반고</h3>
+              <p>
+                수원·성남·용인 같은 평준화 지역 고등학교에도 원서를 낼 수
+                있습니다. 다만 학교를 고르는 게 아니라 추첨으로 정해지고,
+                비평준화 지역 졸업생은 학생 수가 여유 있는 구역에 배정됩니다.
+                집에서 멀어질 수 있습니다.
+              </p>
+            </div>
+          </div>
+
+          <h3 style="margin: 32px 0 2px; font-size: 20px">
+            원서 내기 전 확인할 것
+          </h3>
+          <p class="small" id="ckcount"></p>
+          <div class="prog" aria-hidden="true"><i id="ckbar"></i></div>
+          <ul class="check" id="check"></ul>
+        </section>
+      </div>
+
+      <section id="words" class="wrap" aria-labelledby="words-h">
+        <h2 class="big" id="words-h">헷갈리는 고입 용어</h2>
+        <p class="intro">눌러서 뜻을 보세요.</p>
+        <div class="words" id="wordlist"></div>
+      </section>
+
+      <div class="band">
+        <section id="links" class="wrap" aria-labelledby="links-h">
+          <h2 class="big" id="links-h">공식 자료 바로가기</h2>
+          <p class="intro">모두 무료로 볼 수 있는 공공기관 누리집입니다.</p>
+          <div class="res" id="res"></div>
+        </section>
+      </div>
+    </main>
+    <button type="button" class="totop" id="totop" aria-label="맨 위로 가기">
+      ↑ 맨 위로
+    </button>
+    <dialog id="sum" aria-labelledby="sum-h"></dialog>
+
+    <footer id="sources">
+      <div class="wrap">
+        <p style="margin: 0">
+          <b>출처와 한계</b> · 2026년 12월 18일 기준. 학교 정보는 해마다 바뀌니
+          원서 내기 전 학교 공지를 다시 보세요. 학과 이름은 나이스에 남은
+          기록이라 지금은 없어진 학과가 섞여 있을 수 있습니다. 추천 결과는
+          거리와 관심사만으로 계산한 참고용입니다.
+        </p>
+        <ol>
+          <li>
+            나이스 교육정보 개방 포털, 학교기본정보·학교학과정보 (<a
+              href="https://open.neis.go.kr/"
+              >open.neis.go.kr</a
+            >) — 학교 설립·성별·주소·전화·홈페이지·학과
+          </li>
+          <li>
+            경기도교육청, 「2027학년도 경기도 고등학교 입학전형 기본계획」
+            2026.3. (<a
+              href="https://www.goe.go.kr/resource/goe/na/bbs_2430/2026/03/e88abfe2-8daa-494e-9cb8-a2d030225b45.pdf"
+              >PDF</a
+            >) — 일정, 비평준화 일반고 선발 방법, 이중지원 금지
+          </li>
+          <li>
+            경기도교육청, 「2027학년도 경기도 고등학교 평준화 학군 학생 배정
+            방안」 2026.8. (<a
+              href="https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/08/ccd2bf92-e155-4310-8849-1c988eadf4a3.pdf"
+              >PDF</a
+            >) — 광주·하남이 비평준화 지역이라는 근거
+          </li>
+          <li>
+            하남시청, 고등학교 현황 (<a
+              href="https://www.hanam.go.kr/www/contents.do?key=5967"
+              >hanam.go.kr</a
+            >)
+          </li>
+          <li>
+            학교 위치 좌표: © OpenStreetMap 기여자 (<a
+              href="https://www.openstreetmap.org/copyright"
+              >ODbL</a
+            >). 오포고는 학교 위치가 없어 도로 위치로 대신함
+          </li>
+          <li>
+            경인일보, 「'고교 없는' 광주 오포읍, 중학교도 신설」 2025.4.28. (<a
+              href="https://www.kyeongin.com/article/1737861"
+              >기사</a
+            >) — 오포고 신설
+          </li>
+          <li>
+            경기일보, 광주시 학생 통학버스 기사 2025.2.27. (<a
+              href="https://www.kyeonggi.com/article/20250227580085"
+              >기사</a
+            >) — 퇴촌~초월 노선. 검색 요약으로만 확인, 원문 미확인
+          </li>
+          <li>
+            오늘학교 아카데미, 경기 광주시 고교 (<a
+              href="https://academy.prompie.com/schools/high-school/list/by-region/city111/"
+              >민간 사이트</a
+            >) — 경화여고 4년제 진학률 1위 표기. 민간 집계라 확신 중간
+          </li>
+          <li>
+            입시 요약 창의 '조사한 특징': 학교알리미, 하남시 소식지, 경기일보·경인일보·지역내일 등 언론, 민간 학교정보 사이트의 집계와 학생 후기(2026년 12월 21일 검색). 민간 집계와 후기는 확신 낮음~중간이고, 출처는 항목마다 괄호로 적음
+          </li>
+        </ol>
+      </div>
+    </footer>
+
+    <script>
+      {
+        const HOME = { n: "광수중학교", la: 37.4730747, lo: 127.3194045 };
+        const S = [
+          {
+            id: "gwangju",
+            n: "광주고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "남",
+            y: 2001,
+            la: 37.4180765,
+            lo: 127.2649539,
+            ad: "경기 광주시 수하길19번길 43",
+            tel: "031-799-7110",
+            h: "https://gwangju-h.goegh.kr/gwangju-h/main.do",
+            tags: [],
+            notes: [
+              "이 목록의 광주시 고등학교 중 하나뿐인 남학교",
+              "2001년 개교한 공립 일반고",
+            ],
+          },
+          {
+            id: "kyunghwa",
+            n: "경화여자고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "사립",
+            x: "여",
+            y: 1978,
+            la: 37.4192948,
+            lo: 127.2644288,
+            ad: "경기 광주시 수하길11번길 43",
+            tel: "031-799-0500",
+            h: "https://kyunghwa-h.goegh.kr/kyunghwa-h/main.do",
+            tags: [],
+            notes: [
+              "사립 여자 일반고. 경화여중·경화여자EB고와 같은 주소",
+              "민간 사이트 집계로 광주시 고교 중 4년제 대학 진학률 1위(확신 중간)",
+            ],
+          },
+          {
+            id: "kheb",
+            n: "경화여자English Business고등학교",
+            s: "경화여자EB고",
+            a: "광주",
+            t: "특성화고",
+            f: "사립",
+            x: "여",
+            y: 2008,
+            la: 37.4192948,
+            lo: 127.2644288,
+            ad: "경기 광주시 수하길11번길 43",
+            tel: "031-799-0600",
+            h: "https://kheb-h.goegh.kr/kheb-h/main.do",
+            tags: ["biz"],
+            notes: [
+              "광주시의 여자 특성화고. 11월에 먼저 뽑음",
+              "학과 기록: 비즈니스영어과, 디지털경영정보과, 창업마케팅과, 공공행정사무과",
+            ],
+          },
+          {
+            id: "gjja",
+            n: "광주중앙고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 1952,
+            la: 37.4026172,
+            lo: 127.2579625,
+            ad: "경기 광주시 역동로63번길 1",
+            tel: "031-799-7400",
+            h: "https://gjja-h.goegh.kr/gjja-h/main.do",
+            tags: ["tech"],
+            jobs: 1,
+            notes: [
+              "1952년 개교, 목록에서 가장 오래된 학교",
+              "일반고지만 직업 학과(농업·기계·식품 계열) 기록이 있음. 학과는 11월 전기 전형이므로 지금 운영 학과를 학교에 확인",
+            ],
+          },
+          {
+            id: "gwangnam",
+            n: "광남고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2009,
+            la: 37.3849543,
+            lo: 127.2380983,
+            ad: "경기 광주시 회안대로 350-32",
+            tel: "031-761-8800",
+            h: "https://gwangnam-h.goegh.kr/gwangnam-h/main.do",
+            tags: [],
+            notes: ["2009년 개교한 공립 남녀공학 일반고"],
+          },
+          {
+            id: "taejeon",
+            n: "태전고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2018,
+            la: 37.3860217,
+            lo: 127.2336001,
+            ad: "경기 광주시 태전동로 38",
+            tel: "031-5182-0700",
+            h: "https://taejeon-h.goegh.kr/taejeon-h/main.do",
+            tags: [],
+            notes: ["2018년 개교. 태전지구 아파트 단지 쪽 학교"],
+          },
+          {
+            id: "chowol",
+            n: "초월고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2014,
+            la: 37.3876106,
+            lo: 127.2899098,
+            ad: "경기 광주시 초월읍 무들로 3-25",
+            tel: "031-737-9900",
+            h: "https://chowol-h.goegh.kr/chowol-h/main.do",
+            tags: [],
+            notes: [
+              "퇴촌 옆 초월읍에 있음",
+              "광주시 학생 통학버스에 퇴촌~초월 노선이 계획됐다는 보도가 있음(원문 미확인, 지금 운행 여부는 시청 확인)",
+            ],
+          },
+          {
+            id: "gonjiam",
+            n: "곤지암고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 1970,
+            la: 37.3469235,
+            lo: 127.3372047,
+            ad: "경기 광주시 곤지암읍 곤지암로 82",
+            tel: "031-762-6462",
+            h: "https://gonjiam-h.goegh.kr/gonjiam-h/main.do",
+            tags: ["biz", "art"],
+            jobs: 1,
+            notes: [
+              "1970년 개교, 곤지암읍",
+              "일반고지만 상업 계열 학과(IT콘텐츠·SW미디어·경영정보 등) 기록이 있음. 지금 운영 여부는 학교에 확인",
+            ],
+          },
+          {
+            id: "opo",
+            n: "오포고등학교",
+            a: "광주",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2026,
+            la: 37.3748271,
+            lo: 127.2291217,
+            ad: "경기 광주시 태성3로 35",
+            tel: "031-799-9800",
+            h: "https://opo-h.goegh.kr/opo-h/main.do",
+            tags: [],
+            notes: [
+              "2026년 3월 새로 문을 연 학교(오포읍 고산지구)",
+              "시설은 새것이지만 졸업생 진학 실적은 아직 없음",
+            ],
+          },
+          {
+            id: "hanam",
+            n: "하남고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "사립",
+            x: "공학",
+            y: 1972,
+            la: 37.5606335,
+            lo: 127.1858777,
+            ad: "경기 하남시 미사강변남로 39",
+            tel: "031-792-3083",
+            h: "https://hanam-h.goegh.kr/hanam-h/main.do",
+            tags: [],
+            notes: [
+              "하남시의 유일한 사립 고등학교(하남시청 목록 기준)",
+              "미사강변도시에 있음",
+            ],
+          },
+          {
+            id: "namhan",
+            n: "남한고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 1962,
+            la: 37.5363897,
+            lo: 127.2031734,
+            ad: "경기 하남시 신평로 25",
+            tel: "031-790-3800",
+            h: "https://namhan-h.goegh.kr/namhan-h/main.do",
+            tags: [],
+            notes: ["1962년 개교, 하남에서 가장 오래된 고등학교"],
+          },
+          {
+            id: "shinjang",
+            n: "신장고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2005,
+            la: 37.5435929,
+            lo: 127.2099532,
+            ad: "경기 하남시 신장동로 19",
+            tel: "031-796-3761",
+            h: "https://shinjang-h.goegh.kr/shinjang-h/main.do",
+            tags: [],
+            notes: ["하남 신장동 구도심에 있는 일반고"],
+          },
+          {
+            id: "poongsan",
+            n: "풍산고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2012,
+            la: 37.5509493,
+            lo: 127.1997801,
+            ad: "경기 하남시 덕풍서로 11",
+            tel: "031-790-0900",
+            h: "https://poongsan-h.goegh.kr/poongsan-h/main.do",
+            tags: [],
+            notes: ["2012년 개교, 덕풍·풍산 지역"],
+          },
+          {
+            id: "misa",
+            n: "미사고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2014,
+            la: 37.5703471,
+            lo: 127.1934875,
+            ad: "경기 하남시 미사강변한강로 210",
+            tel: "031-8026-8500",
+            h: "https://misa-h.goegh.kr/misa-h/main.do",
+            tags: [],
+            notes: ["미사강변도시 신도시 학교"],
+          },
+          {
+            id: "msgb",
+            n: "미사강변고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2016,
+            la: 37.5777303,
+            lo: 127.1838329,
+            ad: "경기 하남시 미사강변한강로 75",
+            tel: "031-8026-1400",
+            h: "https://msgb-h.goegh.kr/msgb-h/main.do",
+            tags: [],
+            notes: ["미사강변도시 신도시 학교"],
+          },
+          {
+            id: "wirye",
+            n: "위례고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2016,
+            la: 37.4766564,
+            lo: 127.1506998,
+            ad: "경기 하남시 위례순환로 323",
+            tel: "02-6966-1700",
+            h: "https://wirye-h.goegh.kr/wirye-h/main.do",
+            tags: [],
+            notes: [
+              "위례신도시. 서울 송파와 맞닿은 쪽이라 퇴촌에서는 가장 먼 편",
+            ],
+          },
+          {
+            id: "gamil",
+            n: "감일고등학교",
+            a: "하남",
+            t: "일반고",
+            f: "공립",
+            x: "공학",
+            y: 2021,
+            la: 37.5094172,
+            lo: 127.1601226,
+            ad: "경기 하남시 감일순환로 165",
+            tel: "02-480-7390",
+            h: "https://gamil-h.goegh.kr/gamil-h/main.do",
+            tags: [],
+            notes: ["2021년 개교한 감일지구 학교"],
+          },
+          {
+            id: "hanambiz",
+            n: "하남경영고등학교",
+            a: "하남",
+            t: "특성화고",
+            f: "공립",
+            x: "공학",
+            y: 1994,
+            la: 37.5383647,
+            lo: 127.2257878,
+            ad: "경기 하남시 대청로116번길 11",
+            tel: "031-795-6303",
+            h: "https://hanambiz-h.goegh.kr/hanambiz-h/main.do",
+            tags: ["biz", "art", "health"],
+            notes: [
+              "경영·사무 계열 특성화고. 11월에 먼저 뽑음",
+              "학과 기록: 금융회계과, 광고홍보디자인과, 디지털콘텐츠과, 보건간호과",
+            ],
+          },
+          {
+            id: "anigo",
+            n: "한국애니메이션고등학교",
+            a: "하남",
+            t: "특성화고",
+            f: "공립",
+            x: "공학",
+            y: 2000,
+            la: 37.5349204,
+            lo: 127.2274807,
+            ad: "경기 하남시 검단산로 223",
+            tel: "031-790-9031",
+            h: "https://anigo-h.goegh.kr/anigo-h/main.do",
+            tags: ["art"],
+            dorm: 2,
+            notes: [
+              "만화·애니메이션·게임 분야 특성화고",
+              "학과 기록: 애니메이션과, 만화창작과, 영상연출과, 컴퓨터게임제작과. 실기 전형 여부와 모집 지역은 요강 확인",
+            ],
+          },
+          {
+            id: "yangseo",
+            n: "양서고등학교",
+            a: "양평",
+            t: "일반고",
+            f: "사립",
+            x: "공학",
+            y: 1979,
+            la: 37.5475976,
+            lo: 127.3278786,
+            ad: "경기 양평군 양서면 상촌길 31-12",
+            tel: "031-770-1400",
+            h:
+              "https://search.naver.com/search.naver?query=" +
+              encodeURIComponent("양서고등학교 홈페이지"),
+            tags: [],
+            dorm: 1,
+            notes: [
+              "양평군 양서면, 팔당호 건너편 학교",
+              "학생 후기에 기숙사 생활이 나옴. 양평군 밖 학생의 지원 조건과 기숙사 입사 조건은 입학전형 요강으로 꼭 확인",
+              "나이스에 등록된 홈페이지 주소가 열리지 않아 링크는 검색 결과로 연결",
+            ],
+          },
+        ];
+        const toR = (d) => (d * Math.PI) / 180;
+        const dist = (a, b) => {
+          const R = 6371,
+            dl = toR(b.la - a.la),
+            dn = toR(b.lo - a.lo),
+            h =
+              Math.sin(dl / 2) ** 2 +
+              Math.cos(toR(a.la)) * Math.cos(toR(b.la)) * Math.sin(dn / 2) ** 2;
+          return 2 * R * Math.asin(Math.sqrt(h));
+        };
+        S.forEach((s) => {
+          s.km = Math.round(dist(HOME, s) * 10) / 10;
+          s.short = s.s || s.n.replace("고등학교", "고");
+        });
+        const FIELD = {
+          biz: "경영·사무·영어",
+          art: "만화·애니·디자인·콘텐츠",
+          health: "보건·간호",
+          tech: "기계·식품·농업",
+          music: "음악",
+          act: "연기·연극·영화",
+          sport: "스포츠·체육",
+        };
+        const DORM = { 2: "기숙사 있음", 1: "기숙사 있다고 알려짐" };
+        const ARTS = {
+          music: [
+            ["경기예술고", "공립, 부천", "https://ggart-h.goebc.kr/ggart-h/main.do"],
+            ["고양예술고", "사립, 고양", "https://goarts-h.goegy.kr/goarts-h/main.do"],
+            ["계원예술고", "사립, 성남 분당", "https://search.naver.com/search.naver?query=" + encodeURIComponent("계원예술고등학교 홈페이지")],
+          ],
+          sport: [
+            ["경기체육고", "공립, 수원", "https://ggpe-h.goesw.kr/ggpe-h/main.do"],
+          ],
+        };
+        ARTS.act = ARTS.music;
+
+        const store = {
+          get(k, d) {
+            try {
+              return JSON.parse(localStorage.getItem(k)) ?? d;
+            } catch (e) {
+              return d;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, JSON.stringify(v));
+            } catch (e) {}
+          },
+        };
+        let fav = new Set(
+          store
+            .get("gs-fav", [])
+            .map((v) => (S.find((s) => s.n === v || s.id === v) || {}).id)
+            .filter(Boolean),
+        );
+        let memo = store.get("gs-memo", {});
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+        const sexL = { 공학: "남녀공학", 남: "남학교", 여: "여학교" };
+        const mapU = (s) =>
+          "https://map.naver.com/p/search/" + encodeURIComponent(s.n);
+        const routeU = (s) =>
+          `https://map.kakao.com/link/from/${encodeURIComponent(HOME.n)},${HOME.la},${HOME.lo}/to/${encodeURIComponent(s.n)},${s.la},${s.lo}`;
+        const starBtn = (s) =>
+          `<button type="button" class="star" data-id="${s.id}" aria-pressed="${fav.has(s.id)}" aria-label="${esc(s.short)} 관심 학교${fav.has(s.id) ? "에서 빼기" : "로 표시"}">${fav.has(s.id) ? "★" : "☆"}</button>`;
+        const saveFav = () => store.set("gs-fav", [...fav]);
+
+        /* 걸러 보기 */
+        const F = {
+          area: ["전체", "광주", "하남", "양평"],
+          type: ["전체", "일반고", "특성화고"],
+          sex: ["전체", "공학", "남", "여"],
+          sort: ["가까운 순", "이름 순", "새 학교 순"],
+          fav: ["전체", "관심 학교만"],
+        };
+        const st = {
+          area: "전체",
+          type: "전체",
+          sex: "전체",
+          sort: "가까운 순",
+          fav: "전체",
+          q: "",
+        };
+        const lab = (v) =>
+          v === "공학"
+            ? "남녀공학"
+            : v === "남"
+              ? "남학교"
+              : v === "여"
+                ? "여학교"
+                : v;
+        document.querySelectorAll(".chips[data-f]").forEach((box) => {
+          const k = box.dataset.f;
+          box.innerHTML = F[k]
+            .map(
+              (v) =>
+                `<button type="button" aria-pressed="${st[k] === v}" data-v="${esc(v)}">${esc(lab(v))}</button>`,
+            )
+            .join("");
+          box.addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            st[k] = b.dataset.v;
+            box
+              .querySelectorAll("button")
+              .forEach((x) => x.setAttribute("aria-pressed", x === b));
+            drawList();
+          });
+        });
+        const q = document.getElementById("q");
+        q.addEventListener("input", () => {
+          st.q = q.value.trim();
+          drawList();
+        });
+        const hay = (s) =>
+          s.n +
+          s.short +
+          s.ad +
+          s.notes.join(" ") +
+          s.tags.map((t) => FIELD[t]).join(" ") +
+          s.t;
+        function rows() {
+          const r = S.filter(
+            (s) =>
+              (st.area === "전체" || s.a === st.area) &&
+              (st.type === "전체" || s.t === st.type) &&
+              (st.sex === "전체" || s.x === st.sex) &&
+              (st.fav === "전체" || fav.has(s.id)) &&
+              (!st.q || hay(s).includes(st.q)),
+          );
+          return r.sort(
+            st.sort === "이름 순"
+              ? (a, b) => a.short.localeCompare(b.short, "ko")
+              : st.sort === "새 학교 순"
+                ? (a, b) => b.y - a.y
+                : (a, b) => a.km - b.km,
+          );
+        }
+        function card(s) {
+          const m = memo[s.id] || "";
+          return `<article class="school${fav.has(s.id) ? " fav" : ""}" id="s-${s.id}">
+  <header><div><h3>${esc(s.short)}</h3><p class="area">${esc(s.ad)}</p></div>${starBtn(s)}</header>
+  <ul class="pills"><li class="${s.t === "특성화고" ? "v" : "t"}">${esc(s.t)}</li><li>${esc(s.f)}</li><li>${esc(sexL[s.x])}</li><li>${s.y}년 개교</li>${s.dorm ? `<li>${DORM[s.dorm]}</li>` : ""}</ul>
+  <p class="meta"><span class="km">광수중에서 직선 ${s.km}km</span> · 전화 ${esc(s.tel)}</p>
+  <ul class="notes">${s.notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+  <details class="memo"${m ? " data-has" : ""}><summary>내 메모</summary><label class="small" for="memo-${s.id}">설명회 날짜, 선배 이야기, 궁금한 점</label><textarea id="memo-${s.id}" data-id="${s.id}" maxlength="600">${esc(m)}</textarea></details>
+  <div class="links"><button type="button" class="open" data-id="${s.id}">입시 요약 보기</button><a href="${esc(s.h)}" target="_blank" rel="noopener">홈페이지·입학 공지</a><a href="${routeU(s)}" target="_blank" rel="noopener">광수중에서 길찾기</a><a href="${mapU(s)}" target="_blank" rel="noopener">지도</a></div>
+</article>`;
+        }
+        function drawList() {
+          const r = rows(),
+            list = document.getElementById("list");
+          document.getElementById("count").innerHTML =
+            `<b>${r.length}곳</b> 보는 중 · 관심 학교 ${fav.size}곳`;
+          list.innerHTML = r.length
+            ? r.map(card).join("")
+            : `<p class="empty">${st.fav !== "전체" && !fav.size ? "아직 별표한 학교가 없습니다. 카드의 ☆을 눌러 보세요." : "조건에 맞는 학교가 없습니다. 걸러 보기를 '전체'로 바꿔 보세요."}</p>`;
+        }
+        document.getElementById("list").addEventListener("input", (e) => {
+          const t = e.target;
+          if (!t.matches("textarea[data-id]")) return;
+          const v = t.value.trim();
+          v ? (memo[t.dataset.id] = t.value) : delete memo[t.dataset.id];
+          store.set("gs-memo", memo);
+          t.closest("details").toggleAttribute("data-has", !!v);
+          drawCmp();
+        });
+
+        /* 별표: 어디서 눌러도 같은 처리 */
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest(".star");
+          if (!b) return;
+          const id = b.dataset.id;
+          fav.has(id) ? fav.delete(id) : fav.add(id);
+          saveFav();
+          const inList = b.closest("#list"),
+            inRes = b.closest("#qres"),
+            inCmp = b.closest("#cmp");
+          drawList();
+          drawCmp();
+          if (lastPicks) drawPicks(lastPicks);
+          const sel = `.star[data-id="${id}"]`;
+          const nb =
+            (inList && document.querySelector("#list " + sel)) ||
+            (inRes && document.querySelector("#qres " + sel)) ||
+            (inCmp && document.querySelector("#cmp " + sel)) ||
+            document.querySelector("#list " + sel);
+          if (nb) nb.focus();
+          else if (inCmp) document.getElementById("cmp-h").focus?.();
+        });
+
+        /* 비교표 */
+        function drawCmp() {
+          const box = document.getElementById("cmp"),
+            r = S.filter((s) => fav.has(s.id)).sort((a, b) => a.km - b.km);
+          if (!r.length) {
+            box.innerHTML =
+              '<p class="empty">아직 별표한 학교가 없습니다. <a href="#schools">학교 20곳</a>이나 <a href="#quiz">학교 찾기</a>에서 ☆을 눌러 보세요.</p>';
+            return;
+          }
+          box.innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th scope="col">학교</th><th scope="col">거리(직선)</th><th scope="col">종류</th><th scope="col">설립·구성</th><th scope="col">개교</th><th scope="col">기숙사</th><th scope="col">특징</th><th scope="col">내 메모</th><th scope="col">빼기</th></tr></thead><tbody>${r.map((s) => `<tr><td><b>${esc(s.short)}</b><br><a href="${esc(s.h)}" target="_blank" rel="noopener">홈페이지</a> · <a href="${routeU(s)}" target="_blank" rel="noopener">길찾기</a></td><td>${s.km}km</td><td>${esc(s.t)}</td><td>${esc(s.f)} · ${esc(sexL[s.x])}</td><td>${s.y}년</td><td>${s.dorm ? DORM[s.dorm] : "미확인"}</td><td>${esc(s.notes[s.notes.length > 1 && s.notes[1].startsWith("학과") ? 1 : 0])}</td><td>${esc(memo[s.id] || "")}</td><td>${starBtn(s)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small">${r.length === 1 ? "한 곳만 골랐습니다. 비교하려면 한두 곳 더 별표해 보세요." : `${r.length}곳을 가까운 순으로 보여 줍니다.`}</p>`;
+        }
+
+        /* 학교 찾기 질문 */
+        const Q = [
+          {
+            k: "plan",
+            t: "고등학교 다음에는?",
+            o: [
+              ["univ", "대학 진학 중심"],
+              ["job", "기술 배워 일찍 취업"],
+              ["unsure", "아직 모르겠어요"],
+            ],
+          },
+          {
+            k: "field",
+            t: "관심 있는 분야는?",
+            o: [
+              ["none", "아직 없음"],
+              ["biz", "경영·사무·영어"],
+              ["art", "만화·애니·디자인·콘텐츠"],
+              ["health", "보건·간호"],
+              ["tech", "기계·식품·농업"],
+              ["music", "음악"],
+              ["act", "연기·연극·영화"],
+              ["sport", "스포츠·체육"],
+            ],
+          },
+          {
+            k: "me",
+            t: "나는",
+            o: [
+              ["m", "남학생"],
+              ["f", "여학생"],
+              ["x", "말하고 싶지 않음"],
+            ],
+          },
+          {
+            k: "far",
+            t: "통학 거리는?",
+            o: [
+              ["near", "가까운 곳이 좋아요"],
+              ["mid", "버스 한두 번은 괜찮아요"],
+              ["any", "멀어도 괜찮아요"],
+            ],
+          },
+          {
+            k: "dorm",
+            t: "기숙사는?",
+            o: [
+              ["want", "기숙사 있는 학교가 좋아요"],
+              ["home", "집에서 다니고 싶어요"],
+              ["any", "상관없어요"],
+            ],
+          },
+          {
+            k: "age",
+            t: "학교 분위기는?",
+            o: [
+              ["new", "새로 지은 학교"],
+              ["old", "역사 있는 학교"],
+              ["any", "상관없어요"],
+            ],
+          },
+        ];
+        const qbox = document.getElementById("qbox");
+        qbox.innerHTML = Q.map(
+          (g) =>
+            `<fieldset><legend>${esc(g.t)}</legend><div class="opt">${g.o.map(([v, l], i) => `<label><input type="radio" name="${g.k}" id="q-${g.k}-${v}" value="${v}"${i === g.o.length - 1 && g.k !== "field" && g.k !== "plan" ? "" : ""}><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`,
+        ).join("");
+        let lastPicks = null,
+          lastAns = null;
+        function artsNote(a) {
+          const L = a && ARTS[a.field];
+          if (!L) return "";
+          const kind = a.field === "sport" ? "체육고" : "예술고";
+          return `<div class="warn"><p><b>${esc(FIELD[a.field])}</b> 전문 학과는 이 20곳에 없습니다. 이 분야는 ${kind}(특수목적고)가 따로 뽑습니다. 경기도에서 확인한 ${kind}:</p><ul>${L.map(([n, d, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a> (${esc(d)})</li>`).join("")}</ul><p>2027학년도 예술·체육고 원서 기간(2026년 10월 12~15일)은 지났습니다. 지금 3학년이면 학교 홈페이지에서 추가 모집 공지를 확인하세요. 어떤 학과가 있는지는 학교마다 다르니 요강을 보세요. 일반고에 가도 동아리나 학교 밖 활동으로 이어 갈 수 있습니다. 아래 다섯 곳은 나머지 답으로 고른 학교입니다.</p></div>`;
+        }
+        function score(a) {
+          return S.map((s) => {
+            let p = 0;
+            const why = [];
+            if (
+              (a.me === "m" && s.x === "여") ||
+              (a.me === "f" && s.x === "남")
+            )
+              return null;
+            if (a.plan === "univ") {
+              if (s.t === "일반고") {
+                p += 3;
+                why.push("대학 진학 중심 일반고");
+              } else p -= 3;
+            }
+            if (a.plan === "job") {
+              if (s.t === "특성화고") {
+                p += 3;
+                why.push("취업 준비 특성화고");
+              } else if (s.jobs) {
+                p += 1;
+                why.push("일반고 안 직업 학과 기록");
+              }
+            }
+            if (a.field && a.field !== "none" && s.tags.includes(a.field)) {
+              p += 3;
+              why.push(FIELD[a.field] + " 학과");
+            }
+            if (a.far === "near") {
+              if (s.km <= 12) {
+                p += 3;
+                why.push("광수중에서 가까움");
+              } else if (s.km <= 20) p += 1;
+              else p -= 2;
+            }
+            if (a.far === "mid") {
+              if (s.km <= 20) {
+                p += 2;
+                why.push("통학 무난한 거리");
+              } else p -= 1;
+            }
+            if (a.dorm === "want" && s.dorm) {
+              p += s.dorm === 2 ? 3 : 2;
+              why.push(DORM[s.dorm] + (s.dorm === 1 ? " (확인 필요)" : ""));
+            }
+            if (a.dorm === "home" && s.dorm === 2) p -= 1;
+            if (a.age === "new" && s.y >= 2010) {
+              p += 1;
+              why.push(s.y + "년 개교");
+            }
+            if (a.age === "old" && s.y < 1990) {
+              p += 1;
+              why.push(s.y + "년 개교");
+            }
+            if (s.x !== "공학") {
+              why.push(sexL[s.x]);
+              if (a.me === "x") p -= 2;
+            }
+            return { s, p, why };
+          })
+            .filter(Boolean)
+            .sort((a, b) => b.p - a.p || a.s.km - b.s.km)
+            .slice(0, 5);
+        }
+        function drawPicks(p) {
+          document.getElementById("qres").innerHTML =
+            `<h3 id="qres-h" tabindex="-1">추천 학교 다섯 곳</h3>${artsNote(lastAns)}${p.map((r, i) => `<div class="pick"><span class="rk">${i + 1}</span><div><h4><a href="#s-${r.s.id}" data-jump="${r.s.id}">${esc(r.s.short)}</a></h4><p>${esc(r.s.t)} · ${esc(sexL[r.s.x])} · 직선 ${r.s.km}km</p><ul class="why">${r.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>${starBtn(r.s)}</div>`).join("")}<p class="small">마음에 드는 학교는 ☆을 눌러 비교표에 담으세요. 학교 이름을 누르면 자세한 정보로 갑니다.</p>`;
+        }
+        const form = document.getElementById("qform");
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const a = Object.fromEntries(new FormData(form));
+          const miss = Q.filter((g) => !a[g.k]);
+          if (miss.length) {
+            document.getElementById("qres").innerHTML =
+              `<p class="empty">아직 답하지 않은 질문이 있어요: ${miss.map((g) => esc(g.t)).join(", ")}</p>`;
+            return;
+          }
+          store.set("gs-quiz", a);
+          lastAns = a;
+          lastPicks = score(a);
+          drawPicks(lastPicks);
+          document.getElementById("qres-h").focus();
+        });
+        document.getElementById("qreset").addEventListener("click", () => {
+          form.reset();
+          lastPicks = lastAns = null;
+          document.getElementById("qres").innerHTML = "";
+          store.set("gs-quiz", null);
+        });
+        document.getElementById("qres").addEventListener("click", (e) => {
+          const a = e.target.closest("[data-jump]");
+          if (!a) return;
+          e.preventDefault();
+          st.area = st.type = st.sex = st.fav = "전체";
+          st.q = "";
+          q.value = "";
+          document
+            .querySelectorAll(".chips[data-f]")
+            .forEach((b) =>
+              b
+                .querySelectorAll("button")
+                .forEach((x) =>
+                  x.setAttribute(
+                    "aria-pressed",
+                    x.dataset.v === st[b.dataset.f],
+                  ),
+                ),
+            );
+          drawList();
+          const el = document.getElementById("s-" + a.dataset.jump);
+          el.scrollIntoView({ block: "start" });
+          el.querySelector(".star").focus({ preventScroll: true });
+        });
+        const savedQ = store.get("gs-quiz", null);
+        if (savedQ) {
+          Q.forEach((g) => {
+            const r = document.getElementById(`q-${g.k}-${savedQ[g.k]}`);
+            if (r) r.checked = true;
+          });
+          if (Q.every((g) => savedQ[g.k])) {
+            lastAns = savedQ;
+            lastPicks = score(savedQ);
+            drawPicks(lastPicks);
+          }
+        }
+
+        /* 맨 위로 */
+        const totop = document.getElementById("totop");
+        const onScroll = () =>
+          totop.classList.toggle("show", window.scrollY > 600);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+        totop.addEventListener("click", () => {
+          const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+          document.getElementById("top-h").focus({ preventScroll: true });
+        });
+
+        /* 일정 */
+        const E = [
+          ["2026-11-03", "2026-11-05", "특성화고 특별전형 원서"],
+          ["2026-11-12", "2026-11-13", "특성화고 일반전형 원서"],
+          ["2026-11-23", null, "특성화고 일반전형 합격 발표"],
+          [
+            "2026-12-04",
+            "2026-12-10",
+            "광주·하남 일반고 원서 (외고·자사고도 이때)",
+          ],
+          ["2026-12-14", null, "광주·하남 일반고 합격 발표"],
+          ["2026-12-29", null, "외고·국제고·자사고 최종 발표"],
+          ["2027-01-07", "2027-01-12", "정원 안 찬 학교 추가 모집 원서"],
+          ["2027-01-14", null, "추가 모집 합격 발표"],
+        ];
+        const pd = (s) => {
+          const [y, m, d] = s.split("-").map(Number);
+          return new Date(y, m - 1, d);
+        };
+        const now = new Date(),
+          t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const fmt = (s) => {
+          const d = pd(s);
+          return `${d.getMonth() + 1}.${d.getDate()}.`;
+        };
+        const nx = E.find(([a, b]) => pd(b || a) >= t0);
+        document.getElementById("today").textContent =
+          `오늘 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 기준. 흐린 줄은 지난 일정입니다.`;
+        const dd = document.getElementById("dday");
+        if (nx) {
+          const n = Math.round((pd(nx[0]) - t0) / 864e5);
+          dd.innerHTML =
+            n > 0
+              ? `<b>D-${n}</b><span>${esc(nx[2])}</span>`
+              : `<b>진행 중</b><span>${esc(nx[2])}</span>`;
+        } else
+          dd.innerHTML =
+            "<span>2027학년도 일정이 모두 끝났습니다. 2028학년도 계획은 경기도교육청 발표를 기다려 주세요.</span>";
+        document.getElementById("steps").innerHTML = E.map((e) => {
+          const [a, b, l] = e,
+            past = pd(b || a) < t0,
+            cls = e === nx ? "next" : past ? "past" : "";
+          return `<li class="${cls}"><span class="d">${fmt(a)}${b ? "~" + fmt(b) : ""}</span><span>${esc(l)}</span></li>`;
+        }).join("");
+
+        /* 체크리스트 */
+        const C = [
+          "가고 싶은 학교 2~3곳을 별표로 골라 비교표로 봤다",
+          "각 학교 홈페이지에서 올해 입학전형 요강(내신 반영 방법, 정원)을 읽었다",
+          "작년 합격선이나 경쟁률을 진로 선생님께 물어봤다",
+          "특성화고를 지원할지 11월 전에 정했다",
+          "광수중(또는 집)에서 학교까지 통학 시간을 길찾기로 확인했다",
+          "학교 설명회나 입학 상담 날짜를 달력에 적었다",
+          "원서 접수 기간과 서류를 담임 선생님과 확인했다",
+        ];
+        let ck = store.get("gs-check", []);
+        const cl = document.getElementById("check");
+        cl.innerHTML = C.map(
+          (c, i) =>
+            `<li><label><input type="checkbox" id="ck${i}" ${ck.includes(i) ? "checked" : ""}><span>${esc(c)}</span></label></li>`,
+        ).join("");
+        const ckDraw = () => {
+          document.getElementById("ckcount").textContent =
+            `${C.length}개 중 ${ck.length}개 확인 (이 기기에만 저장)`;
+          document.getElementById("ckbar").style.width =
+            (ck.length / C.length) * 100 + "%";
+        };
+        cl.addEventListener("change", (e) => {
+          const i = +e.target.id.slice(2);
+          ck = e.target.checked
+            ? [...new Set([...ck, i])]
+            : ck.filter((x) => x !== i);
+          store.set("gs-check", ck);
+          ckDraw();
+        });
+        ckDraw();
+
+        /* 용어 */
+        const W = [
+          [
+            "비평준화",
+            "학교가 직접 학생을 뽑는 지역. 내가 학교 한 곳을 골라 원서를 내고, 그 학교가 내신 순으로 합격자를 정합니다. 광주·하남·양평이 여기에 해당합니다.",
+          ],
+          [
+            "평준화",
+            "교육청이 성적으로 일반고 입학 대상자를 뽑은 뒤, 학생이 적어 낸 희망 순서를 반영해 추첨으로 학교를 정하는 지역. 경기도에서는 수원·성남·용인 등 9개 학군입니다.",
+          ],
+          [
+            "내신",
+            "중학교 성적과 출결 등을 점수로 바꾼 것. 경기도 고입은 200점 만점으로 계산하고, 3학년 2학기 첫 정기시험까지 들어갑니다. 학년별 반영 비율은 학교 요강에 있습니다.",
+          ],
+          [
+            "전기 학교·후기 학교",
+            "먼저 뽑는 학교(과학고·예고·체고·마이스터고·특성화고)가 전기, 나중에 뽑는 일반고·외고·자사고가 후기입니다. 전기에 붙으면 후기에 지원할 수 없습니다.",
+          ],
+          [
+            "특성화고",
+            "직업 기술을 배우는 고등학교. 졸업 후 취업도 대학 진학도 할 수 있습니다. 11월에 일반고보다 먼저 뽑습니다.",
+          ],
+          [
+            "일반고 특성화학과",
+            "일반고 안에 따로 있는 직업 학과. 일반 과정과 달리 특성화고처럼 11월에 뽑습니다.",
+          ],
+          [
+            "입학전형 요강",
+            "학교별 입시 설명서. 모집 인원, 내신 반영 방법, 동점자 처리, 제출 서류가 적혀 있고 보통 가을에 학교 홈페이지에 올라옵니다.",
+          ],
+          [
+            "이중지원",
+            "두 학교에 동시에 원서를 내는 것. 금지되어 있고, 걸리면 합격이 취소될 수 있습니다. 추가 모집 때도 마찬가지입니다.",
+          ],
+          [
+            "추가 모집",
+            "정원이 다 차지 않은 학교가 1월 초에 한 번 더 뽑는 것. 떨어졌거나 아직 학교가 정해지지 않았다면 이때 지원할 수 있습니다.",
+          ],
+          [
+            "자기주도학습전형",
+            "외고·국제고·자사고가 쓰는 방식. 1단계 영어 내신과 출결, 2단계 면접 등으로 뽑습니다.",
+          ],
+        ];
+        document.getElementById("wordlist").innerHTML = W.map(
+          ([t, d]) =>
+            `<details><summary>${esc(t)}</summary><p>${esc(d)}</p></details>`,
+        ).join("");
+
+        /* 공식 자료 */
+        const R = [
+          [
+            "학교알리미",
+            "https://www.schoolinfo.go.kr/",
+            "학교별 학생 수, 졸업생 진로(일반고·특성화고 비율), 학교 평가를 볼 수 있는 국가 공시 사이트. 학교 이름으로 검색",
+          ],
+          [
+            "경기도교육청 고입 기본계획 (PDF)",
+            "https://www.goe.go.kr/resource/goe/na/bbs_2430/2026/03/e88abfe2-8daa-494e-9cb8-a2d030225b45.pdf",
+            "2027학년도 전체 일정과 학교 종류별 선발 방법 원문",
+          ],
+          [
+            "경기도광주하남교육지원청",
+            "https://www.goegh.kr/",
+            "광주·하남 지역 고입 설명회, 진학 안내 공지",
+          ],
+          [
+            "하이파이브 (직업계고 포털)",
+            "https://www.hifive.go.kr/",
+            "특성화고·마이스터고 학과와 취업 정보 검색",
+          ],
+          [
+            "커리어넷",
+            "https://www.career.go.kr/",
+            "진로 적성검사, 학과·직업 정보. 학교 고르기 전에 해 보면 좋음",
+          ],
+          [
+            "광수중학교 홈페이지",
+            "https://gwangsu-m.goegh.kr/gwangsu-m/main.do",
+            "학교 진로 안내, 가정통신문",
+          ],
+        ];
+        document.getElementById("res").innerHTML = R.map(
+          ([t, u, d]) =>
+            `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span></a>`,
+        ).join("");
+
+        /* 학교 입시 요약 창 */
+        const dlg = document.getElementById("sum");
+        const PER = {
+          gwangju: "남학생만 뽑습니다. 광주시 일반고 중 남학교는 여기 한 곳입니다.",
+          kyunghwa: "여학생만 뽑습니다. 같은 캠퍼스의 경화여자EB고(특성화고)와는 원서 시기와 방식이 다릅니다.",
+          kheb: "여학생만 뽑습니다. 같은 캠퍼스의 경화여고(일반고)와 헷갈리지 마세요. 이곳은 11월 전기 전형입니다.",
+          gjja: "직업 학과(농업·기계·식품 계열 기록)는 11월 전기 전형, 일반 과정은 12월 후기 전형으로 따로 뽑습니다. 둘 중 하나만 낼 수 있습니다. 지금 운영 학과는 학교에 확인하세요.",
+          gonjiam: "상업 계열 학과 기록이 있습니다. 직업 학과가 지금도 있다면 11월 전기, 일반 과정은 12월 후기로 따로 뽑습니다. 학교에 확인하세요.",
+          opo: "2026년에 문을 연 학교라 작년 합격선 같은 비교 자료가 거의 없습니다. 지원 현황은 진로 선생님이나 광주하남교육지원청에 물어보세요.",
+          chowol: "퇴촌에서 가까운 편입니다. 퇴촌~초월 통학버스는 보도만 있고 지금 운행 여부는 미확인입니다.",
+          wirye: "목록에서 광수중과 가장 먼 학교 중 하나입니다. 통학 시간을 길찾기로 먼저 확인하세요.",
+          hanambiz: "학과마다 정원과 전형이 다를 수 있습니다. 금융회계·디자인·콘텐츠·보건간호 중 어느 학과로 낼지 먼저 정하세요.",
+          anigo: "실기 전형이 있는지, 경기도 밖이나 다른 시·군 학생을 어떻게 뽑는지는 이 페이지에서 확인하지 못했습니다. 요강을 꼭 보세요. 기숙사 메뉴가 홈페이지에 있습니다.",
+          yangseo: "양평군도 비평준화 지역이라 학교가 내신으로 뽑습니다. 양평군 밖 학생이 지원할 수 있는지, 기숙사 입사 조건은 무엇인지 요강으로 꼭 확인하세요.",
+        };
+        const FEAT = {
+          gwangju: [["시의 교육과정 특성화 육성사업 지원으로 진로 멘토링·전문직업 체험 프로그램을 운영한다는 보도", "문화일보, 시기 미확인"]],
+          kyunghwa: [["33학급, 학급당 약 29명, 방과후 프로그램 15개", "민간 학교정보 사이트 집계, 확신 중간"], ["4년제 대학 진학률 52.4%, 2026학년도 서울대 수시 합격 3명으로 표기", "민간 집계, 확신 중간"]],
+          gjja: [["2025년 12월 '조경과 실습기자재' 구입 공고가 있어 조경 관련 학과가 운영 중인 것으로 보임", "입찰공고 목록, 확신 중간"], ["생명과학관 실습실 환경개선공사 공고", "입찰공고 목록"]],
+          gwangnam: [["학생 후기: 내신 관리에 유리하다는 평 / 선생님마다 차이가 크고 생기부 관리가 아쉽다는 평", "민간 사이트 후기, 표본 적음"]],
+          taejeon: [["학생 977명(남 459, 여 518), 교원 72명, 교원 1인당 학생 15.8명", "학교알리미"], ["학생 후기: 새 학교라 시설이 깨끗함 / 학급당 학생이 많고 운동장이 좁다는 평", "민간 사이트 후기"]],
+          chowol: [["농어촌 지역 학교로 표시됨. 대학 농어촌전형은 거주 요건도 있어 자격은 따로 확인", "민간 사이트, 확신 중간"], ["학생·학부모 후기: 시설이 깔끔하다는 평 / 정시 준비가 어렵다는 평", "민간 사이트 후기"]],
+          gonjiam: [["학생 434명, 18학급, 학급당 24명, 교사 36명. 작은 학교", "민간 집계, 확신 중간"], ["4년제 대학 38.9%, 전문대 28.1% 진학으로 표기", "민간 집계, 확신 중간"]],
+          opo: [["일반 30학급, 특수 3학급 규모로 계획된 학교", "경인일보 2025"], ["2026년 3월 제1회 입학식. 오포 지역 원거리 통학을 줄이려고 세운 학교", "아주경제 2026.3"]],
+          hanam: [["1963년 기독학원에서 시작한 기독교 사립학교. 인성과 학력, 진학을 함께 강조", "지역내일 2021"]],
+          namhan: [["자율형 공립고 2.0으로 선정돼 2026학년도부터 5년간 운영. 연 약 2억 원 지원", "하남시 소식지, 경기일보 2025"], ["학생이 설계하는 '융합수업 창작소', AI·디지털 선도학교, 아침독서 '리케이온' 운영", "지역 언론 2026"]],
+          shinjang: [["국제화 교과 특성화 학교. 하남에 외고가 없어 국제 계열 진학을 노리는 학생들이 관심", "지역내일 2021"], ["고교학점제 연구학교 운영 경험", "지역내일 2021"], ["학생 후기: 시설·급식 만족, 수시 지도에 강점 / 수능 대비는 약하다는 평", "민간 사이트 후기"]],
+          poongsan: [["건축 디자인상을 받은 학교 건물", "지역내일 2021"], ["하남 첫 전자도서관, 독서·토론·필사 프로그램", "지역내일 2021"]],
+          msgb: [["하남 첫 경기형 과학중점학교(2025.7. 지정). 5년간 과학·수학·정보 융합 교육과정과 산·학·연 연계 프로그램", "경기일보, 하남시 소식지"]],
+          wirye: [["분반담임제 운영학교로 지정", "민간 위키, 확신 낮음"], ["학생 후기: 교우관계와 분위기가 좋다는 평 / 내신 따기 어렵다는 평", "민간 사이트 후기"]],
+          gamil: [["학생 890명(남 478, 여 412), 교원 1인당 학생 13.7명", "학교알리미 2026"], ["학생 후기: 급식 만족도가 높다는 평", "민간 사이트 후기"]],
+          hanambiz: [["지역연계 상생형 특성화고로 전환, 2026년부터 특화 교육. 취업과 진학 두 길을 함께 연다는 목표", "하남시 소식지, 언론 2026"], ["보건간호과는 경기도의료원 의정부병원과 협약한 현장 수업(캡스톤디자인)을 함", "언론 2026.6"]],
+          anigo: [["진로적성 특별전형은 1차 생활기록부·자기소개서·계획서, 2차 실기·면접으로 뽑은 사례가 있음", "지역내일 2019, 올해 방식은 요강 확인"], ["성적과 실기를 보고 뽑는 학교로 분류", "지역내일 2022"], ["전국에서 영상 관련 진로를 꿈꾸는 학생들이 지원하는 학교로 소개됨", "오래된 기사"]],
+          yangseo: [["학생 후기: 기숙사 생활로 공부에 집중하기 좋다는 평 / 차 없이는 교통이 불편, 정시 위주라는 평", "민간 사이트 후기"], ["양평군의 기숙형 공립고인 양평고와는 다른 학교", "검색 확인"]],
+        };
+        const when = (e, l) => {
+          const past = pd(e[1] || e[0]) < t0;
+          return `<li${past ? ' class="past"' : ""}>${fmt(e[0])}${e[1] ? "~" + fmt(e[1]) : ""} ${esc(l)}${past ? " (지남)" : ""}</li>`;
+        };
+        function sumHTML(s) {
+          const gen = s.t === "일반고";
+          const who =
+            s.x === "공학" ? "남녀 모두" : s.x === "남" ? "남학생만" : "여학생만";
+          const lead = gen
+            ? `${s.short}는 ${s.a} ${s.f} 일반고입니다. 비평준화 지역이라 12월에 이 학교 한 곳에 원서를 내면 학교가 중학교 내신 순으로 뽑습니다. ${who} 지원할 수 있습니다.`
+            : `${s.short}는 ${s.a} ${s.f} 특성화고입니다. 11월에 일반고보다 먼저 뽑는 전기 학교이고, 붙으면 12월 일반고에는 원서를 낼 수 없습니다. ${who} 지원할 수 있습니다.`;
+          const sched = gen
+            ? [when(E[3], "일반고 원서 접수"), when(E[4], "합격 발표"), when(E[6], "정원이 안 찼을 때 추가 모집 원서")]
+            : [when(E[0], "특별전형 원서"), when(E[1], "일반전형 원서"), when(E[2], "일반전형 합격 발표"), when(E[6], "정원이 안 찼을 때 추가 모집 원서")];
+          const how = gen
+            ? [
+                "학교장이 직접 뽑습니다. 원서를 낸 학생 중 내신 성적 순으로 정원만큼 합격합니다.",
+                "내신은 200점 만점으로 계산하고, 3학년 2학기 첫 정기시험까지 들어갑니다.",
+                "후기 학교라 원서는 한 곳에만 냅니다. 11월에 특성화고에 붙었다면 낼 수 없습니다.",
+              ]
+            : [
+                "특별전형이 먼저, 일반전형이 나중에 열립니다.",
+                "학교·학과에 따라 면접이나 실기를 보기도 합니다. 전형 방법은 요강에 있습니다.",
+                "보통 학과를 골라 원서를 내고, 학과마다 정원이 따로 있습니다.",
+              ];
+          const m = memo[s.id];
+          return `<div class="sumhead"><div><h2 id="sum-h">${esc(s.n)}</h2><p>${esc(s.a)} · ${esc(s.f)} ${esc(s.t)} · ${esc(sexL[s.x])} · ${s.y}년 개교 · 광수중에서 직선 ${s.km}km</p></div><button type="button" class="x" aria-label="요약 닫기">✕</button></div>
+<div class="sumbody">
+<p class="lead">${esc(lead)}</p>
+<h3>2027학년도 일정</h3><ul>${sched.join("")}</ul>
+<h3>뽑는 방식</h3><ul>${how.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+<h3>이 학교에서 볼 점</h3><ul>${s.notes.map((x) => `<li>${esc(x)}</li>`).join("")}${PER[s.id] ? `<li>${esc(PER[s.id])}</li>` : ""}${s.dorm ? `<li>${DORM[s.dorm]}${s.dorm === 1 ? " (확인 필요)" : ""}</li>` : ""}</ul>
+${FEAT[s.id] ? `<h3>조사한 특징</h3><ul>${FEAT[s.id].map(([t, src]) => `<li>${esc(t)} <span class="src">(${esc(src)})</span></li>`).join("")}</ul>` : ""}<h3>여기 없는 정보</h3><p>모집 정원, 학년별 내신 반영 비율, 작년 합격선은 이 페이지에 없습니다. 학교 홈페이지의 입학전형 요강과 진로 선생님께 확인하세요.</p>
+${m ? `<h3>내 메모</h3><p>${esc(m)}</p>` : ""}
+<div class="links" style="margin-top:16px"><a href="${esc(s.h)}" target="_blank" rel="noopener">홈페이지·입학 공지</a><a href="${routeU(s)}" target="_blank" rel="noopener">광수중에서 길찾기</a></div>
+</div>`;
+        }
+        let sumFrom = null;
+        function openSum(id) {
+          const s = S.find((x) => x.id === id);
+          if (!s) return;
+          sumFrom = document.activeElement;
+          dlg.innerHTML = sumHTML(s);
+          dlg.showModal();
+          dlg.scrollTop = 0;
+          dlg.querySelector(".x").focus();
+        }
+        document.getElementById("list").addEventListener("click", (e) => {
+          const o = e.target.closest(".open");
+          if (o) return openSum(o.dataset.id);
+          if (e.target.closest("a,button,textarea,details,label,input")) return;
+          if (String(getSelection()).trim()) return;
+          const c = e.target.closest(".school");
+          if (c) openSum(c.id.slice(2));
+        });
+        dlg.addEventListener("click", (e) => {
+          if (e.target === dlg || e.target.closest(".x")) dlg.close();
+        });
+        dlg.addEventListener("close", () => sumFrom?.focus?.());
+
+        addEventListener("claude:export", (e) =>
+          e.detail.setRows(
+            "#list",
+            S.map((s) => ({
+              학교: s.n,
+              지역: s.a,
+              종류: s.t,
+              설립: s.f,
+              구성: sexL[s.x],
+              개교: s.y,
+              "광수중에서 직선거리(km)": s.km,
+              주소: s.ad,
+              전화: s.tel,
+              특징: s.notes.join(" / "),
+              홈페이지: s.h,
+              관심: fav.has(s.id) ? "예" : "",
+              메모: memo[s.id] || "",
+            })),
+          ),
+        );
+        saveFav();
+        drawList();
+        drawCmp();
+      }
+    </script>
+  <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+  </body>
+</html>
