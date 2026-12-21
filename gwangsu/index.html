@@ -696,6 +696,36 @@
       .sumbody li {
         margin-bottom: 3px;
       }
+      .school .one {
+        margin: 0;
+        font-size: 15px;
+      }
+      .chips .n {
+        font-size: 12px;
+        opacity: 0.75;
+      }
+      .linkbtn {
+        background: none;
+        border: 0;
+        color: var(--acc);
+        text-decoration: underline;
+        min-height: 44px;
+        padding: 0 4px;
+        font-size: inherit;
+      }
+      .linkbtn.big {
+        font-size: 18px;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 0;
+        text-align: start;
+      }
+      .sumbody .links {
+        margin-top: 10px;
+      }
+      .sumbody textarea {
+        margin-top: 4px;
+      }
       .sumbody .src {
         color: var(--muted);
         font-size: 13px;
@@ -967,7 +997,7 @@
       <div class="wrap bar">
         <span>광수중 고입 자료</span>
         <nav class="scroll" aria-label="주요 메뉴">
-          <a href="#quiz">학교 찾기</a><a href="#schools">학교 20곳</a
+          <a href="#quiz">학교 찾기</a><a href="#schools">학교 목록</a
           ><a href="#compare">비교표</a><a href="#how">뽑는 방식</a
           ><a href="#words">용어</a><a href="#links">공식 자료</a>
         </nav>
@@ -987,7 +1017,7 @@
           </p>
           <div class="go">
             <a class="main" href="#quiz">나에게 맞는 학교 찾기</a
-            ><a href="#schools">학교 20곳 보기</a
+            ><a href="#schools">학교 목록 보기</a
             ><a href="#compare">관심 학교 비교</a>
           </div>
           <ul class="facts">
@@ -1020,9 +1050,9 @@
       <section id="quiz" class="wrap" aria-labelledby="quiz-h">
         <h2 class="big" id="quiz-h">질문 여섯 개로 나에게 맞는 학교 찾기</h2>
         <p class="intro">
-          진로 계획, 관심 분야, 통학 거리, 기숙사로 20곳에 점수를 매겨 다섯 곳을 보여
-          줍니다. 합격 가능성은 알려 주지 않습니다. 성적과 작년 합격선은 진로
-          선생님과 꼭 상담하세요.
+          진로 계획, 관심 분야, 통학 거리, 기숙사, 특목고 여부로 점수를 매겨 다섯
+          곳을 보여 줍니다. 합격 가능성은 알려 주지 않습니다. 성적과 작년 합격선은
+          진로 선생님과 꼭 상담하세요.
         </p>
         <form id="qform">
           <div class="quiz" id="qbox"></div>
@@ -1036,28 +1066,26 @@
 
       <div class="band">
         <section id="schools" class="wrap" aria-labelledby="schools-h">
-          <h2 class="big" id="schools-h">퇴촌에서 다니기 쉬운 고등학교 20곳</h2>
+          <h2 class="big" id="schools-h" tabindex="-1">광수중에서 지원할 수 있는 고등학교 <span id="ns"></span>곳</h2>
           <p class="intro">
-            광주시 고등학교 9곳과 하남시 고등학교 10곳(공개 목록에서 확인한
-            전부), 그리고 가까운 양평군 양서고입니다. 학교 기본 정보는 나이스
-            교육정보 공개 자료(2026년 12월 조회)에서 가져왔습니다. 거리는
-            광수중에서 학교까지 지도 위 직선거리라 실제 길은 더 깁니다. 걸리는
-            시간은 '광수중에서 길찾기'로 확인하세요. 기숙사는 홈페이지에
-            기숙사 메뉴가 있는 한국애니고와 학생 후기로 알려진 양서고만
-            표시했습니다. 나머지 학교는 확인하지 못했으니 학교에 물어보세요. 학교 카드를 누르면 그 학교의 입시 요약이 열립니다.
+            가까운 광주·하남·양평 학교와 이천·성남 특성화고, 경기도의
+            마이스터고·과학고·외고·국제고·예술고 등을 모았습니다. 지역과 종류는
+            여러 개를 함께 고를 수 있습니다. 카드를 누르면 입시 일정·통학 버스·학교
+            특징이 열립니다.
           </p>
           <p class="warn">
-            광수중 졸업생이 학교별로 몇 명씩 갔는지는 공개 자료에 없습니다.
-            그래서 이 20곳은 '실제 진학 순위'가 아니라 '거리상 지원할 만한
-            학교'입니다. 담임·진로 선생님께 최근 진학 현황을 꼭 물어보세요.
+            거리는 지도 위 직선거리입니다. '약'이 붙은 학교는 시·군 중심으로 잰
+            대략 거리입니다. 버스는 확인한 노선만 적었으니, 걸리는 시간은 '버스
+            길찾기'로 등교 시간에 맞춰 확인하세요. 광수중 졸업생이 어디로 많이
+            갔는지는 공개 자료에 없어 담임·진로 선생님께 물어봐야 합니다.
           </p>
           <div class="tools">
             <fieldset>
-              <legend>지역</legend>
+              <legend>지역 (여러 개 선택)</legend>
               <div class="chips" data-f="area"></div>
             </fieldset>
             <fieldset>
-              <legend>학교 종류</legend>
+              <legend>학교 종류 (여러 개 선택)</legend>
               <div class="chips" data-f="type"></div>
             </fieldset>
             <fieldset>
@@ -1121,6 +1149,7 @@
               ><i>광주·하남 일반고 원서, 외고·국제고·자사고 원서</i>
             </li>
             <li><span>1월 초</span><i>정원이 안 찬 학교 추가 모집</i></li>
+            <li><span>따로</span><i>영재학교(경기과학고)는 고입 일정과 따로 뽑음</i></li>
           </ol>
           <div class="cols" style="margin-top: 28px">
             <div>
@@ -1246,6 +1275,17 @@
           </li>
           <li>
             입시 요약 창의 '조사한 특징': 학교알리미, 하남시 소식지, 경기일보·경인일보·지역내일 등 언론, 민간 학교정보 사이트의 집계와 학생 후기(2026년 12월 21일 검색). 민간 집계와 후기는 확신 낮음~중간이고, 출처는 항목마다 괄호로 적음
+          </li>
+          <li>
+            버스 노선: 노선 정보 사이트(koreacharts, OpenStreetMap 기반 노선
+            지도), 나무위키, 경인일보 「광주형 학생 통학버스」 2025. 시간표는
+            <a href="https://www.gbis.go.kr/">경기버스정보</a>에서 확인
+          </li>
+          <li>
+            마이스터고 목록: 경기도교육청 취창업지원센터. 과학고·영재학교:
+            지역내일 「경기형 과학고 첫 확대 선발」 2026. 국제고: 위키·지역내일.
+            외대부고는 일반 지식(확신 중간). 이천·양평·성남 학교: 언론과 민간
+            학교정보 사이트
           </li>
         </ol>
       </div>
@@ -1619,6 +1659,66 @@
             ],
           },
         ];
+        /* 기존 학교 보강: 한 줄 특징(one), 통학 구분(cm), 분야 태그 */
+        const PATCH = {
+          gwangju: { cm: "gjc", one: "광주시 일반고 중 하나뿐인 남학교" },
+          kyunghwa: { cm: "gjc", one: "송정동 사립 여자 일반고. 4년제 진학률이 광주에서 높은 편(민간 집계)" },
+          kheb: { cm: "gjc", one: "여자 특성화고. 비즈니스영어·경영정보·마케팅·공공행정 학과", tags: ["biz", "lang"] },
+          gjja: { cm: "gjst", one: "1952년 개교, 광주에서 가장 오래된 학교. 일반고 안에 직업 학과(조경 등)" },
+          gwangnam: { cm: "nod", one: "2009년 개교한 남녀공학 일반고. 내신 관리에 유리하다는 후기" },
+          taejeon: { cm: "nod", one: "2018년 개교한 태전지구 학교, 학생 약 980명" },
+          chowol: { cm: "chowol", one: "퇴촌 옆 초월읍 학교. 퇴촌에서 학생 통학버스가 다님" },
+          gonjiam: { cm: "nod", one: "곤지암읍의 작은 학교(18학급). 상업·IT 계열 학과 기록", tags: ["biz", "art", "it"] },
+          opo: { cm: "nod", one: "2026년 3월 문을 연 새 학교(오포 고산지구)" },
+          hanam: { cm: "hn", one: "하남 유일의 사립고. 기독교 학교" },
+          namhan: { cm: "hn", one: "하남에서 가장 오래된 학교. 2026년부터 자율형 공립고" },
+          shinjang: { cm: "hn", one: "국제화 교과 특성화 학교. 국제 계열 진학 희망자가 관심", tags: ["lang"] },
+          poongsan: { cm: "hn", one: "건축상을 받은 학교 건물, 독서 프로그램이 강점" },
+          misa: { cm: "hn", one: "2014년 개교한 미사강변도시 학교" },
+          msgb: { cm: "hn", one: "하남 첫 경기형 과학중점학교(과학·수학·정보 융합)", tags: ["sci"] },
+          wirye: { cm: "hn", one: "위례신도시 학교. 하남 학교 중 퇴촌에서 가장 멂" },
+          gamil: { cm: "hn", one: "2021년 개교한 감일지구 학교, 학생 약 890명" },
+          hanambiz: { cm: "hn", one: "지역연계 상생형 특성화고. 금융회계·디자인·콘텐츠·보건간호" },
+          anigo: { cm: "hn", one: "만화·애니·영상·게임 특성화고. 기숙사 있음", tags: ["art", "it"] },
+          yangseo: { cm: "ys", one: "양평 양서면 사립고. 기숙사 생활, 양평 4년제 진학률 1위(민간 집계)" },
+        };
+        S.forEach((s) => Object.assign(s, PATCH[s.id] || {}));
+        /* 새로 넣은 학교. ap: 위치를 시·군 중심으로 잡은 학교(거리는 '약') */
+        const nv = (n) =>
+          "https://search.naver.com/search.naver?query=" + encodeURIComponent(n + " 홈페이지");
+        const NEW = [
+          { id: "yangpyeong", n: "양평고등학교", a: "양평", t: "일반고", f: "공립", x: "공학", la: 37.4917, lo: 127.4875, ap: 1, tags: ["tech", "sport"], dorm: 1, cm: "yp", one: "양평읍 기숙형 공립고(알려짐). 카누부가 전국대회 입상" },
+          { id: "yangil", n: "양일고등학교", a: "양평", t: "일반고", x: "공학", la: 37.4905, lo: 127.495, ap: 1, tags: [], cm: "yp", one: "양평읍 일반고. 4년제 진학률이 높은 편(민간 집계)" },
+          { id: "yongmun", n: "용문고등학교", a: "양평", t: "일반고", x: "공학", la: 37.482, lo: 127.594, ap: 1, tags: ["biz"], jobs: 1, cm: "ypf", one: "용문면 일반고. 상업 계열 직업 학과 성격도 있음" },
+          { id: "dogye", n: "한국도예고등학교", a: "이천", t: "특성화고", x: "공학", la: 37.272, lo: 127.443, ap: 1, tags: ["art"], cm: "far", one: "세계 유일의 도자 분야 특성화고(9학급, 198명 정원)" },
+          { id: "sfin", n: "성남금융고등학교", a: "성남", t: "특성화고", x: "공학", la: 37.38, lo: 127.12, ap: 1, tags: ["biz"], cm: "nod", one: "경기도 유일의 금융 특성화고로 소개됨" },
+          { id: "bdbiz", n: "분당경영고등학교", a: "성남", t: "특성화고", x: "공학", la: 37.35, lo: 127.1, ap: 1, tags: ["biz"], cm: "nod", one: "분당구의 경영 계열 특성화고" },
+          { id: "seongil", n: "성일정보고등학교", a: "성남", t: "특성화고", f: "사립", x: "공학", y: 1978, la: 37.43, lo: 127.15, ap: 1, tags: ["it", "biz"], cm: "nod", one: "1978년 세운 사립 특성화고, 정보화 교육으로 알려짐" },
+          { id: "sntech", n: "성남테크노과학고등학교", a: "성남", t: "특성화고", x: "공학", la: 37.44, lo: 127.16, ap: 1, tags: [], cm: "nod", one: "중원구의 특성화고. 학과는 학교에 확인" },
+          { id: "swhitech", n: "수원하이텍고등학교", a: "수원", t: "마이스터고", f: "공립", x: "공학", la: 37.26, lo: 127.05, ap: 1, tags: ["tech"], cm: "far", one: "메카트로닉스 마이스터고. 정밀기계·자동화시스템·전기전자제어" },
+          { id: "ptmeister", n: "평택마이스터고등학교", a: "평택", t: "마이스터고", f: "공립", x: "공학", la: 36.99, lo: 127.09, ap: 1, tags: ["tech"], cm: "far", one: "자동차·기계 마이스터고. 금형설계·정밀기계·스마트자동화·전기전자" },
+          { id: "gamemeister", n: "경기게임마이스터고등학교", a: "안양", t: "마이스터고", f: "공립", x: "공학", y: 2020, la: 37.39, lo: 126.95, ap: 1, tags: ["it", "art"], cm: "far", one: "게임 콘텐츠 마이스터고(게임개발과)" },
+          { id: "gnsci", n: "경기북과학고등학교", a: "의정부", t: "과학고", f: "공립", x: "공학", la: 37.74, lo: 127.05, ap: 1, tags: ["sci"], cm: "far", one: "경기도 과학고. 2026학년도 경쟁률 5.3:1" },
+          { id: "bdsci", n: "분당중앙과학고등학교", a: "성남", t: "과학고", f: "공립", x: "공학", y: 2027, la: 37.36, lo: 127.11, ap: 1, tags: ["sci"], cm: "nod", one: "2027학년도에 처음 뽑는 새 과학고(100명)" },
+          { id: "bcsci", n: "부천과학고등학교", a: "부천", t: "과학고", f: "공립", x: "공학", y: 2027, la: 37.5, lo: 126.78, ap: 1, tags: ["sci"], cm: "far", one: "2027년 문을 여는 새 과학고(100명)" },
+          { id: "gsci", n: "경기과학고등학교", a: "수원", t: "영재학교", f: "공립", x: "공학", la: 37.3, lo: 127.01, ap: 1, tags: ["sci"], dorm: 1, cm: "far", one: "과학영재학교. 전국에서 뽑음, 2026학년도 5.2:1" },
+          { id: "cheongshim", n: "청심국제고등학교", a: "가평", t: "국제고", f: "사립", x: "공학", la: 37.67, lo: 127.49, ap: 1, tags: ["lang"], dorm: 1, cm: "far", one: "국내 첫 사립 국제고. 국제고 중 유일한 사립" },
+          { id: "goyangintl", n: "고양국제고등학교", a: "고양", t: "국제고", f: "공립", x: "공학", la: 37.66, lo: 126.77, ap: 1, tags: ["lang"], cm: "far", one: "공립 국제고(일산)" },
+          { id: "dongtanintl", n: "동탄국제고등학교", a: "화성", t: "국제고", f: "공립", x: "공학", la: 37.2, lo: 127.07, ap: 1, tags: ["lang"], cm: "far", one: "공립 국제고(동탄)" },
+          { id: "ayfl", n: "안양외국어고등학교", s: "안양외고", a: "안양", t: "외고", x: "공학", la: 37.39, lo: 126.92, ap: 1, tags: ["lang"], cm: "far", one: "경기도 외국어고" },
+          { id: "gcfl", n: "과천외국어고등학교", s: "과천외고", a: "과천", t: "외고", x: "공학", la: 37.43, lo: 126.99, ap: 1, tags: ["lang"], cm: "far", one: "경기도 외국어고" },
+          { id: "ggfl", n: "경기외국어고등학교", s: "경기외고", a: "의왕", t: "외고", x: "공학", la: 37.35, lo: 126.97, ap: 1, tags: ["lang"], cm: "far", one: "경기도 외국어고" },
+          { id: "hafs", n: "용인한국외국어대학교부설고등학교", s: "외대부고", a: "용인", t: "자사고", f: "사립", x: "공학", la: 37.33, lo: 127.24, ap: 1, tags: ["lang"], dorm: 1, cm: "far", one: "전국에서 뽑는 자율형사립고(기숙 생활)" },
+          { id: "ggart", n: "경기예술고등학교", s: "경기예고", a: "부천", t: "예술고", f: "공립", x: "공학", la: 37.5, lo: 126.79, ap: 1, tags: ["music", "act"], cm: "far", h: "https://ggart-h.goebc.kr/ggart-h/main.do", one: "공립 예술고" },
+          { id: "goart", n: "고양예술고등학교", s: "고양예고", a: "고양", t: "예술고", f: "사립", x: "공학", la: 37.66, lo: 126.83, ap: 1, tags: ["music", "act"], cm: "far", h: "https://goarts-h.goegy.kr/goarts-h/main.do", one: "사립 예술고" },
+          { id: "kwart", n: "계원예술고등학교", s: "계원예고", a: "성남", t: "예술고", f: "사립", x: "공학", la: 37.39, lo: 127.08, ap: 1, tags: ["music", "act"], cm: "nod", one: "분당의 사립 예술고" },
+          { id: "ggpe", n: "경기체육고등학교", s: "경기체고", a: "수원", t: "체육고", f: "공립", x: "공학", la: 37.28, lo: 127.02, ap: 1, tags: ["sport"], cm: "far", h: "https://ggpe-h.goesw.kr/ggpe-h/main.do", one: "경기도 공립 체육고" },
+        ];
+        NEW.forEach((s) => {
+          s.notes = [];
+          s.h = s.h || nv(s.n);
+        });
+        S.push(...NEW);
         const toR = (d) => (d * Math.PI) / 180;
         const dist = (a, b) => {
           const R = 6371,
@@ -1634,26 +1734,77 @@
           s.short = s.s || s.n.replace("고등학교", "고");
         });
         const FIELD = {
-          biz: "경영·사무·영어",
-          art: "만화·애니·디자인·콘텐츠",
+          biz: "경영·사무·금융",
+          art: "만화·애니·디자인·도예",
+          it: "IT·게임·소프트웨어",
           health: "보건·간호",
-          tech: "기계·식품·농업",
+          tech: "기계·전기·식품·농업",
+          sci: "과학·수학",
+          lang: "외국어·국제",
           music: "음악",
           act: "연기·연극·영화",
           sport: "스포츠·체육",
         };
         const DORM = { 2: "기숙사 있음", 1: "기숙사 있다고 알려짐" };
-        const ARTS = {
-          music: [
-            ["경기예술고", "공립, 부천", "https://ggart-h.goebc.kr/ggart-h/main.do"],
-            ["고양예술고", "사립, 고양", "https://goarts-h.goegy.kr/goarts-h/main.do"],
-            ["계원예술고", "사립, 성남 분당", "https://search.naver.com/search.naver?query=" + encodeURIComponent("계원예술고등학교 홈페이지")],
-          ],
-          sport: [
-            ["경기체육고", "공립, 수원", "https://ggpe-h.goesw.kr/ggpe-h/main.do"],
-          ],
+        const GROUP = {
+          과학고: "과학고·영재학교",
+          영재학교: "과학고·영재학교",
+          외고: "외고·국제고·자사고",
+          국제고: "외고·국제고·자사고",
+          자사고: "외고·국제고·자사고",
+          예술고: "예술·체육고",
+          체육고: "예술·체육고",
         };
-        ARTS.act = ARTS.music;
+        const grp = (s) => GROUP[s.t] || s.t;
+        const NEARA = ["광주", "하남", "양평", "이천", "성남"];
+        const areaOf = (s) => (NEARA.includes(s.a) ? s.a : "경기 다른 지역");
+        /* 통학: s 카드용 짧은 말, l 자세한 말. 노선은 2026년 12월 검색으로 확인한 것만 */
+        const BUS = {
+          gjc: {
+            s: "버스 38-19번(퇴촌농협↔경기광주역)이 광주시청 앞을 지남",
+            l: "38-19번(퇴촌농협↔경기광주역)이 광주시청·문화예술의전당, 경안동주민센터 정류장을 지납니다. 학교는 시청이 있는 송정동 쪽이라 내릴 정류장은 길찾기로 확인하세요. 직행좌석 3800번(퇴촌↔광주 시내↔양재역)도 있습니다.",
+          },
+          gjst: {
+            s: "버스 38-19번(퇴촌농협↔경기광주역), 학교는 역동",
+            l: "38-19번(퇴촌농협↔경기광주역)의 한쪽 끝이 경기광주역이고, 학교도 같은 역동에 있습니다. 직행좌석 3800번도 퇴촌과 광주 시내를 오갑니다.",
+          },
+          chowol: {
+            s: "학생 통학버스 '학생6'(퇴촌농협→초월중)",
+            l: "광주형 학생 통학버스 '학생6'이 퇴촌농협에서 초월중학교까지 다닙니다. 등교 1회, 하교 2회, 중·고등학생만 타고 주말·방학엔 쉽니다(2025년 3월 기준, 지금 시간표는 광주시에 확인).",
+          },
+          hn: {
+            s: "바로 가는 버스 미확인 · 길찾기로 확인",
+            l: "13-2번(퇴촌 관음리↔강변역)이 서울 방면으로 가지만, 하남 어느 정류장을 지나는지는 확인하지 못했습니다. 갈아타는 길과 시간은 버스 길찾기로 꼭 확인하세요.",
+          },
+          yp: {
+            s: "버스 38-25번(퇴촌농협→양평터미널)",
+            l: "38-25번이 퇴촌농협에서 양평터미널까지 갑니다(첫차 6:30). 학교는 양평읍에 있습니다.",
+          },
+          ypf: {
+            s: "38-25번으로 양평터미널, 거기서 갈아탐",
+            l: "38-25번으로 양평터미널까지 간 뒤 용문 방면으로 갈아타야 합니다. 갈아탈 노선은 확인하지 못했습니다.",
+          },
+          ys: {
+            s: "바로 가는 버스 미확인 · 기숙사 확인",
+            l: "퇴촌에서 바로 가는 노선은 확인하지 못했습니다. 기숙사에 들어갈 수 있는지 같이 확인하세요.",
+          },
+          nod: {
+            s: "바로 가는 버스 미확인 · 길찾기로 확인",
+            l: "퇴촌에서 바로 가는 노선은 확인하지 못했습니다. 갈아타는 길과 걸리는 시간은 버스 길찾기로 보세요.",
+          },
+          far: {
+            s: "매일 통학은 어려운 거리 · 기숙사 확인",
+            l: "매일 대중교통으로 다니기엔 먼 거리입니다. 기숙사가 있는지, 통학이 되는지 먼저 확인하세요.",
+          },
+        };
+        const kakaoBy = (m, s) =>
+          s.ap
+            ? "https://map.kakao.com/link/search/" + encodeURIComponent(s.n)
+            : `https://map.kakao.com/link/by/${m}/${encodeURIComponent(HOME.n)},${HOME.la},${HOME.lo}/${encodeURIComponent(s.n)},${s.la},${s.lo}`;
+        const transitU = (s) => kakaoBy("traffic", s);
+        const carU = (s) => kakaoBy("car", s);
+        const homeU = (s) => s.h || nv(s.n);
+        const kmL = (s) => (s.ap ? "약 " : "") + s.km + "km";
 
         const store = {
           get(k, d) {
@@ -1697,47 +1848,41 @@
           `<button type="button" class="star" data-id="${s.id}" aria-pressed="${fav.has(s.id)}" aria-label="${esc(s.short)} 관심 학교${fav.has(s.id) ? "에서 빼기" : "로 표시"}">${fav.has(s.id) ? "★" : "☆"}</button>`;
         const saveFav = () => store.set("gs-fav", [...fav]);
 
-        /* 걸러 보기 */
+        /* 걸러 보기: 지역·종류·구성은 여러 개를 함께 고를 수 있음 */
         const F = {
-          area: ["전체", "광주", "하남", "양평"],
-          type: ["전체", "일반고", "특성화고"],
-          sex: ["전체", "공학", "남", "여"],
-          sort: ["가까운 순", "이름 순", "새 학교 순"],
-          fav: ["전체", "관심 학교만"],
+          area: ["광주", "하남", "양평", "이천", "성남", "경기 다른 지역"],
+          type: ["일반고", "특성화고", "마이스터고", "과학고·영재학교", "외고·국제고·자사고", "예술·체육고"],
+          sex: ["공학", "남", "여"],
         };
-        const st = {
-          area: "전체",
-          type: "전체",
-          sex: "전체",
-          sort: "가까운 순",
-          fav: "전체",
-          q: "",
-        };
-        const lab = (v) =>
-          v === "공학"
-            ? "남녀공학"
-            : v === "남"
-              ? "남학교"
-              : v === "여"
-                ? "여학교"
-                : v;
-        document.querySelectorAll(".chips[data-f]").forEach((box) => {
-          const k = box.dataset.f;
-          box.innerHTML = F[k]
-            .map(
-              (v) =>
-                `<button type="button" aria-pressed="${st[k] === v}" data-v="${esc(v)}">${esc(lab(v))}</button>`,
-            )
-            .join("");
-          box.addEventListener("click", (e) => {
-            const b = e.target.closest("button");
-            if (!b) return;
-            st[k] = b.dataset.v;
-            box
-              .querySelectorAll("button")
-              .forEach((x) => x.setAttribute("aria-pressed", x === b));
-            drawList();
+        const SORTS = ["가까운 순", "이름 순", "새 학교 순"];
+        const st = { area: new Set(), type: new Set(), sex: new Set(), sort: "가까운 순", fav: false, q: "" };
+        const val = (k, s) => (k === "area" ? areaOf(s) : k === "type" ? grp(s) : s.x);
+        const lab = (v) => sexL[v] || v;
+        function drawChips() {
+          document.querySelectorAll(".chips[data-f]").forEach((box) => {
+            const k = box.dataset.f;
+            if (k === "sort")
+              box.innerHTML = SORTS.map((v) => `<button type="button" aria-pressed="${st.sort === v}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
+            else if (k === "fav")
+              box.innerHTML = `<button type="button" aria-pressed="${st.fav}" data-v="fav">★ 관심 학교만</button>`;
+            else
+              box.innerHTML =
+                `<button type="button" aria-pressed="${!st[k].size}" data-v="">전체</button>` +
+                F[k].map((v) => `<button type="button" aria-pressed="${st[k].has(v)}" data-v="${esc(v)}">${esc(lab(v))} <span class="n">${S.filter((s) => val(k, s) === v).length}</span></button>`).join("");
           });
+        }
+        document.querySelector(".tools").addEventListener("click", (e) => {
+          const b = e.target.closest(".chips button");
+          if (!b) return;
+          const k = b.closest(".chips").dataset.f,
+            v = b.dataset.v;
+          if (k === "sort") st.sort = v;
+          else if (k === "fav") st.fav = !st.fav;
+          else if (!v) st[k].clear();
+          else st[k].has(v) ? st[k].delete(v) : st[k].add(v);
+          drawChips();
+          drawList();
+          document.querySelector(`.chips[data-f="${k}"] button[data-v="${CSS.escape(v)}"]`)?.focus();
         });
         const q = document.getElementById("q");
         q.addEventListener("input", () => {
@@ -1745,57 +1890,53 @@
           drawList();
         });
         const hay = (s) =>
-          s.n +
-          s.short +
-          s.ad +
-          s.notes.join(" ") +
-          s.tags.map((t) => FIELD[t]).join(" ") +
-          s.t;
+          [s.n, s.short, s.ad || "", s.a, s.t, grp(s), s.one || "", ...s.notes, ...(FEAT[s.id] || []).map((f) => f[0]), ...s.tags.map((x) => FIELD[x])].join(" ");
         function rows() {
           const r = S.filter(
             (s) =>
-              (st.area === "전체" || s.a === st.area) &&
-              (st.type === "전체" || s.t === st.type) &&
-              (st.sex === "전체" || s.x === st.sex) &&
-              (st.fav === "전체" || fav.has(s.id)) &&
+              (!st.area.size || st.area.has(areaOf(s))) &&
+              (!st.type.size || st.type.has(grp(s))) &&
+              (!st.sex.size || st.sex.has(s.x)) &&
+              (!st.fav || fav.has(s.id)) &&
               (!st.q || hay(s).includes(st.q)),
           );
           return r.sort(
             st.sort === "이름 순"
               ? (a, b) => a.short.localeCompare(b.short, "ko")
               : st.sort === "새 학교 순"
-                ? (a, b) => b.y - a.y
+                ? (a, b) => (b.y || 0) - (a.y || 0)
                 : (a, b) => a.km - b.km,
           );
         }
         function card(s) {
-          const m = memo[s.id] || "";
           return `<article class="school${fav.has(s.id) ? " fav" : ""}" id="s-${s.id}">
-  <header><div><h3>${esc(s.short)}</h3><p class="area">${esc(s.ad)}</p></div>${starBtn(s)}</header>
-  <ul class="pills"><li class="${s.t === "특성화고" ? "v" : "t"}">${esc(s.t)}</li><li>${esc(s.f)}</li><li>${esc(sexL[s.x])}</li><li>${s.y}년 개교</li>${s.dorm ? `<li>${DORM[s.dorm]}</li>` : ""}</ul>
-  <p class="meta"><span class="km">광수중에서 직선 ${s.km}km</span> · 전화 ${esc(s.tel)}</p>
-  <ul class="notes">${s.notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-  <details class="memo"${m ? " data-has" : ""}><summary>내 메모</summary><label class="small" for="memo-${s.id}">설명회 날짜, 선배 이야기, 궁금한 점</label><textarea id="memo-${s.id}" data-id="${s.id}" maxlength="600">${esc(m)}</textarea></details>
-  <div class="links"><button type="button" class="open" data-id="${s.id}">입시 요약 보기</button><a href="${esc(s.h)}" target="_blank" rel="noopener">홈페이지·입학 공지</a><a href="${routeU(s)}" target="_blank" rel="noopener">광수중에서 길찾기</a><a href="${mapU(s)}" target="_blank" rel="noopener">지도</a></div>
+  <header><div><h3>${esc(s.short)}</h3><p class="area">${esc(s.a)}${s.f ? " · " + esc(s.f) : ""} · ${esc(sexL[s.x])}${s.y ? " · " + s.y + "년 개교" : ""}</p></div>${starBtn(s)}</header>
+  <ul class="pills"><li class="${s.t === "일반고" ? "t" : "v"}">${esc(s.t)}</li>${s.dorm ? `<li>${DORM[s.dorm]}</li>` : ""}${s.tags.map((x) => `<li>${esc(FIELD[x])}</li>`).join("")}${memo[s.id] ? "<li>내 메모 있음</li>" : ""}</ul>
+  <p class="one">${esc(s.one || s.notes[0] || "")}</p>
+  <p class="meta"><span class="km">광수중에서 직선 ${kmL(s)}</span><br>${esc((BUS[s.cm] || BUS.nod).s)}</p>
+  <div class="links"><button type="button" class="open" data-id="${s.id}">입시·통학·특징 보기</button><a href="${transitU(s)}" target="_blank" rel="noopener">버스 길찾기</a></div>
 </article>`;
         }
         function drawList() {
           const r = rows(),
-            list = document.getElementById("list");
+            list = document.getElementById("list"),
+            on = st.area.size || st.type.size || st.sex.size || st.fav || st.q;
           document.getElementById("count").innerHTML =
-            `<b>${r.length}곳</b> 보는 중 · 관심 학교 ${fav.size}곳`;
+            `<b>${r.length}곳</b> 보는 중 (전체 ${S.length}곳) · 관심 학교 ${fav.size}곳${on ? ' <button type="button" class="linkbtn" id="clr">조건 모두 지우기</button>' : ""}`;
           list.innerHTML = r.length
             ? r.map(card).join("")
-            : `<p class="empty">${st.fav !== "전체" && !fav.size ? "아직 별표한 학교가 없습니다. 카드의 ☆을 눌러 보세요." : "조건에 맞는 학교가 없습니다. 걸러 보기를 '전체'로 바꿔 보세요."}</p>`;
+            : `<p class="empty">${st.fav && !fav.size ? "아직 별표한 학교가 없습니다. 카드의 ☆을 눌러 보세요." : "조건에 맞는 학교가 없습니다. '조건 모두 지우기'를 눌러 보세요."}</p>`;
         }
-        document.getElementById("list").addEventListener("input", (e) => {
-          const t = e.target;
-          if (!t.matches("textarea[data-id]")) return;
-          const v = t.value.trim();
-          v ? (memo[t.dataset.id] = t.value) : delete memo[t.dataset.id];
-          store.set("gs-memo", memo);
-          t.closest("details").toggleAttribute("data-has", !!v);
-          drawCmp();
+        document.getElementById("count").addEventListener("click", (e) => {
+          if (!e.target.closest("#clr")) return;
+          st.area.clear();
+          st.type.clear();
+          st.sex.clear();
+          st.fav = false;
+          st.q = q.value = "";
+          drawChips();
+          drawList();
+          document.getElementById("schools-h").focus();
         });
 
         /* 별표: 어디서 눌러도 같은 처리 */
@@ -1827,116 +1968,62 @@
             r = S.filter((s) => fav.has(s.id)).sort((a, b) => a.km - b.km);
           if (!r.length) {
             box.innerHTML =
-              '<p class="empty">아직 별표한 학교가 없습니다. <a href="#schools">학교 20곳</a>이나 <a href="#quiz">학교 찾기</a>에서 ☆을 눌러 보세요.</p>';
+              '<p class="empty">아직 별표한 학교가 없습니다. <a href="#schools">학교 목록</a>이나 <a href="#quiz">학교 찾기</a>에서 ☆을 눌러 보세요.</p>';
             return;
           }
-          box.innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th scope="col">학교</th><th scope="col">거리(직선)</th><th scope="col">종류</th><th scope="col">설립·구성</th><th scope="col">개교</th><th scope="col">기숙사</th><th scope="col">특징</th><th scope="col">내 메모</th><th scope="col">빼기</th></tr></thead><tbody>${r.map((s) => `<tr><td><b>${esc(s.short)}</b><br><a href="${esc(s.h)}" target="_blank" rel="noopener">홈페이지</a> · <a href="${routeU(s)}" target="_blank" rel="noopener">길찾기</a></td><td>${s.km}km</td><td>${esc(s.t)}</td><td>${esc(s.f)} · ${esc(sexL[s.x])}</td><td>${s.y}년</td><td>${s.dorm ? DORM[s.dorm] : "미확인"}</td><td>${esc(s.notes[s.notes.length > 1 && s.notes[1].startsWith("학과") ? 1 : 0])}</td><td>${esc(memo[s.id] || "")}</td><td>${starBtn(s)}</td></tr>`).join("")}</tbody></table></div>
+          box.innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th scope="col">학교</th><th scope="col">종류</th><th scope="col">거리(직선)</th><th scope="col">버스</th><th scope="col">원서 시기</th><th scope="col">기숙사</th><th scope="col">특징</th><th scope="col">내 메모</th><th scope="col">빼기</th></tr></thead><tbody>${r.map((s) => `<tr><td><b>${esc(s.short)}</b><br><a href="${esc(homeU(s))}" target="_blank" rel="noopener">홈페이지</a> · <a href="${transitU(s)}" target="_blank" rel="noopener">버스 길찾기</a></td><td>${esc(s.t)} · ${esc(sexL[s.x])}</td><td>${kmL(s)}</td><td>${esc((BUS[s.cm] || BUS.nod).s)}</td><td>${esc(planOf(s).when)}</td><td>${s.dorm ? DORM[s.dorm] : "미확인"}</td><td>${esc(s.one || s.notes[0] || "")}</td><td>${esc(memo[s.id] || "")}</td><td>${starBtn(s)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small">${r.length === 1 ? "한 곳만 골랐습니다. 비교하려면 한두 곳 더 별표해 보세요." : `${r.length}곳을 가까운 순으로 보여 줍니다.`}</p>`;
         }
 
         /* 학교 찾기 질문 */
         const Q = [
-          {
-            k: "plan",
-            t: "고등학교 다음에는?",
-            o: [
-              ["univ", "대학 진학 중심"],
-              ["job", "기술 배워 일찍 취업"],
-              ["unsure", "아직 모르겠어요"],
-            ],
-          },
-          {
-            k: "field",
-            t: "관심 있는 분야는?",
-            o: [
-              ["none", "아직 없음"],
-              ["biz", "경영·사무·영어"],
-              ["art", "만화·애니·디자인·콘텐츠"],
-              ["health", "보건·간호"],
-              ["tech", "기계·식품·농업"],
-              ["music", "음악"],
-              ["act", "연기·연극·영화"],
-              ["sport", "스포츠·체육"],
-            ],
-          },
-          {
-            k: "me",
-            t: "나는",
-            o: [
-              ["m", "남학생"],
-              ["f", "여학생"],
-              ["x", "말하고 싶지 않음"],
-            ],
-          },
-          {
-            k: "far",
-            t: "통학 거리는?",
-            o: [
-              ["near", "가까운 곳이 좋아요"],
-              ["mid", "버스 한두 번은 괜찮아요"],
-              ["any", "멀어도 괜찮아요"],
-            ],
-          },
-          {
-            k: "dorm",
-            t: "기숙사는?",
-            o: [
-              ["want", "기숙사 있는 학교가 좋아요"],
-              ["home", "집에서 다니고 싶어요"],
-              ["any", "상관없어요"],
-            ],
-          },
-          {
-            k: "age",
-            t: "학교 분위기는?",
-            o: [
-              ["new", "새로 지은 학교"],
-              ["old", "역사 있는 학교"],
-              ["any", "상관없어요"],
-            ],
-          },
+          { k: "plan", t: "고등학교 다음에는?", o: [["univ", "대학 진학 중심"], ["job", "기술 배워 일찍 취업"], ["unsure", "아직 모르겠어요"]] },
+          { k: "field", t: "관심 있는 분야는?", o: [["none", "아직 없음"], ...Object.entries(FIELD)] },
+          { k: "me", t: "나는", o: [["m", "남학생"], ["f", "여학생"], ["x", "말하고 싶지 않음"]] },
+          { k: "far", t: "통학 거리는?", o: [["near", "가까운 곳이 좋아요"], ["mid", "버스 한두 번은 괜찮아요"], ["any", "멀어도 괜찮아요"]] },
+          { k: "dorm", t: "기숙사는?", o: [["want", "기숙사 있는 학교가 좋아요"], ["home", "집에서 다니고 싶어요"], ["any", "상관없어요"]] },
+          { k: "spec", t: "특목고·전국 단위 학교도 볼까요?", o: [["yes", "네, 같이 볼래요"], ["no", "가까운 일반고·특성화고만"]] },
         ];
         const qbox = document.getElementById("qbox");
         qbox.innerHTML = Q.map(
           (g) =>
-            `<fieldset><legend>${esc(g.t)}</legend><div class="opt">${g.o.map(([v, l], i) => `<label><input type="radio" name="${g.k}" id="q-${g.k}-${v}" value="${v}"${i === g.o.length - 1 && g.k !== "field" && g.k !== "plan" ? "" : ""}><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`,
+            `<fieldset><legend>${esc(g.t)}</legend><div class="opt">${g.o.map(([v, l]) => `<label><input type="radio" name="${g.k}" id="q-${g.k}-${v}" value="${v}"><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`,
         ).join("");
-        let lastPicks = null,
-          lastAns = null;
-        function artsNote(a) {
-          const L = a && ARTS[a.field];
-          if (!L) return "";
-          const kind = a.field === "sport" ? "체육고" : "예술고";
-          return `<div class="warn"><p><b>${esc(FIELD[a.field])}</b> 전문 학과는 이 20곳에 없습니다. 이 분야는 ${kind}(특수목적고)가 따로 뽑습니다. 경기도에서 확인한 ${kind}:</p><ul>${L.map(([n, d, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a> (${esc(d)})</li>`).join("")}</ul><p>2027학년도 예술·체육고 원서 기간(2026년 10월 12~15일)은 지났습니다. 지금 3학년이면 학교 홈페이지에서 추가 모집 공지를 확인하세요. 어떤 학과가 있는지는 학교마다 다르니 요강을 보세요. 일반고에 가도 동아리나 학교 밖 활동으로 이어 갈 수 있습니다. 아래 다섯 곳은 나머지 답으로 고른 학교입니다.</p></div>`;
-        }
+        let lastPicks = null;
+        const ACAD = ["과학고", "영재학교", "외고", "국제고", "자사고"];
         function score(a) {
           return S.map((s) => {
             let p = 0;
             const why = [];
-            if (
-              (a.me === "m" && s.x === "여") ||
-              (a.me === "f" && s.x === "남")
-            )
-              return null;
+            if ((a.me === "m" && s.x === "여") || (a.me === "f" && s.x === "남")) return null;
+            const voc = s.t === "특성화고" || s.t === "마이스터고",
+              acad = ACAD.includes(s.t),
+              arts = grp(s) === "예술·체육고";
+            if (a.spec === "no" && (acad || arts || s.t === "마이스터고")) return null;
             if (a.plan === "univ") {
               if (s.t === "일반고") {
                 p += 3;
                 why.push("대학 진학 중심 일반고");
-              } else p -= 3;
+              } else if (acad) {
+                p += 2;
+                why.push("대학 진학 중심 " + s.t);
+              } else if (voc) p -= 3;
             }
             if (a.plan === "job") {
-              if (s.t === "특성화고") {
+              if (voc) {
                 p += 3;
-                why.push("취업 준비 특성화고");
+                why.push(s.t === "마이스터고" ? "취업 중심 마이스터고" : "취업 준비 특성화고");
               } else if (s.jobs) {
                 p += 1;
-                why.push("일반고 안 직업 학과 기록");
-              }
+                why.push("일반고 안 직업 학과");
+              } else if (acad) p -= 2;
             }
-            if (a.field && a.field !== "none" && s.tags.includes(a.field)) {
-              p += 3;
-              why.push(FIELD[a.field] + " 학과");
-            }
+            if (a.field && a.field !== "none") {
+              if (s.tags.includes(a.field)) {
+                p += 4;
+                why.push(FIELD[a.field] + " 분야");
+              } else if (arts || acad) p -= 2;
+            } else if (arts || acad) p -= 1;
             if (a.far === "near") {
               if (s.km <= 12) {
                 p += 3;
@@ -1954,15 +2041,7 @@
               p += s.dorm === 2 ? 3 : 2;
               why.push(DORM[s.dorm] + (s.dorm === 1 ? " (확인 필요)" : ""));
             }
-            if (a.dorm === "home" && s.dorm === 2) p -= 1;
-            if (a.age === "new" && s.y >= 2010) {
-              p += 1;
-              why.push(s.y + "년 개교");
-            }
-            if (a.age === "old" && s.y < 1990) {
-              p += 1;
-              why.push(s.y + "년 개교");
-            }
+            if (a.dorm === "home" && s.km > 30) p -= 2;
             if (s.x !== "공학") {
               why.push(sexL[s.x]);
               if (a.me === "x") p -= 2;
@@ -1975,7 +2054,7 @@
         }
         function drawPicks(p) {
           document.getElementById("qres").innerHTML =
-            `<h3 id="qres-h" tabindex="-1">추천 학교 다섯 곳</h3>${artsNote(lastAns)}${p.map((r, i) => `<div class="pick"><span class="rk">${i + 1}</span><div><h4><a href="#s-${r.s.id}" data-jump="${r.s.id}">${esc(r.s.short)}</a></h4><p>${esc(r.s.t)} · ${esc(sexL[r.s.x])} · 직선 ${r.s.km}km</p><ul class="why">${r.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>${starBtn(r.s)}</div>`).join("")}<p class="small">마음에 드는 학교는 ☆을 눌러 비교표에 담으세요. 학교 이름을 누르면 자세한 정보로 갑니다.</p>`;
+            `<h3 id="qres-h" tabindex="-1">추천 학교 다섯 곳</h3>${p.map((r, i) => `<div class="pick"><span class="rk">${i + 1}</span><div><h4><button type="button" class="linkbtn big" data-jump="${r.s.id}">${esc(r.s.short)}</button></h4><p>${esc(r.s.t)} · ${esc(sexL[r.s.x])} · 직선 ${kmL(r.s)}</p><ul class="why">${r.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>${starBtn(r.s)}</div>`).join("")}<p class="small">학교 이름을 누르면 입시·통학·특징이 열립니다. 마음에 드는 학교는 ☆을 눌러 비교표에 담으세요.</p>`;
         }
         const form = document.getElementById("qform");
         form.addEventListener("submit", (e) => {
@@ -1988,40 +2067,19 @@
             return;
           }
           store.set("gs-quiz", a);
-          lastAns = a;
           lastPicks = score(a);
           drawPicks(lastPicks);
           document.getElementById("qres-h").focus();
         });
         document.getElementById("qreset").addEventListener("click", () => {
           form.reset();
-          lastPicks = lastAns = null;
+          lastPicks = null;
           document.getElementById("qres").innerHTML = "";
           store.set("gs-quiz", null);
         });
         document.getElementById("qres").addEventListener("click", (e) => {
           const a = e.target.closest("[data-jump]");
-          if (!a) return;
-          e.preventDefault();
-          st.area = st.type = st.sex = st.fav = "전체";
-          st.q = "";
-          q.value = "";
-          document
-            .querySelectorAll(".chips[data-f]")
-            .forEach((b) =>
-              b
-                .querySelectorAll("button")
-                .forEach((x) =>
-                  x.setAttribute(
-                    "aria-pressed",
-                    x.dataset.v === st[b.dataset.f],
-                  ),
-                ),
-            );
-          drawList();
-          const el = document.getElementById("s-" + a.dataset.jump);
-          el.scrollIntoView({ block: "start" });
-          el.querySelector(".star").focus({ preventScroll: true });
+          if (a) openSum(a.dataset.jump);
         });
         const savedQ = store.get("gs-quiz", null);
         if (savedQ) {
@@ -2030,7 +2088,6 @@
             if (r) r.checked = true;
           });
           if (Q.every((g) => savedQ[g.k])) {
-            lastAns = savedQ;
             lastPicks = score(savedQ);
             drawPicks(lastPicks);
           }
@@ -2246,48 +2303,100 @@
           anigo: [["진로적성 특별전형은 1차 생활기록부·자기소개서·계획서, 2차 실기·면접으로 뽑은 사례가 있음", "지역내일 2019, 올해 방식은 요강 확인"], ["성적과 실기를 보고 뽑는 학교로 분류", "지역내일 2022"], ["전국에서 영상 관련 진로를 꿈꾸는 학생들이 지원하는 학교로 소개됨", "오래된 기사"]],
           yangseo: [["학생 후기: 기숙사 생활로 공부에 집중하기 좋다는 평 / 차 없이는 교통이 불편, 정시 위주라는 평", "민간 사이트 후기"], ["양평군의 기숙형 공립고인 양평고와는 다른 학교", "검색 확인"]],
         };
+        Object.assign(FEAT, {
+          misa: [["2026학년도 특수학급 학생 대상 바리스타 진로직업교육", "비전21 2026"], ["학부모회가 AI·입시전략 주제 학부모교육을 엶", "비전21 2026"]],
+          yangpyeong: [["양평군이 기숙형 공립고로 지정하고 기숙사 투자를 지원", "언론 보도 요약, 확신 중간"], ["카누부 1985년 창단, 제107회 전국체전 은메달", "양평교육지원청 보도"], ["농업 대회 입상, 식품과학과 학생 언급. 직업 학과가 있을 수 있음", "양평교육지원청 보도, 학교 확인"]],
+          yangil: [["4년제 대학 진학률 86.6%로 집계", "민간 집계, 확신 중간"], ["후기: 선생님들이 열정적 / 시설이 오래됨", "민간 사이트 후기"]],
+          yongmun: [["경제골든벨 경기도 대표로 나가는 등 상업 계열 성격", "양평교육지원청 자료"], ["4년제 대학 진학률 67.3%로 집계", "민간 집계, 확신 중간"], ["후기: 학교 분위기가 좋다는 평", "민간 사이트 후기"]],
+          dogye: [["세계 유일의 도자 분야 특성화고, 9학급 198명 정원", "경기 지역 언론 2025"]],
+          sfin: [["경기도 유일의 금융 특성화고, 금융 전문인 양성을 내세움", "경기일보, 연도 미확인"]],
+          bdbiz: [["분당구 금곡로에 있는 특성화고. 학과는 학교 확인", "민간 사이트"]],
+          seongil: [["1978년 세운 사립 특성화고. 정보화 교육으로 알려진 학교", "경기일보, 오래된 기사"]],
+          sntech: [["중원구 둔촌대로의 특성화고. 학과는 확인하지 못함", "민간 사이트"]],
+          swhitech: [["정밀기계과·자동화시스템과·전기전자제어과", "경기도교육청 취창업지원센터"]],
+          ptmeister: [["금형설계과·정밀기계과·스마트자동화과·전기전자과", "경기도교육청 취창업지원센터"]],
+          gamemeister: [["게임개발과. 2020년 마이스터고로 바뀌어 문을 엶", "마이스터고 안내 글, 확신 중간"]],
+          gnsci: [["2026학년도 100명 모집에 530명 지원(5.3:1), 일반전형은 6.15:1", "지역내일 2026"], ["지역인재 10% 선발", "지역내일 2026"]],
+          bdsci: [["2027학년도 첫 신입생 100명(일반 80, 사회통합 20), 지역인재 20%", "지역내일 2026"], ["분당중앙고가 과학고로 바뀌는 학교", "언론 2025"]],
+          bcsci: [["2027년 개교, 100명 모집, 지역인재 20%", "지역내일 2026"]],
+          gsci: [["2026학년도 120명 모집에 625명 지원(약 5.2:1)", "보도자료"], ["서류 평가 → 영재성 검사 → 영재성 캠프", "보도자료"]],
+          cheongshim: [["국내 첫 사립 국제고. 국제고 중 유일한 사립", "언론·위키"]],
+          goyangintl: [["경기도 공립 국제고. 경기도 중학교 졸업예정자가 지원", "지역내일 2019, 올해 요강 확인"]],
+          dongtanintl: [["경기도 공립 국제고. 경기도 중학교 졸업예정자가 지원", "지역내일 2019, 올해 요강 확인"]],
+          ayfl: [["2027학년도 설명회 기사에 나온 경기 외고. 외고 경쟁률이 다시 오르는 흐름", "지역내일 2026"]],
+          gcfl: [["2027학년도 설명회 기사에 나온 경기 외고. 외고 경쟁률이 다시 오르는 흐름", "지역내일 2026"]],
+          ggfl: [["2027학년도 설명회 기사에 나온 경기 외고. 외고 경쟁률이 다시 오르는 흐름", "지역내일 2026"]],
+          hafs: [["전국에서 학생을 뽑는 자율형사립고, 기숙 생활", "일반 지식, 확신 중간. 요강 확인"]],
+        });
+        delete PER.gwangju;
+        FEAT.yangseo = [...(FEAT.yangseo || []), ["양평군 고교 중 4년제 진학률 1위로 집계", "민간 집계, 확신 중간"]];
         const when = (e, l) => {
           const past = pd(e[1] || e[0]) < t0;
           return `<li${past ? ' class="past"' : ""}>${fmt(e[0])}${e[1] ? "~" + fmt(e[1]) : ""} ${esc(l)}${past ? " (지남)" : ""}</li>`;
         };
+        const li = (x) => `<li>${esc(x)}</li>`;
+        const PLAN = {
+          일반고: {
+            when: "12월 초 (후기)",
+            sched: () => [when(E[3], "원서 접수"), when(E[4], "합격 발표"), when(E[6], "정원이 안 찼을 때 추가 모집 원서")],
+            how: ["비평준화 지역이라 학교가 직접 뽑습니다. 원서를 낸 학생 중 내신 성적 순으로 정원만큼 합격합니다.", "내신은 200점 만점, 3학년 2학기 첫 정기시험까지 들어갑니다.", "후기 학교라 원서는 한 곳에만 냅니다. 전기 학교에 붙었다면 낼 수 없습니다."],
+          },
+          특성화고: {
+            when: "11월 (전기)",
+            sched: () => [when(E[0], "특별전형 원서"), when(E[1], "일반전형 원서"), when(E[2], "일반전형 합격 발표"), when(E[6], "정원이 안 찼을 때 추가 모집 원서")],
+            how: ["일반고보다 먼저 뽑는 전기 학교입니다. 붙으면 12월 일반고에는 원서를 낼 수 없습니다.", "특별전형이 먼저, 일반전형이 나중에 열립니다. 학교·학과에 따라 면접이나 실기를 봅니다.", "보통 학과를 골라 원서를 내고, 학과마다 정원이 따로 있습니다.", "사는 시·군과 상관없이 지원할 수 있는 경우가 많습니다(확신 중간, 요강 확인)."],
+          },
+          마이스터고: {
+            when: "10월 중순 (전기)",
+            sched: () => [when(["2026-10-19", "2026-10-22"], "원서 접수"), when(["2026-10-26", "2026-10-30"], "전형")],
+            how: ["산업체와 연결된 교육으로 졸업 후 취업을 목표로 하는 전기 학교입니다. 붙으면 특성화고·일반고에 낼 수 없습니다.", "면접 등 전형은 학교마다 다릅니다.", "대개 전국에서 지원할 수 있습니다(확신 중간, 요강 확인)."],
+          },
+          과학고: {
+            when: "8월 말 (전기)",
+            sched: () => [li("8월 말 원서 접수 (2027학년도, 지남)"), li("10월 개별 면담, 11월 소집 면접")],
+            how: ["경기도 거주·재학, 중학교장 추천 등이 지원 조건입니다.", "서류, 개별 면담, 소집 면접으로 뽑습니다.", "'수학·과학 전 과목 A'가 필수 조건은 아니라고 합니다.", "전기 학교라 붙으면 다른 학교에 낼 수 없습니다."],
+          },
+          영재학교: {
+            when: "고입과 따로 (상반기)",
+            sched: () => [li("일반 고입 일정과 따로 뽑습니다. 날짜는 학교 공지로 확인")],
+            how: ["서류 평가, 영재성 검사, 영재성 캠프 순으로 뽑습니다.", "전국에서 지원합니다.", "합격해 등록하면 다른 고등학교에 지원할 수 없습니다(확신 중간)."],
+          },
+          "외고·국제고·자사고": {
+            when: "12월 초 (후기)",
+            sched: () => [when(E[3], "원서 접수 (일반고와 같은 기간)"), when(E[5], "최종 발표")],
+            how: ["자기주도학습전형으로 뽑습니다. 1단계 영어 내신과 출결, 2단계 면접입니다.", "후기 학교라 일반고와 같은 때 원서를 냅니다. 평준화 지역 일반고와 함께 내면 이 학교가 1지망이 됩니다.", "전국에서 뽑는 학교도 있습니다(요강 확인)."],
+          },
+          "예술·체육고": {
+            when: "10월 중순 (전기)",
+            sched: () => [when(["2026-10-12", "2026-10-15"], "원서 접수")],
+            how: ["실기 비중이 큰 전기 학교입니다. 붙으면 일반고에 낼 수 없습니다.", "어떤 과가 있고 실기 종목이 무엇인지는 학교 요강에 있습니다.", "지금 3학년이면 추가 모집 공지를 학교 홈페이지에서 확인하세요."],
+          },
+        };
+        const planOf = (s) => PLAN[s.t] || PLAN[grp(s)];
         function sumHTML(s) {
-          const gen = s.t === "일반고";
-          const who =
-            s.x === "공학" ? "남녀 모두" : s.x === "남" ? "남학생만" : "여학생만";
-          const lead = gen
-            ? `${s.short}는 ${s.a} ${s.f} 일반고입니다. 비평준화 지역이라 12월에 이 학교 한 곳에 원서를 내면 학교가 중학교 내신 순으로 뽑습니다. ${who} 지원할 수 있습니다.`
-            : `${s.short}는 ${s.a} ${s.f} 특성화고입니다. 11월에 일반고보다 먼저 뽑는 전기 학교이고, 붙으면 12월 일반고에는 원서를 낼 수 없습니다. ${who} 지원할 수 있습니다.`;
-          const sched = gen
-            ? [when(E[3], "일반고 원서 접수"), when(E[4], "합격 발표"), when(E[6], "정원이 안 찼을 때 추가 모집 원서")]
-            : [when(E[0], "특별전형 원서"), when(E[1], "일반전형 원서"), when(E[2], "일반전형 합격 발표"), when(E[6], "정원이 안 찼을 때 추가 모집 원서")];
-          const how = gen
-            ? [
-                "학교장이 직접 뽑습니다. 원서를 낸 학생 중 내신 성적 순으로 정원만큼 합격합니다.",
-                "내신은 200점 만점으로 계산하고, 3학년 2학기 첫 정기시험까지 들어갑니다.",
-                "후기 학교라 원서는 한 곳에만 냅니다. 11월에 특성화고에 붙었다면 낼 수 없습니다.",
-              ]
-            : [
-                "특별전형이 먼저, 일반전형이 나중에 열립니다.",
-                "학교·학과에 따라 면접이나 실기를 보기도 합니다. 전형 방법은 요강에 있습니다.",
-                "보통 학과를 골라 원서를 내고, 학과마다 정원이 따로 있습니다.",
-              ];
-          const m = memo[s.id];
-          return `<div class="sumhead"><div><h2 id="sum-h">${esc(s.n)}</h2><p>${esc(s.a)} · ${esc(s.f)} ${esc(s.t)} · ${esc(sexL[s.x])} · ${s.y}년 개교 · 광수중에서 직선 ${s.km}km</p></div><button type="button" class="x" aria-label="요약 닫기">✕</button></div>
+          const P = planOf(s),
+            B = BUS[s.cm] || BUS.nod,
+            m = memo[s.id] || "";
+          const who = s.x === "공학" ? "남녀 모두" : s.x === "남" ? "남학생만" : "여학생만";
+          const feat = [...s.notes.filter((x) => !/^\d{4}년 개교한 공립/.test(x) && !/하나뿐인 남학교/.test(x)).map((x) => [x, ""]), ...(PER[s.id] ? [[PER[s.id], ""]] : []), ...(FEAT[s.id] || [])];
+          return `<div class="sumhead"><div><h2 id="sum-h">${esc(s.n)}</h2><p>${esc(s.a)} · ${s.f ? esc(s.f) + " " : ""}${esc(s.t)} · ${esc(sexL[s.x])}${s.y ? ` · ${s.y}년 개교` : ""}</p></div><button type="button" class="x" aria-label="닫기">✕</button></div>
 <div class="sumbody">
-<p class="lead">${esc(lead)}</p>
-<h3>2027학년도 일정</h3><ul>${sched.join("")}</ul>
-<h3>뽑는 방식</h3><ul>${how.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-<h3>이 학교에서 볼 점</h3><ul>${s.notes.map((x) => `<li>${esc(x)}</li>`).join("")}${PER[s.id] ? `<li>${esc(PER[s.id])}</li>` : ""}${s.dorm ? `<li>${DORM[s.dorm]}${s.dorm === 1 ? " (확인 필요)" : ""}</li>` : ""}</ul>
-${FEAT[s.id] ? `<h3>조사한 특징</h3><ul>${FEAT[s.id].map(([t, src]) => `<li>${esc(t)} <span class="src">(${esc(src)})</span></li>`).join("")}</ul>` : ""}<h3>여기 없는 정보</h3><p>모집 정원, 학년별 내신 반영 비율, 작년 합격선은 이 페이지에 없습니다. 학교 홈페이지의 입학전형 요강과 진로 선생님께 확인하세요.</p>
-${m ? `<h3>내 메모</h3><p>${esc(m)}</p>` : ""}
-<div class="links" style="margin-top:16px"><a href="${esc(s.h)}" target="_blank" rel="noopener">홈페이지·입학 공지</a><a href="${routeU(s)}" target="_blank" rel="noopener">광수중에서 길찾기</a></div>
+<p class="lead">${esc(s.one || "")}</p>
+<h3>통학</h3><ul><li>광수중에서 직선 ${kmL(s)}${s.ap ? " (시·군 중심으로 잰 대략 거리)" : ""}. 실제 길은 더 깁니다.</li><li>${esc(B.l)}</li>${s.dorm ? `<li>${DORM[s.dorm]}${s.dorm === 1 ? " (확인 필요)" : ""}</li>` : ""}</ul>
+<div class="links"><a href="${transitU(s)}" target="_blank" rel="noopener">버스로 걸리는 시간</a><a href="${carU(s)}" target="_blank" rel="noopener">차로 걸리는 시간</a><a href="https://www.gbis.go.kr/" target="_blank" rel="noopener">경기버스정보(시간표)</a></div>
+<h3>뽑는 시기 (2027학년도)</h3><ul>${P.sched().join("")}</ul>
+<h3>뽑는 방식</h3><ul>${P.how.map(li).join("")}${li(who + " 지원할 수 있습니다.")}</ul>
+<h3>학교 특징</h3><ul>${feat.map(([x, src]) => `<li>${esc(x)}${src ? ` <span class="src">(${esc(src)})</span>` : ""}</li>`).join("") || li("조사한 특징이 아직 없습니다.")}</ul>
+<h3>여기 없는 정보</h3><p>모집 정원, 내신 반영 비율, 작년 합격선은 이 페이지에 없습니다. 학교 입학전형 요강과 진로 선생님께 확인하세요.</p>
+<h3><label for="memo-d">내 메모</label></h3><textarea id="memo-d" data-id="${s.id}" maxlength="600" placeholder="설명회 날짜, 선배 이야기, 궁금한 점">${esc(m)}</textarea><p class="small">이 기기에만 저장됩니다.</p>
+<div class="links"><a href="${esc(homeU(s))}" target="_blank" rel="noopener">홈페이지·입학 공지</a>${s.tel ? `<a href="tel:${esc(s.tel)}">전화 ${esc(s.tel)}</a>` : ""}<a href="${mapU(s)}" target="_blank" rel="noopener">지도</a></div>
 </div>`;
         }
-        let sumFrom = null;
+        let sumId = null;
         function openSum(id) {
           const s = S.find((x) => x.id === id);
           if (!s) return;
-          sumFrom = document.activeElement;
+          sumId = id;
           dlg.innerHTML = sumHTML(s);
           dlg.showModal();
           dlg.scrollTop = 0;
@@ -2304,7 +2413,18 @@ ${m ? `<h3>내 메모</h3><p>${esc(m)}</p>` : ""}
         dlg.addEventListener("click", (e) => {
           if (e.target === dlg || e.target.closest(".x")) dlg.close();
         });
-        dlg.addEventListener("close", () => sumFrom?.focus?.());
+        dlg.addEventListener("input", (e) => {
+          const x = e.target;
+          if (!x.matches("textarea[data-id]")) return;
+          x.value.trim() ? (memo[x.dataset.id] = x.value) : delete memo[x.dataset.id];
+          store.set("gs-memo", memo);
+        });
+        dlg.addEventListener("close", () => {
+          drawList();
+          drawCmp();
+          const back = document.querySelector(`#s-${sumId} .open`) || document.querySelector(`#qres [data-jump="${sumId}"]`);
+          back?.focus();
+        });
 
         addEventListener("claude:export", (e) =>
           e.detail.setRows(
@@ -2317,16 +2437,18 @@ ${m ? `<h3>내 메모</h3><p>${esc(m)}</p>` : ""}
               구성: sexL[s.x],
               개교: s.y,
               "광수중에서 직선거리(km)": s.km,
-              주소: s.ad,
-              전화: s.tel,
-              특징: s.notes.join(" / "),
-              홈페이지: s.h,
+              주소: s.ad || s.a,
+              전화: s.tel || "",
+              특징: s.one || s.notes.join(" / "),
+              홈페이지: homeU(s),
               관심: fav.has(s.id) ? "예" : "",
               메모: memo[s.id] || "",
             })),
           ),
         );
         saveFav();
+        document.getElementById("ns").textContent = S.length;
+        drawChips();
         drawList();
         drawCmp();
       }
