@@ -729,6 +729,69 @@
       .tp.v {
         background: var(--coral);
       }
+      .sensum {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .sensum div {
+        display: grid;
+        gap: 2px;
+        padding: 12px 14px;
+        background: var(--soft);
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .rank {
+        margin: 0;
+        padding-left: 28px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        column-gap: 40px;
+        row-gap: 8px;
+      }
+      .rank li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 8px;
+        align-items: center;
+        padding: 6px 12px 10px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .rank .gb i {
+        display: block;
+      }
+      .rank .linkbtn {
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .rank .rk-meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .rank .gb {
+        grid-column: 1 / -1;
+        display: flex;
+        height: 10px;
+        background: var(--soft);
+        border-radius: 99px;
+        overflow: hidden;
+        margin: 4px 0 2px;
+      }
+      .rank .gb i {
+        background: var(--deep);
+      }
+      .rank .gb i.b {
+        background: var(--coral);
+        opacity: 0.55;
+      }
+      .rank .rk-n {
+        grid-column: 1 / -1;
+        font-size: 14px;
+      }
       dl.pts {
         padding: 14px;
         background: var(--card);
@@ -1064,7 +1127,7 @@
       <div class="wrap bar">
         <span>광수중 고입 자료</span>
         <nav class="scroll" aria-label="주요 메뉴">
-          <a href="#quiz">학교 찾기</a><a href="#schools">학교 정보</a
+          <a href="#quiz">학교 찾기</a><a href="#seniors">선배 진학</a><a href="#schools">학교 정보</a
           ><a href="#compare">비교</a><a href="#how">들어가는 법</a
           ><a href="#after">다닌 뒤 미래</a><a href="#words">용어</a
           ><a href="#links">공식 자료</a>
@@ -1134,13 +1197,23 @@
       </section>
 
       <div class="band">
+        <section id="seniors" class="wrap" aria-labelledby="sen-h">
+          <h2 class="big" id="sen-h">광수중 선배들은 어디로 갔나</h2>
+          <p class="intro">
+            광수중 진학 현황표(2026년 3학년, 2025년 3학년)를 학교별로 모았습니다. 숫자가 크다고
+            나에게 맞는 학교라는 뜻은 아니지만, 선배에게 학교 생활을 물어볼 수 있고 통학 길도
+            검증된 학교입니다.
+          </p>
+          <div class="sensum" id="sensum"></div>
+          <ol class="rank" id="rank"></ol>
+          <p class="small">3명 이상 간 학교만 보여 줍니다. 막대의 진한 색은 2026년, 옅은 색은 2025년입니다. 학교 이름을 누르면 자세히 볼 수 있습니다. 전체는 아래 학교 정보에서 '선배 많이 간 순'으로 보입니다.</p>
+        </section>
         <section id="schools" class="wrap" aria-labelledby="schools-h">
           <h2 class="big" id="schools-h" tabindex="-1">광수중에서 지원할 수 있는 고등학교 <span id="ns"></span>곳</h2>
           <p class="intro">
-            가까운 광주·하남·양평 학교와 이천·성남 특성화고, 경기도의
-            마이스터고·과학고·외고·국제고·예술고 등을 모았습니다. 지역과 종류는
-            여러 개를 함께 고를 수 있습니다. 카드를 누르면 입시 일정·통학 버스·학교
-            특징이 열립니다.
+            광수중 선배가 최근 2년 동안 간 학교 전부와, 가까운 광주·하남·양평 학교,
+            경기도의 마이스터고·과학고·외고·국제고·예술고를 모았습니다. 처음에는 선배가 많이
+            간 순서로 보입니다. 지역과 종류는 여러 개를 함께 고를 수 있습니다.
           </p>
           <p class="warn">
             카드마다 학교 고를 때 먼저 볼 다섯 가지(작년 합격선, 통학, 졸업 후,
@@ -1791,7 +1864,7 @@
         const nv = (n) =>
           "https://search.naver.com/search.naver?query=" + encodeURIComponent(n + " 홈페이지");
         const NEW = [
-          { id: "yangpyeong", n: "양평고등학교", a: "양평", t: "일반고", f: "공립", x: "공학", la: 37.4917, lo: 127.4875, ap: 1, tags: ["tech", "sport"], dorm: 1, cm: "yp", one: "양평읍 기숙형 공립고(알려짐). 카누부가 전국대회 입상" },
+          { id: "yangpyeong", n: "양평고등학교", a: "양평", t: "일반고", f: "공립", x: "공학", la: 37.4917, lo: 127.4875, ap: 1, tags: ["tech", "sport"], dorm: 1, cm: "yp", one: "양평읍 기숙형 공립고(알려짐)" },
           { id: "yangil", n: "양일고등학교", a: "양평", t: "일반고", x: "공학", la: 37.4905, lo: 127.495, ap: 1, tags: [], cm: "yp", one: "양평읍 일반고. 4년제 진학률이 높은 편(민간 집계)" },
           { id: "yongmun", n: "용문고등학교", a: "양평", t: "일반고", x: "공학", la: 37.482, lo: 127.594, ap: 1, tags: ["biz"], jobs: 1, cm: "ypf", one: "용문면 일반고. 상업 계열 직업 학과 성격도 있음" },
           { id: "dogye", n: "한국도예고등학교", a: "이천", t: "특성화고", x: "공학", la: 37.272, lo: 127.443, ap: 1, tags: ["art"], cm: "far", one: "세계 유일의 도자 분야 특성화고(9학급, 198명 정원)" },
@@ -1817,6 +1890,28 @@
           { id: "goart", n: "고양예술고등학교", s: "고양예고", a: "고양", t: "예술고", f: "사립", x: "공학", la: 37.66, lo: 126.83, ap: 1, tags: ["music", "act"], cm: "far", h: "https://goarts-h.goegy.kr/goarts-h/main.do", one: "사립 예술고" },
           { id: "kwart", n: "계원예술고등학교", s: "계원예고", a: "성남", t: "예술고", f: "사립", x: "공학", la: 37.39, lo: 127.08, ap: 1, tags: ["music", "act"], cm: "nod", one: "분당의 사립 예술고" },
           { id: "ggpe", n: "경기체육고등학교", s: "경기체고", a: "수원", t: "체육고", f: "공립", x: "공학", la: 37.28, lo: 127.02, ap: 1, tags: ["sport"], cm: "far", h: "https://ggpe-h.goesw.kr/ggpe-h/main.do", one: "경기도 공립 체육고" },
+          { id: "cheonga", n: "청아고등학교", a: "하남", t: "일반고", x: "?", y: 2027, la: 37.548, lo: 127.196, ap: 1, tags: [], cm: "hn", one: "2027년 3월 개교 예정인 미사 지역 새 일반고(가칭 미사4고, 31학급 계획)" },
+          { id: "dukso", n: "덕소고등학교", a: "남양주", t: "일반고", x: "?", la: 37.586, lo: 127.215, ap: 1, tags: [], cm: "nod", one: "남양주 와부읍 일반고. 2년 연속 광수중 선배가 간 학교" },
+          { id: "onam", n: "오남고등학교", a: "남양주", t: "일반고", x: "?", la: 37.699, lo: 127.208, ap: 1, tags: [], cm: "nod", one: "남양주 오남읍 일반고. 2년 연속 광수중 선배가 간 학교" },
+          { id: "hyoyang", n: "효양고등학교", a: "이천", t: "일반고", x: "?", la: 37.272, lo: 127.443, ap: 1, tags: [], cm: "nod", one: "이천 일반고. 2년 연속 광수중 선배가 간 학교" },
+          { id: "bdaram", n: "분당아람고등학교", a: "성남", t: "일반고", x: "?", la: 37.37, lo: 127.11, ap: 1, tags: [], cm: "nod", eq: 1, one: "성남(평준화) 일반고. 학교를 고르는 게 아니라 추첨 배정" },
+          { id: "yangmyeong", n: "양명고등학교", a: "안양", t: "일반고", x: "?", la: 37.4, lo: 126.922, ap: 1, tags: [], cm: "far", eq: 1, one: "안양(평준화) 일반고. 학교를 고르는 게 아니라 추첨 배정" },
+          { id: "sema", n: "세마고등학교", a: "오산", t: "일반고", x: "?", la: 37.17, lo: 127.06, ap: 1, tags: [], cm: "far", one: "오산의 일반고" },
+          { id: "ggtour", n: "경기관광고등학교", a: "여주", t: "특성화고", x: "?", la: 37.298, lo: 127.637, ap: 1, tags: ["biz"], cm: "nod", one: "관광·항공호텔서비스 분야 특성화고" },
+          { id: "yjagri", n: "여주자영농업고등학교", a: "여주", t: "특성화고", x: "?", la: 37.298, lo: 127.637, ap: 1, tags: ["tech"], cm: "nod", one: "농업·생명 분야 특성화고" },
+          { id: "sangil", n: "상일미디어고등학교", a: "서울", t: "특성화고", x: "?", la: 37.551, lo: 127.169, ap: 1, tags: ["it", "art"], cm: "seoul", one: "서울 강동구 미디어 분야 특성화고. 하남과 맞닿은 곳" },
+          { id: "sdglobal", n: "성동글로벌경영고등학교", a: "서울", t: "특성화고", x: "?", la: 37.563, lo: 127.011, ap: 1, tags: ["biz"], cm: "seoul", one: "서울 중구 경영 분야 특성화고" },
+          { id: "daejin", n: "대진디자인고등학교", a: "서울", t: "특성화고", x: "?", la: 37.487, lo: 127.101, ap: 1, tags: ["art"], cm: "seoul", one: "서울 강남구 수서동 디자인 분야 특성화고" },
+          { id: "swcom", n: "서울여자상업고등학교", s: "서울여상", a: "서울", t: "특성화고", x: "여", la: 37.479, lo: 126.952, ap: 1, tags: ["biz"], cm: "seoul", one: "서울 관악구 사립 여자 상업계 특성화고" },
+          { id: "sdtech", n: "성동공업고등학교", a: "서울", t: "특성화고", x: "?", la: 37.566, lo: 127.012, ap: 1, tags: ["tech"], cm: "seoul", one: "서울 공업 계열 특성화고" },
+          { id: "yrail", n: "용산철도고등학교", a: "서울", t: "특성화고", x: "?", la: 37.533, lo: 126.963, ap: 1, tags: ["tech"], cm: "seoul", one: "서울 용산구 철도 분야 특성화고" },
+          { id: "srobot", n: "서울로봇고등학교", a: "서울", t: "마이스터고", x: "?", la: 37.48, lo: 127.06, ap: 1, tags: ["tech", "it"], cm: "seoul", one: "로봇 분야 마이스터고(로봇설계과 등)" },
+          { id: "gukak", n: "국립전통예술고등학교", s: "국립전통예고", a: "서울", t: "예술고", f: "국립", x: "?", la: 37.457, lo: 126.9, ap: 1, tags: ["music"], cm: "seoul", one: "국악 등 전통예술 국립 예술고" },
+          { id: "dukwon", n: "덕원예술고등학교", s: "덕원예고", a: "서울", t: "예술고", x: "?", la: 37.551, lo: 126.837, ap: 1, tags: ["music", "act"], cm: "seoul", one: "서울 강서구 예술고(무용 등)" },
+          { id: "anyart", n: "안양예술고등학교", s: "안양예고", a: "안양", t: "예술고", x: "?", la: 37.4, lo: 126.922, ap: 1, tags: ["music", "act"], cm: "far", one: "안양의 예술고" },
+          { id: "kfood", n: "한국식품마이스터고등학교", a: "충남", t: "마이스터고", x: "?", la: 36.24, lo: 126.79, ap: 1, tags: ["tech"], cm: "far", one: "충남 부여의 식품 분야 마이스터고" },
+          { id: "gbair", n: "경북항공고등학교", a: "경북", t: "특성화고", x: "?", la: 36.806, lo: 128.624, ap: 1, tags: ["tech"], cm: "far", one: "경북 영주의 항공정비 분야 특성화고" },
+          { id: "kpop", n: "한국K-POP고등학교", s: "K-POP고", a: "충남", t: "특성화고", x: "?", la: 36.5, lo: 126.62, ap: 1, tags: ["music"], cm: "far", one: "충남 홍성의 K팝(보컬·안무·작곡) 특성화고, 모집 인원 적음" },
         ];
         NEW.forEach((s) => {
           s.notes = [];
@@ -1832,6 +1927,23 @@
               Math.sin(dl / 2) ** 2 +
               Math.cos(toR(a.la)) * Math.cos(toR(b.la)) * Math.sin(dn / 2) ** 2;
           return 2 * R * Math.asin(Math.sqrt(h));
+        };
+        /* 광수중 선배 진학 인원 [2026년 3학년, 2025년 3학년, 덧붙일 말] */
+        const GO = {
+          chowol: [39, 22], shinjang: [7, 13], gjja: [11, 19, "2026년: 일반 과정 2·특성화학과 9명 / 2025년: 일반 과정 10·특성화학과 9명"],
+          namhan: [7, 5], kheb: [3, 8], dukso: [7, 3], onam: [4, 5], sangil: [4, 6], hanambiz: [4, 3],
+          seongil: [5, 0], bdaram: [4, 0], yangseo: [3, 1], yangpyeong: [2, 1], gwangju: [1, 2],
+          sdglobal: [2, 0], sntech: [2, 0], yjagri: [2, 0], ggtour: [1, 1], srobot: [1, 1], hyoyang: [1, 1],
+          misa: [1, 0], cheonga: [1, 0], gamemeister: [1, 0], gukak: [1, 0], daejin: [1, 0], swcom: [1, 0],
+          sdtech: [1, 0], anyart: [1, 0], yrail: [1, 0],
+          kyunghwa: [0, 1], gwangnam: [0, 1], msgb: [0, 1], dukwon: [0, 1], anigo: [0, 1], kfood: [0, 1],
+          gbair: [0, 1], bdbiz: [0, 1], kpop: [0, 1], sema: [0, 1], yangmyeong: [0, 1], goyangintl: [0, 1],
+        };
+        const goOf = (s) => GO[s.id] || [0, 0];
+        const goN = (s) => goOf(s)[0] + goOf(s)[1];
+        const goL = (s) => {
+          const [a, b] = goOf(s);
+          return a + b ? `2026년 ${a}명 · 2025년 ${b}명` : "최근 2년 기록 없음";
         };
         S.forEach((s) => {
           s.km = Math.round(dist(HOME, s) * 10) / 10;
@@ -1860,8 +1972,8 @@
           체육고: "예술·체육고",
         };
         const grp = (s) => GROUP[s.t] || s.t;
-        const NEARA = ["광주", "하남", "양평", "이천", "성남"];
-        const areaOf = (s) => (NEARA.includes(s.a) ? s.a : "경기 다른 지역");
+        const AREA = { 광주: "광주", 하남: "하남", 양평: "양평·이천·여주", 이천: "양평·이천·여주", 여주: "양평·이천·여주", 남양주: "남양주", 성남: "성남", 서울: "서울", 충남: "다른 시·도", 경북: "다른 시·도" };
+        const areaOf = (s) => AREA[s.a] || "경기 다른 지역";
         /* 통학: s 카드용 짧은 말, l 자세한 말. 노선은 2026년 12월 검색으로 확인한 것만 */
         const BUS = {
           gjc: {
@@ -1943,7 +2055,7 @@
                 "'": "&#39;",
               })[c],
           );
-        const sexL = { 공학: "남녀공학", 남: "남학교", 여: "여학교" };
+        const sexL = { 공학: "남녀공학", 남: "남학교", 여: "여학교", "?": "남녀 구성 확인 필요" };
         const mapU = (s) =>
           "https://map.naver.com/p/search/" + encodeURIComponent(s.n);
         const routeU = (s) =>
@@ -1954,12 +2066,12 @@
 
         /* 걸러 보기: 지역·종류·구성은 여러 개를 함께 고를 수 있음 */
         const F = {
-          area: ["광주", "하남", "양평", "이천", "성남", "경기 다른 지역"],
+          area: ["광주", "하남", "양평·이천·여주", "남양주", "성남", "서울", "경기 다른 지역", "다른 시·도"],
           type: ["일반고", "특성화고", "마이스터고", "과학고·영재학교", "외고·국제고·자사고", "예술·체육고"],
-          sex: ["공학", "남", "여"],
+          sex: ["공학", "남", "여", "?"],
         };
-        const SORTS = ["가까운 순", "이름 순", "새 학교 순"];
-        const st = { area: new Set(), type: new Set(), sex: new Set(), sort: "가까운 순", fav: false, q: "" };
+        const SORTS = ["선배 많이 간 순", "가까운 순", "이름 순", "새 학교 순"];
+        const st = { area: new Set(), type: new Set(), sex: new Set(), sort: "선배 많이 간 순", fav: false, q: "" };
         const val = (k, s) => (k === "area" ? areaOf(s) : k === "type" ? grp(s) : s.x);
         const lab = (v) => sexL[v] || v;
         function drawChips() {
@@ -2009,7 +2121,9 @@
               ? (a, b) => a.short.localeCompare(b.short, "ko")
               : st.sort === "새 학교 순"
                 ? (a, b) => (b.y || 0) - (a.y || 0)
-                : (a, b) => a.km - b.km,
+                : st.sort === "선배 많이 간 순"
+                  ? (a, b) => goN(b) - goN(a) || goOf(b)[0] - goOf(a)[0] || a.km - b.km
+                  : (a, b) => a.km - b.km,
           );
         }
         function card(s) {
@@ -2074,7 +2188,7 @@
             return;
           }
           const cell = (x) => (x ? esc(x[0]) : '<span class="none">자료 없음</span>');
-          box.innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th scope="col">학교</th><th scope="col">작년 합격선</th><th scope="col">통학</th><th scope="col">졸업 후</th><th scope="col">배우는 것</th><th scope="col">생활</th><th scope="col">원서 시기</th><th scope="col">내 메모</th><th scope="col">빼기</th></tr></thead><tbody>${r.map((s) => `<tr><td><b>${esc(s.short)}</b><br>${esc(s.t)}<br><a href="${transitU(s)}" target="_blank" rel="noopener">버스 길찾기</a></td><td>${cell(cutOf(s))}</td><td>직선 ${kmL(s)}<br>${esc((BUS[s.cm] || BUS.nod).s)}</td><td>${cell(gradOf(s))}</td><td>${esc(learnOf(s))}</td><td>${esc(lifeOf(s))}</td><td>${esc(planOf(s).when)}</td><td>${esc(memo[s.id] || "")}</td><td>${starBtn(s)}</td></tr>`).join("")}</tbody></table></div>
+          box.innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th scope="col">학교</th><th scope="col">광수중 선배</th><th scope="col">작년 합격선</th><th scope="col">통학</th><th scope="col">졸업 후</th><th scope="col">배우는 것</th><th scope="col">생활</th><th scope="col">원서 시기</th><th scope="col">내 메모</th><th scope="col">빼기</th></tr></thead><tbody>${r.map((s) => `<tr><td><b>${esc(s.short)}</b><br>${esc(s.t)}<br><a href="${transitU(s)}" target="_blank" rel="noopener">버스 길찾기</a></td><td>${esc(goL(s))}</td><td>${cell(cutOf(s))}</td><td>직선 ${kmL(s)}<br>${esc((BUS[s.cm] || BUS.nod).s)}</td><td>${cell(gradOf(s))}</td><td>${esc(learnOf(s))}</td><td>${esc(lifeOf(s))}</td><td>${esc(planOf(s).when)}</td><td>${esc(memo[s.id] || "")}</td><td>${starBtn(s)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small">${r.length === 1 ? "한 곳만 골랐습니다. 비교하려면 한두 곳 더 별표해 보세요." : `${r.length}곳을 가까운 순으로 보여 줍니다.`} 합격선은 대부분 공개 자료가 없으니 진로 선생님께 받은 점수를 메모에 적어 두면 여기서 함께 비교됩니다.</p>`;
         }
 
@@ -2584,6 +2698,7 @@ ${f.length ? `<h3>이 분야의 미래</h3><ul>${f.map((x) => `<li><b>${esc(FIEL
           const row = (k, v, src, none) =>
             `<div><dt>${k}</dt><dd${none ? ' class="none"' : ""}>${esc(v)}${src && full ? ` <span class="src">(${esc(src)})</span>` : ""}</dd></div>`;
           return `<dl class="key">${
+            row("광수중 선배", goL(s) + (GO[s.id]?.[2] && full ? ` (${GO[s.id][2]})` : ""), "", !goN(s)) +
             row("작년 합격선", c ? c[0] : "공개 자료 없음 · 진로 선생님께", c && c[1], !c) +
             row("통학", `직선 ${kmL(s)} · ${(BUS[s.cm] || BUS.nod).s}`) +
             row("졸업 후", lifeT(s).short + (g ? " · " + g[0] : ""), g && g[1]) +
@@ -2638,7 +2753,7 @@ ${f.length ? `<h3>이 분야의 미래</h3><ul>${f.map((x) => `<li><b>${esc(FIEL
           const P = planOf(s),
             B = BUS[s.cm] || BUS.nod,
             m = memo[s.id] || "";
-          const who = s.x === "공학" ? "남녀 모두" : s.x === "남" ? "남학생만" : "여학생만";
+          const who = s.x === "공학" ? "남녀 모두" : s.x === "남" ? "남학생만" : s.x === "여" ? "여학생만" : "남녀 누가";
           const feat = [...(PER[s.id] ? [[PER[s.id], ""]] : []), ...(FEAT[s.id] || [])];
           return `<div class="sumhead"><div><h2 id="sum-h">${esc(s.n)}</h2><p>${esc(s.a)} · ${s.f ? esc(s.f) + " " : ""}${esc(s.t)}${s.y ? ` · ${s.y}년 개교` : ""}</p></div><button type="button" class="x" aria-label="닫기">✕</button></div>
 <div class="sumbody">
@@ -2647,7 +2762,7 @@ ${keyRows(s, true)}
 ${cutOf(s) ? "" : '<p class="small">경기도는 학교별 합격선을 공식 발표하지 않습니다. 작년 광수중 졸업생이 몇 점으로 붙었는지는 진로 선생님께 묻는 것이 가장 정확합니다.</p>'}
 ${afterHTML(s)}
 <h3>들어가려면: 원서 시기 (2027학년도)</h3><ul>${P.sched().join("")}</ul>
-<h3>들어가려면: 뽑는 방식</h3><ul>${P.how.map(li).join("")}${li(who + " 지원할 수 있습니다.")}</ul>
+<h3>들어가려면: 뽑는 방식</h3><ul>${P.how.map(li).join("")}${li(s.x === "?" ? "남녀 누가 지원할 수 있는지는 확인하지 못했습니다. 요강을 보세요." : who + " 지원할 수 있습니다.")}${s.eq ? li("평준화 지역 일반고라 이 학교를 골라 지원할 수 없습니다. 지역 안에서 내신으로 뽑힌 뒤 추첨으로 학교가 정해집니다. 집에서 멀어질 수 있습니다.") : ""}${s.a === "서울" ? li("서울 학교입니다. 경기도 학생 모집 인원과 조건은 학교 입학 요강과 서울시교육청 공고로 확인하세요.") : ""}</ul>
 <h3>통학</h3><ul><li>${esc(B.l)}</li>${s.ap ? li("거리는 시·군 중심으로 잰 대략 거리입니다.") : ""}</ul>
 <div class="links"><a href="${transitU(s)}" target="_blank" rel="noopener">버스로 걸리는 시간</a><a href="${carU(s)}" target="_blank" rel="noopener">차로 걸리는 시간</a><a href="https://www.gbis.go.kr/" target="_blank" rel="noopener">경기버스정보</a></div>
 ${feat.length ? `<h3>고를 때 볼 점</h3><ul>${feat.map(([x, src]) => `<li>${esc(x)}${src ? ` <span class="src">(${esc(src)})</span>` : ""}</li>`).join("")}</ul>` : ""}
@@ -2711,6 +2826,29 @@ ${feat.length ? `<h3>고를 때 볼 점</h3><ul>${feat.map(([x, src]) => `<li>${
         );
         saveFav();
         document.getElementById("ns").textContent = S.length;
+        {
+          const yr = (i) => S.reduce((n, s) => n + goOf(s)[i], 0);
+          const by = (i, f) => S.filter(f).reduce((n, s) => n + goOf(s)[i], 0);
+          const near = (s) => s.a === "광주" || s.a === "하남";
+          document.getElementById("sensum").innerHTML = [0, 1]
+            .map(
+              (i) =>
+                `<div><b>${i ? "2025년 3학년" : "2026년 3학년"} ${yr(i)}명</b><span>광주·하남 ${by(i, near)}명 · 다른 지역 ${by(i, (s) => !near(s))}명</span><span>일반고(일반 과정) ${by(i, (s) => s.t === "일반고") - 9}명 · 특성화고·특성화학과·특목고 등 ${yr(i) - by(i, (s) => s.t === "일반고") + 9}명</span></div>`,
+            )
+            .join("");
+          const top = S.filter((s) => goN(s) >= 3).sort((a, b) => goN(b) - goN(a) || goOf(b)[0] - goOf(a)[0]);
+          const mx = goN(top[0]);
+          document.getElementById("rank").innerHTML = top
+            .map(
+              (s) =>
+                `<li><button type="button" class="linkbtn" data-jump="${s.id}">${esc(s.short)}</button> <span class="rk-meta">${esc(s.a)} · ${esc(s.t)}</span><span class="gb" aria-hidden="true"><i style="width:${(goOf(s)[0] / mx) * 100}%"></i><i class="b" style="width:${(goOf(s)[1] / mx) * 100}%"></i></span><span class="rk-n">${esc(goL(s))}</span></li>`,
+            )
+            .join("");
+          document.getElementById("rank").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-jump]");
+            if (b) openSum(b.dataset.jump, b);
+          });
+        }
         document.getElementById("lifelist").innerHTML = Object.entries(LIFE)
           .map(
             ([k, L]) =>
