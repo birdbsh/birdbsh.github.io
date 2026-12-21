@@ -729,6 +729,19 @@
       .tp.v {
         background: var(--coral);
       }
+      dl.pts {
+        padding: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      dl.pts div {
+        grid-template-columns: 7.5em minmax(0, 1fr);
+      }
+      dl.pts dt {
+        color: var(--ink, inherit);
+        font-weight: 700;
+      }
       .sumbody dl.key {
         margin-top: 14px;
         padding: 12px;
@@ -914,6 +927,21 @@
         display: flex;
         align-items: center;
       }
+      .words ul {
+        margin: 0 0 12px;
+        padding-left: 20px;
+        font-size: 15px;
+      }
+      .hero .who:empty {
+        display: none;
+      }
+      .hero .who {
+        padding: 10px 14px;
+        border-left: 4px solid var(--coral);
+        background: var(--soft);
+        border-radius: 8px;
+        font-weight: 600;
+      }
       .words p {
         margin: 0 0 14px;
         font-size: 15px;
@@ -1036,9 +1064,10 @@
       <div class="wrap bar">
         <span>광수중 고입 자료</span>
         <nav class="scroll" aria-label="주요 메뉴">
-          <a href="#quiz">학교 찾기</a><a href="#schools">학교 목록</a
-          ><a href="#compare">비교표</a><a href="#how">뽑는 방식</a
-          ><a href="#words">용어</a><a href="#links">공식 자료</a>
+          <a href="#quiz">학교 찾기</a><a href="#schools">학교 정보</a
+          ><a href="#compare">비교</a><a href="#how">들어가는 법</a
+          ><a href="#after">다닌 뒤 미래</a><a href="#words">용어</a
+          ><a href="#links">공식 자료</a>
         </nav>
       </div>
       <div class="wrap hero">
@@ -1054,10 +1083,11 @@
             질문 여섯 개에 답해 맞는 학교를 찾고, 마음에 드는 학교에 별표를 눌러
             비교표로 나란히 보세요. 별표·메모·체크는 내 기기에만 저장됩니다.
           </p>
+          <p class="who" id="who"></p>
           <div class="go">
             <a class="main" href="#quiz">나에게 맞는 학교 찾기</a
-            ><a href="#schools">학교 목록 보기</a
-            ><a href="#compare">관심 학교 비교</a>
+            ><a href="#schools">학교 정보 보기</a
+            ><a href="#after">이 학교 가면 어떤 3년?</a>
           </div>
           <ul class="facts">
             <li>
@@ -1226,6 +1256,23 @@
             </div>
           </div>
 
+          <h3 style="margin: 32px 0 6px; font-size: 20px">
+            내신 200점은 이렇게 나뉩니다 (2027학년도 경기도 고입)
+          </h3>
+          <dl class="key pts">
+            <div><dt>교과 150점</dt><dd>중1 2학기 12점, 중2 48점, 중3 60점(2학기는 첫 정기시험까지), 체육·예술 30점. 성취도 A~E를 5~1점으로 바꿔 계산</dd></div>
+            <div><dt>출결 20점</dt><dd>미인정(무단) 결석·지각·조퇴가 있으면 깎임</dd></div>
+            <div><dt>봉사 20점</dt><dd>봉사활동 실적</dd></div>
+            <div><dt>학교활동 10점</dt><dd>수상 실적, 학생자치회 임원 활동</dd></div>
+          </dl>
+          <p class="small">
+            경기도교육청 「2027학년도 고등학교 입학 내신성적 반영지침」(2026.3.)의 항목별
+            배점이고, 학기별 점수는 언론 분석으로 확인했습니다(확신 중간). 2027학년도부터
+            중1 2학기 성적도 들어갑니다. 지금 2학년(2028학년도 입학)은 세부 배점이 바뀔 수
+            있다는 교육청 변경 안내가 있으니, 내년 3월 새 지침과 담임 선생님께 확인하세요.
+            정확한 내 점수는 학교에서 교육청 내신 산출 프로그램으로 계산합니다.
+          </p>
+
           <h3 style="margin: 32px 0 2px; font-size: 20px">
             원서 내기 전 확인할 것
           </h3>
@@ -1235,19 +1282,36 @@
         </section>
       </div>
 
-      <section id="words" class="wrap" aria-labelledby="words-h">
-        <h2 class="big" id="words-h">헷갈리는 고입 용어</h2>
-        <p class="intro">눌러서 뜻을 보세요.</p>
-        <div class="words" id="wordlist"></div>
+      <section id="after" class="wrap" aria-labelledby="after-h">
+        <h2 class="big" id="after-h">학교에 들어간 다음: 3년 생활과 그 뒤의 길</h2>
+        <p class="intro">
+          학교 종류마다 3년을 보내는 방식과 졸업 뒤 열리는 길이 다릅니다. 학교를 고를 때
+          "붙을 수 있나"만큼 "가서 어떻게 살게 되나"를 같이 보세요. 학교 카드의 '자세히'에도
+          그 학교에 맞춘 내용이 나옵니다.
+        </p>
+        <div class="words" id="lifelist"></div>
+        <h3 style="margin: 32px 0 6px; font-size: 20px">분야별로 배우는 것과 미래 직업 예시</h3>
+        <div style="overflow-x:auto"><table class="stack" id="futlist"></table></div>
+        <p class="small">
+          직업은 예시입니다. 실제 취업처와 진학 결과는 학교마다 다르니 하이파이브(직업계고)와
+          학교알리미(졸업생 진로)에서 학교 이름으로 확인하세요. 고교학점제·대입 제도는 교육부
+          발표 기준으로 정리했고, 바뀔 수 있습니다.
+        </p>
       </section>
 
       <div class="band">
-        <section id="links" class="wrap" aria-labelledby="links-h">
-          <h2 class="big" id="links-h">공식 자료 바로가기</h2>
-          <p class="intro">모두 무료로 볼 수 있는 공공기관 누리집입니다.</p>
-          <div class="res" id="res"></div>
+        <section id="words" class="wrap" aria-labelledby="words-h">
+          <h2 class="big" id="words-h">헷갈리는 고입 용어</h2>
+          <p class="intro">눌러서 뜻을 보세요.</p>
+          <div class="words" id="wordlist"></div>
         </section>
       </div>
+
+      <section id="links" class="wrap" aria-labelledby="links-h">
+        <h2 class="big" id="links-h">공식 자료 바로가기</h2>
+        <p class="intro">모두 무료로 볼 수 있는 공공기관 누리집입니다.</p>
+        <div class="res" id="res"></div>
+      </section>
     </main>
     <button type="button" class="totop" id="totop" aria-label="맨 위로 가기">
       ↑ 맨 위로
@@ -1952,7 +2016,7 @@
           return `<article class="school${fav.has(s.id) ? " fav" : ""}" id="s-${s.id}">
   <header><div><h3>${esc(s.short)}</h3><p class="area"><span class="tp ${s.t === "일반고" ? "g" : "v"}">${esc(s.t)}</span> ${esc(s.a)}${s.f ? " · " + esc(s.f) : ""}${memo[s.id] ? " · 메모 있음" : ""}</p></div>${starBtn(s)}</header>
   ${keyRows(s, false)}
-  <div class="links"><button type="button" class="open" data-id="${s.id}">자세히 (입시 일정·볼 점)</button><a href="${transitU(s)}" target="_blank" rel="noopener">버스 길찾기</a></div>
+  <div class="links"><button type="button" class="open" data-id="${s.id}">자세히: 3년 생활·미래·입시</button><a href="${transitU(s)}" target="_blank" rel="noopener">버스 길찾기</a></div>
 </article>`;
         }
         function drawList() {
@@ -2182,6 +2246,10 @@
         } else
           dd.innerHTML =
             "<span>2027학년도 일정이 모두 끝났습니다. 2028학년도 계획은 경기도교육청 발표를 기다려 주세요.</span>";
+        document.getElementById("who").textContent =
+          t0 > pd("2026-12-14")
+            ? "지금 3학년: 일반고 원서와 합격 발표는 끝났고, 1월 7~12일 추가 모집만 남았습니다. 지금 2학년: 내년 고입(2028학년도)을 미리 준비하는 데 쓰세요."
+            : "";
         document.getElementById("steps").innerHTML = E.map((e) => {
           const [a, b, l] = e,
             past = pd(b || a) < t0,
@@ -2290,6 +2358,11 @@
             "하이파이브 (직업계고 포털)",
             "https://www.hifive.go.kr/",
             "특성화고·마이스터고 학과와 취업 정보 검색",
+          ],
+          [
+            "경기도 고입·전학 포털",
+            "https://satp.goe.go.kr/main.do",
+            "경기도 고입 공지와 내신 산출 안내",
           ],
           [
             "커리어넷",
@@ -2407,18 +2480,113 @@
             체육고: "체육 전공",
           })[s.t] ||
           "학과는 학교 확인";
+        /* 다닌 뒤: 학교 종류별 3년 생활과 졸업 뒤 길 (제도 일반 설명) */
+        const LIFE = {
+          일반고: {
+            short: "대학 진학 중심 (수시·정시)",
+            life: ["1학년은 공통과목, 2학년부터 고교학점제로 진로에 맞는 과목을 골라 듣습니다.", "내신은 5등급제입니다(1등급이 상위 10%). 과목마다 출석과 최소 성취 기준을 넘어야 학점을 받습니다.", "수업·동아리·진로활동이 생활기록부에 쌓여 대학 수시 자료가 됩니다.", "대부분 집에서 다닙니다. 야간 자율학습·방과후 수업은 학교마다 다릅니다."],
+            after: ["대학 수시: 학생부교과(내신 중심), 학생부종합(생활기록부 전체)", "대학 정시: 수능. 지금 중학생은 선택과목 없는 통합형 수능을 봅니다", "전문대 진학, 취업, 직업훈련 등 다른 길도 열려 있습니다"],
+            fit: "진로를 아직 정하지 못했거나, 대학에서 전공을 정하고 싶은 학생",
+            care: "내신 경쟁이 3년 내내 이어집니다. 가고 싶은 학과에 필요한 과목이 그 학교에 열리는지 교육과정 안내를 보세요.",
+          },
+          특성화고: {
+            short: "취업과 대학 둘 다 가능",
+            life: ["1학년부터 전공 과목과 실습이 많고, 국어·수학 같은 일반 교과는 적습니다.", "재학 중 기능사 같은 국가기술자격증과 직무 자격증을 준비합니다.", "3학년 2학기에 현장실습이나 조기 취업을 나가기도 합니다.", "내신과 생활기록부를 관리하면 대학 진학도 할 수 있습니다."],
+            after: ["바로 취업: 기업·공공기관 고졸 채용, 학교장 추천으로 지역인재 9급 공무원 시험", "대학 진학: 특성화고 졸업자 특별전형(같은 계열 학과), 일반 수시·정시", "일하다가 대학: 3년 이상 일한 뒤 재직자 전형, 학비 지원 제도가 있습니다", "남학생은 산업기능요원(병역지정업체에서 일하며 군 복무 대체) 길도 있습니다"],
+            fit: "손으로 만드는 일·실무가 좋고, 일찍 경력을 쌓고 싶은 학생",
+            care: "들어간 뒤 학과를 바꾸기 어렵습니다. 학교 설명회에서 실습 모습을 보고, 취업처는 하이파이브에서 확인하세요.",
+          },
+          마이스터고: {
+            short: "협약 기업 취업 중심",
+            life: ["기업과 함께 짠 교육과정이라 실습이 많고, 기숙사 생활을 하는 학교가 많습니다(학교마다 확인).", "자격증 여러 개와 외국어·직업기초능력 같은 졸업 기준을 채워야 합니다.", "3학년 때 협약 기업 채용에 지원합니다."],
+            after: ["바로 취업: 대기업·공기업·중견기업 기술직", "남학생은 산업기능요원으로 군 복무를 대신하며 일할 수 있습니다", "일하면서 대학: 3년 재직 후 재직자 전형, 계약학과·사이버대"],
+            fit: "기술로 일찍 취업하겠다는 마음이 분명한 학생",
+            care: "졸업하자마자 대학에 가는 학교가 아닙니다. 특성화고 특별전형도 쓰기 어렵다고 알려져 있습니다(확신 중간).",
+          },
+          과학고: {
+            short: "이공계 대학 진학",
+            life: ["기숙사에서 생활하며 수학·과학 심화 수업, 실험, 연구 과제를 많이 합니다.", "수학·과학을 잘하는 학생이 모여 있어 내신 경쟁이 셉니다."],
+            after: ["2학년을 마치고 조기 졸업해 KAIST 등 이공계 대학에 가는 학생도 있습니다", "이공계 대학 → 연구원·공학자·개발자", "의대·약대에 가려 하면 교육비 환수, 추천서 제한 같은 불이익이 있습니다"],
+            fit: "수학·과학 탐구가 정말 좋은 학생",
+            care: "의대가 목표라면 맞지 않습니다.",
+          },
+          영재학교: {
+            short: "이공계 연구자 길",
+            life: ["기숙사에서 생활하며 학년 구분이 약한 학점제로 수업을 골라 듣고, 연구 과제와 논문을 씁니다."],
+            after: ["KAIST·포스텍·서울대 등 이공계 대학 진학이 대부분입니다", "연구자·공학자·창업", "의대·약대 지원 시 교육비 환수 등 불이익이 큽니다"],
+            fit: "연구 자체가 즐거운 학생",
+            care: "전국에서 뽑아 경쟁이 매우 셉니다. 의대가 목표라면 맞지 않습니다.",
+          },
+          외고: {
+            short: "인문·사회·국제 계열 대학",
+            life: ["외국어 전공 수업이 많고 영어 수업 비중이 큽니다.", "기숙사가 있는 학교가 많고, 학비가 일반고보다 많을 수 있습니다(학교마다 다름)."],
+            after: ["어문·국제·경영·사회 계열 대학", "통번역·외교·국제기구·무역 같은 진로"],
+            fit: "언어와 다른 나라 문화·사회 문제에 관심이 많은 학생",
+            care: "이공계 과목이 적게 열릴 수 있어 이과 진로라면 교육과정을 꼭 확인하세요.",
+          },
+          국제고: {
+            short: "국제·사회 계열 대학",
+            life: ["국제 관계·사회 과목과 영어 수업 비중이 큽니다.", "기숙사가 있는 학교가 많습니다(학교마다 확인)."],
+            after: ["국제학·정치외교·경영·사회 계열 대학", "외교·국제기구·해외 기업 같은 진로"],
+            fit: "세계 문제와 토론에 관심이 많은 학생",
+            care: "이공계 과목이 적게 열릴 수 있어 이과 진로라면 교육과정을 꼭 확인하세요.",
+          },
+          자사고: {
+            short: "대학 진학 (전국 단위)",
+            life: ["전국에서 온 학생과 기숙 생활을 합니다.", "학교가 교육과정을 자율로 짜서 과목 선택 폭이 넓습니다.", "학비·기숙사비가 일반고보다 많이 듭니다."],
+            after: ["상위권 대학 진학 중심(수시·정시)"],
+            fit: "기숙 생활과 높은 경쟁을 감당할 자신이 있는 학생",
+            care: "비용을 가족과 먼저 상의하세요.",
+          },
+          예술고: {
+            short: "예술 대학·예술가",
+            life: ["전공 실기 수업, 공연·전시가 많고 학기마다 실기 평가가 있습니다.", "개인 레슨비·재료비 부담이 클 수 있습니다."],
+            after: ["예술대학 실기 입시(음악·연기·미술 등)", "연주자·배우·작곡가·디자이너, 예술 교사, 공연 기획"],
+            fit: "전공 실력을 키우는 데 하루 대부분을 쓰고 싶은 학생",
+            care: "전공을 중간에 바꾸기 어렵고 비용이 듭니다.",
+          },
+          체육고: {
+            short: "선수·체육 계열",
+            life: ["종목 훈련이 수업만큼 많고, 기숙사에서 생활합니다.", "전국체전 같은 대회에 나갑니다."],
+            after: ["실업팀·프로 선수", "체육대학 진학 → 지도자·체육 교사·스포츠 산업"],
+            fit: "종목 선수로 진지하게 가려는 학생",
+            care: "부상이나 성적에 따라 진로가 흔들릴 수 있어 대학 준비도 함께 하세요.",
+          },
+        };
+        const lifeT = (s) => LIFE[s.t] || LIFE.일반고;
+        /* 분야별: 고교에서 배우는 것 → 미래 직업 예시 → 대학 학과 */
+        const FUT = {
+          biz: ["회계·사무·금융 실무, 전산회계·컴퓨터활용능력 같은 자격증", "사무직, 은행·증권사 고졸 채용, 지역인재 9급 공무원, 회계사무소", "경영·회계·세무"],
+          art: ["그림·디자인 프로그램, 애니메이션·웹툰·도자 작업", "웹툰 작가, 애니메이터, 게임 그래픽, 디자이너, 도예가", "애니메이션·시각디자인·도예"],
+          it: ["프로그래밍, 게임 제작, 정보처리 자격증", "개발자, 게임 개발자, IT 서비스 운영", "컴퓨터공학·소프트웨어·게임"],
+          health: ["간호 이론과 실습. 과정을 마치면 간호조무사 국가시험 응시", "병원·의원 간호조무사", "간호·보건 계열"],
+          tech: ["기계·전기·식품·농업 실습, 기능사 자격증", "생산·설비·전기 기술자, 공기업 기술직 고졸 채용, 식품·농업 분야", "기계·전기·식품공학"],
+          sci: ["수학·과학 심화, 실험과 연구 과제", "연구원, 공학자, 개발자, 과학 교사", "자연과학·공학"],
+          lang: ["영어·제2외국어, 국제 관계", "통번역, 외교·국제기구, 무역·해외 영업", "어문·국제학·정치외교"],
+          music: ["전공 악기·성악·작곡 실기", "연주자, 작곡가, 음악 교사, 공연 기획", "음악대학"],
+          act: ["연기·연출·영상 제작", "배우, 연출가, 방송·영상 제작", "연극영화"],
+          sport: ["종목 훈련, 체육 이론", "선수, 코치, 체육 교사, 스포츠 산업", "체육"],
+        };
+        function afterHTML(s) {
+          const L = lifeT(s);
+          const f = s.tags.filter((x) => FUT[x]);
+          return `<h3>다니면 이런 3년</h3><ul>${L.life.map(li).join("")}${s.jobs && s.t === "일반고" ? li("직업 학과로 들어가면 특성화고처럼 실습 중심 3년을 보냅니다. 위 내용은 일반 과정 기준입니다.") : ""}</ul>
+<h3>졸업 뒤 갈 수 있는 길</h3><ul>${L.after.map(li).join("")}${gradOf(s) ? li("이 학교 졸업생: " + gradOf(s)[0] + " (" + gradOf(s)[1] + ")") : ""}</ul>
+${f.length ? `<h3>이 분야의 미래</h3><ul>${f.map((x) => `<li><b>${esc(FIELD[x])}</b>: 배우는 것 ${esc(FUT[x][0])} → 직업 예시 ${esc(FUT[x][1])} → 대학 학과 ${esc(FUT[x][2])}</li>`).join("")}</ul>` : ""}
+<h3>나랑 맞을까</h3><ul>${li("맞는 학생: " + L.fit)}${li("생각해 볼 점: " + L.care)}</ul>`;
+        }
         const cutOf = (s) => CUT[s.id] || null;
         const gradOf = (s) => GRAD[s.id] || null;
         const lifeOf = (s) => sexL[s.x] + (s.dorm ? " · " + DORM[s.dorm] : "");
         /* 학생이 가장 먼저 보는 다섯 가지 */
         function keyRows(s, full) {
-          const c = cutOf(s), g = gradOf(s), voc = s.t === "특성화고" || s.t === "마이스터고";
+          const c = cutOf(s), g = gradOf(s);
           const row = (k, v, src, none) =>
             `<div><dt>${k}</dt><dd${none ? ' class="none"' : ""}>${esc(v)}${src && full ? ` <span class="src">(${esc(src)})</span>` : ""}</dd></div>`;
           return `<dl class="key">${
             row("작년 합격선", c ? c[0] : "공개 자료 없음 · 진로 선생님께", c && c[1], !c) +
             row("통학", `직선 ${kmL(s)} · ${(BUS[s.cm] || BUS.nod).s}`) +
-            row("졸업 후", g ? g[0] : voc ? "취업률 미확인 · 하이파이브에서 확인" : "진학률 미확인 · 학교알리미에서 확인", g && g[1], !g) +
+            row("졸업 후", lifeT(s).short + (g ? " · " + g[0] : ""), g && g[1]) +
             row("배우는 것", learnOf(s)) +
             row("생활", lifeOf(s))
           }</dl>`;
@@ -2477,10 +2645,11 @@
 <p class="lead">${esc(s.one || "")}</p>
 ${keyRows(s, true)}
 ${cutOf(s) ? "" : '<p class="small">경기도는 학교별 합격선을 공식 발표하지 않습니다. 작년 광수중 졸업생이 몇 점으로 붙었는지는 진로 선생님께 묻는 것이 가장 정확합니다.</p>'}
+${afterHTML(s)}
+<h3>들어가려면: 원서 시기 (2027학년도)</h3><ul>${P.sched().join("")}</ul>
+<h3>들어가려면: 뽑는 방식</h3><ul>${P.how.map(li).join("")}${li(who + " 지원할 수 있습니다.")}</ul>
 <h3>통학</h3><ul><li>${esc(B.l)}</li>${s.ap ? li("거리는 시·군 중심으로 잰 대략 거리입니다.") : ""}</ul>
 <div class="links"><a href="${transitU(s)}" target="_blank" rel="noopener">버스로 걸리는 시간</a><a href="${carU(s)}" target="_blank" rel="noopener">차로 걸리는 시간</a><a href="https://www.gbis.go.kr/" target="_blank" rel="noopener">경기버스정보</a></div>
-<h3>원서 시기 (2027학년도)</h3><ul>${P.sched().join("")}</ul>
-<h3>뽑는 방식</h3><ul>${P.how.map(li).join("")}${li(who + " 지원할 수 있습니다.")}</ul>
 ${feat.length ? `<h3>고를 때 볼 점</h3><ul>${feat.map(([x, src]) => `<li>${esc(x)}${src ? ` <span class="src">(${esc(src)})</span>` : ""}</li>`).join("")}</ul>` : ""}
 <h3><label for="memo-d">내 메모</label></h3><textarea id="memo-d" data-id="${s.id}" maxlength="600" placeholder="작년 합격 점수, 설명회 날짜, 선배 이야기">${esc(m)}</textarea><p class="small">이 기기에만 저장됩니다.</p>
 <div class="links"><a href="${esc(homeU(s))}" target="_blank" rel="noopener">홈페이지·입학 요강</a><a href="https://www.schoolinfo.go.kr/" target="_blank" rel="noopener">학교알리미</a><a href="${mapU(s)}" target="_blank" rel="noopener">지도</a>${s.tel ? `<a href="tel:${esc(s.tel)}">전화 ${esc(s.tel)}</a>` : ""}</div>
@@ -2542,6 +2711,16 @@ ${feat.length ? `<h3>고를 때 볼 점</h3><ul>${feat.map(([x, src]) => `<li>${
         );
         saveFav();
         document.getElementById("ns").textContent = S.length;
+        document.getElementById("lifelist").innerHTML = Object.entries(LIFE)
+          .map(
+            ([k, L]) =>
+              `<details><summary>${esc(k)} · ${esc(L.short)}</summary><p><b>다니면</b></p><ul>${L.life.map(li).join("")}</ul><p><b>졸업 뒤</b></p><ul>${L.after.map(li).join("")}</ul><p>맞는 학생: ${esc(L.fit)}</p><p>생각해 볼 점: ${esc(L.care)}</p></details>`,
+          )
+          .join("");
+        document.getElementById("futlist").innerHTML =
+          `<thead><tr><th scope="col">분야</th><th scope="col">고교에서 배우는 것</th><th scope="col">미래 직업 예시</th><th scope="col">대학 학과</th></tr></thead><tbody>${Object.entries(FUT)
+            .map(([k, v]) => `<tr><td><b>${esc(FIELD[k])}</b></td>${v.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`)
+            .join("")}</tbody>`;
         drawChips();
         drawList();
         drawCmp();
