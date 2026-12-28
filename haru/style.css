@@ -17,13 +17,12 @@ nav button[aria-current]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
 /* 오늘 */
 .home{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);min-height:calc(100vh - 60px)}
 .field{position:relative;min-height:300px;display:grid;place-items:center;transition:background-color .4s}
-.sq{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;transition:width .4s,background-color .4s,bottom .4s}
 .big{position:sticky;top:0;width:min(86%,68vh);aspect-ratio:1}
 .panel{padding:clamp(24px,4vw,56px) clamp(16px,4.5vw,64px) 48px;display:grid;gap:28px;align-content:start;max-width:720px}
 fieldset{border:0;margin:0;padding:0}legend{font-weight:700;font-size:18px;padding:0 0 10px}
 .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .five button{background:none;border:0;padding:0;font-size:14px;line-height:1.3;color:var(--sub)}
-.five i{display:block;height:46px;margin-bottom:6px;border-radius:3px}
+
 .five [aria-pressed=true]{color:var(--ink);font-weight:700}.five [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 label{font-weight:700;display:block;margin-bottom:8px}
 textarea{width:100%;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);resize:vertical}
@@ -59,3 +58,22 @@ dialog form{display:grid;gap:22px}
 /* 넓은 화면: 색 네모가 스크롤과 상관없이 늘 보이게, 안내 띠는 한 줄로 */
 @media(min-width:701px){.field{position:sticky;top:0;height:100vh;align-self:start;place-items:start center;padding-top:3vh}.big{position:relative;top:auto;width:min(82%,58vh)}
 #hint:has(.row){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 18px}#hint .row{margin:0}#hint .btn{min-height:44px;padding:8px 18px}}
+
+/* 칸 하나: 색은 기분, 모양은 상태 */
+.cell{display:block;width:100%;aspect-ratio:1;box-shadow:inset 0 0 0 1px #0002;transition:border-radius .35s,background-color .35s}.nom{background:none;box-shadow:inset 0 0 0 max(1.5px,.09em) var(--sub)}.nos{box-shadow:none;outline:max(1.5px,.07em) dashed var(--sub);outline-offset:-1.5px}.nom.nos{box-shadow:none}
+.big{aspect-ratio:1;width:min(62%,46vh)!important;height:auto!important}.big .cell{font-size:28px}.tile{overflow:visible}.field{background:var(--soft)}
+.five button{display:grid;justify-items:center;align-content:start;gap:7px;min-height:44px}.five i{display:block;width:min(100%,58px);aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 1px #0002}.five i.shape{width:min(76%,42px);background:var(--line);box-shadow:none}
+.five [aria-pressed=true] i.shape{background:var(--ink)}.date .btn{font-size:22px;line-height:1;min-width:46px;padding:6px 10px}
+.steps{display:flex;gap:4px}.steps button{flex:1 1 auto;min-height:44px;padding:6px 2px;background:none;border:0;border-bottom:3px solid var(--line);color:var(--sub);font-size:15px}.steps [aria-current]{color:var(--ink);border-color:var(--act);font-weight:700}
+.q{min-height:260px;align-content:start}.q h2:focus{outline:0}.q h3{margin-bottom:10px}#ff{margin-top:12px;max-width:380px}#ff .btn{flex:none;white-space:nowrap}#wipe{font-size:14px}.send{grid-template-columns:minmax(0,1fr);gap:4px}.send .sub:empty{display:none}.send .text{margin:0 0 0 8px}
+#wf{display:grid;gap:18px;max-width:520px;padding-top:4vh}#wf h1{font-size:clamp(28px,5vw,38px)}.done li{grid-template-columns:minmax(0,1fr)}
+/* 모아 보기 */
+#stat .wrap{display:grid;gap:20px;max-width:940px}#stat .date{justify-content:center;gap:18px}#stat .date h2{min-width:9em;text-align:center}#kinds button{font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--g,8px)}.mon{max-width:460px;margin:auto;width:100%}.mon.week{max-width:720px}.day{display:grid;justify-items:center;gap:3px;align-content:start}.grid small{font-size:13px;color:var(--sub);text-align:center;line-height:1.3}.wd{margin-bottom:6px}
+.day button{border:0;padding:0;background-color:transparent}.day [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.no{display:grid;place-items:center;width:100%;aspect-ratio:1}.no:before{content:"";width:max(3px,12%);aspect-ratio:1;border-radius:50%;background:var(--line)}.soon:before{opacity:.45}
+.mons{display:grid;gap:26px 28px}.mons.quarter,.mons.half,.mons.year{--g:3px;grid-template-columns:repeat(3,minmax(0,1fr))}.mons.year{grid-template-columns:repeat(4,minmax(0,1fr))}.mons h3{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:16px}.mons h3 .cell{width:18px}
+.got{text-align:center;min-height:44px;margin-top:18px}.got .text{padding:4px;margin:0}.legend{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;color:var(--sub);font-size:14px;margin-top:6px}.legend span{display:flex;align-items:center;gap:4px}.legend .cell{width:14px;flex:none}.legend .shape{background:var(--sub)}.legend .cell:last-of-type{margin-right:4px}
+.mean{display:grid;grid-template-columns:140px minmax(0,1fr);gap:28px;align-items:center;margin:44px 0;padding:28px 0;border-block:1px solid var(--line)}.mean h2{margin-bottom:8px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px}.two h2{font-size:20px;margin-bottom:14px}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:10px}.bars li{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}.bars b{text-align:right;font-weight:500}.track i{display:block;height:14px;background:var(--act);border-radius:0 4px 4px 0}
+details{margin-top:40px}summary{cursor:pointer;padding:10px 0;font-weight:700}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:700px){.logo{font-size:17px;white-space:nowrap}nav{gap:0}nav button{padding-inline:7px}.field{height:auto;min-height:0;padding:20px 0}.big{width:104px!important}.panel{gap:20px;padding-top:18px}.two{grid-template-columns:minmax(0,1fr)}.mean{grid-template-columns:88px minmax(0,1fr);gap:18px}.mons.quarter,.mons.half,.mons.year{--g:2px;gap:22px 16px}.mons.half{grid-template-columns:repeat(2,minmax(0,1fr))}.mons.year{grid-template-columns:repeat(3,minmax(0,1fr))}.steps button{font-size:14px}#kinds button{font-size:14px;padding-inline:2px}.send .btn{flex:0 1 auto}}

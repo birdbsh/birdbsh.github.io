@@ -7,46 +7,60 @@
 // 방 열쇠는 초대 링크의 # 뒤에 있다. 규칙 원본은 공개 레포에 두지 않는다(열쇠가 들어 있음).
 const V = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LS = { get(k) { try { return localStorage.getItem('haru-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haru-' + k, v); return true; } catch { return false; } } };
-const KEY = /[a-z2-7]{24}/, newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
-let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0; // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
+let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; const kept = new Map(), opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
 export const Store = {
-  me: null, canWrite: false, people: {}, days: {}, talk: {}, older: {}, more: false, room: null, code: null,
+  me: null, canWrite: false, people: {}, days: {}, talk: {}, older: {}, more: false, room: null, name: null,
   findRoom(s) { const m = String(s).match(/#?([a-z2-7]{24})$/); return m ? m[1] : null; },
-  pickRoom() { const r = this.findRoom(location.hash) || LS.get('room'); if (!r) return false; this.room = r; LS.set('room', r); if (location.hash !== '#' + r) history.replaceState(history.state, '', '#' + r); return true; },
+  pickRoom() { const r = this.findRoom(location.hash) || LS.get('room'); if (!r) return false; this.room = r; this.name = LS.get('name'); LS.set('room', r); if (location.hash !== '#' + r) history.replaceState(history.state, '', '#' + r); return true; },
   link() { return location.origin + location.pathname + '#' + this.room; },
   async open(changed, failed) {
+    cb = [changed, failed];
     if (!window.FB) return failed('none');
     try {
       const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(x => import(V + x + '.js'))); A = a; F = f;
       it = app.initializeApp(window.FB); auth = A.getAuth(it);
       db = F.initializeFirestore(it, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
-      if (window.FB_EMU) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
-      await auth.authStateReady(); this.code = LS.get('code');
-      if (!auth.currentUser) { if (this.code) await this._in(this.code); else { const c = newCode(); await A.createUserWithEmailAndPassword(auth, this._mail(c), c); this.code = c; LS.set('code', c); } }
-      this.me = auth.currentUser.uid; this.canWrite = true; if (this.bell()) this.bellOn().catch(() => {});
-    } catch (e) { console.error(e); return failed('login'); }
-    this._watch(changed, failed); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
+      if (window.FB_EMU) { A.connectAuthEmulator(auth, 'http://127.0.0.1:' + window.FB_EMU[0], { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', window.FB_EMU[1]); }
+      await auth.authStateReady();
+      up(); if (!this.name) return; // 이름 화면에서 enter()를 부를 때까지 기다린다
+      const id = await this._id(this.name); if (auth.currentUser?.email !== id.mail) await A.signInWithEmailAndPassword(auth, id.mail, id.pass).catch(e => { if (e.code !== 'auth/invalid-credential' && e.code !== 'auth/user-not-found') throw e; return A.createUserWithEmailAndPassword(auth, id.mail, id.pass); });
+    } catch (e) { console.error(e); down(e); return failed('login'); }
+    this._go();
   },
-  _mail: c => c.slice(0, 10) + '@haru.invalid', _in(c) { return A.signInWithEmailAndPassword(auth, this._mail(c), c); },
-  async useCode(c) { c = c.trim().toLowerCase(); if (!KEY.test(c) || c.length !== 24) return false; try { await this._in(c); } catch { return false; } LS.set('code', c); return true; },
+  _go() {
+    this.me = auth.currentUser.uid; this.canWrite = true; F.setDoc(F.doc(this._col('people'), this.me), { nick: this.name }).catch(() => {}); if (this.bell()) this.bellOn().catch(() => {});
+    this._watch(...cb); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
+  },
+  // 이름이 곧 계정이다. 방 열쇠를 섞으므로 링크가 없는 사람은 이름을 알아도 들어올 수 없다. 링크가 있는 사람끼리는 서로 믿는다
+  async _id(name) { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(this.room + '|' + name.normalize('NFC').replace(/\s/g, '').toLowerCase())))].map(x => x.toString(16).padStart(2, 0)).join(''); return { mail: 'n' + h.slice(0, 24) + '@haru.invalid', pass: h.slice(24) }; },
+  async enter(name, sure) { // 처음 보는 이름이면 만들고, 있는 이름이면 'taken'. 본인이라고 확인하면 sure로 다시 부른다
+    await opened; const id = await this._id(name), old = auth.currentUser?.uid;
+    if (sure) await A.signInWithEmailAndPassword(auth, id.mail, id.pass);
+    else try { await A.createUserWithEmailAndPassword(auth, id.mail, id.pass); } catch (e) { if (e.code === 'auth/email-already-in-use') return 'taken'; throw e; }
+    this.name = name; LS.set('name', name); if (old && old !== auth.currentUser.uid) this._drop(old); this._go(); return 'ok';
+  },
+  _drop(uid) { const d = LS.get('dev'); return d ? F.deleteDoc(F.doc(this._col('push'), uid + '_' + d)).catch(() => {}) : null; }, // 이 기기의 예전 사람 알림 등록을 지운다
+  async leave() { stops.forEach(f => f()); await Promise.race([this._drop(this.me), new Promise(r => setTimeout(r, 3000))]); await A.signOut(auth); try { localStorage.removeItem('haru-name'); localStorage.removeItem('haru-draft-3'); localStorage.removeItem('haru-feel'); } catch {} },
+  // 한 사람의 기간 기록. 문서 이름이 <사람>_<날짜>라서 이름 범위로 그 사람 것만 읽는다
+  async range(uid, a, b) { const k = uid + a + b, c = kept.get(k); if (c && c.until > Date.now()) return c.list; const D = this._col('days'), i = F.documentId(), s = await F.getDocs(F.query(D, F.where(i, '>=', uid + '_' + a), F.where(i, '<=', uid + '_' + b))); const list = s.docs.map(d => d.data()); if (!s.metadata.fromCache) kept.set(k, { list, until: Date.now() + 12e4 }); return list; },
   _col(n) { return F.collection(db, 'rooms', this.room, n); },
   _watch(changed, failed) {
     stops.forEach(f => f()); const by = s => { const o = {}; for (const d of s.docs) { const v = d.data(); (o[v.uid] ||= []).push({ ...v, id: v.day }); } return o; };
     const on = (q, f) => F.onSnapshot(q, { includeMetadataChanges: true }, s => { f(s); changed(!s.metadata.fromCache); }, e => again(e.code));
     const again = c => { if (c !== 'permission-denied') return failed('lost'); if (wait) return; if (tries++ > 3) return failed('key'); wait = setTimeout(() => { wait = 0; this._watch(changed, failed); }, tries * 1200); };
     stops = [on(this._col('people'), s => { this.people = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); }),
-      on(F.query(this._col('days'), F.orderBy('day', 'desc'), F.limit(lim)), s => { this.days = by(s); this.more = s.size === lim; }),
+      on(F.query(this._col('days'), F.orderBy('day', 'desc'), F.limit(lim)), s => { this.days = by(s); this.more = s.size === lim; if (!s.metadata.fromCache) this.busy = false; }),
       on(F.query(this._col('talk'), F.orderBy('at', 'desc'), F.limit(lim * 2)), s => { const o = {}; for (const d of s.docs) { const v = d.data(); (o[v.uid] ||= []).push({ ...v, id: d.id }); } this.talk = o; })];
   },
-  loadMore(changed, failed) { lim += 100; this._watch(changed, failed); },
+  loadMore() { if (this.busy) return; this.busy = true; lim += 100; this._watch(...cb); },
   // 목록에 없는 오래된 내 기록을 불러온다. 빈 화면에서 덮어쓰는 일을 막기 위한 것
   async fetchDay(day) { const d = await F.getDoc(F.doc(this._col('days'), this.me + '_' + day)); if (d.exists()) this.older[day] = d.data(); },
   // 인터넷이 끊겨 있으면 쓰기가 기기에 쌓였다가 나중에 올라간다. 그때는 'later'를 돌려준다
   _w(p, tell) { if (tell) p.then(tell).catch(e => console.warn('알림 발송 실패', e.message)); return Promise.race([p.then(() => 'ok'), new Promise(r => setTimeout(r, navigator.onLine ? 8000 : 300, 'later'))]); },
-  setNick(nick) { return this._w(F.setDoc(F.doc(this._col('people'), this.me), { nick })); },
-  saveDay(day, body, isNew) { delete this.older[day]; return this._w(F.setDoc(F.doc(this._col('days'), this.me + '_' + day), { ...body, day, uid: this.me }), isNew && (() => this._tell('새 기록을 올렸습니다', 'd' + this.me + day))); },
+  saveDay(day, body, isNew) { delete this.older[day]; kept.clear(); return this._w(F.setDoc(F.doc(this._col('days'), this.me + '_' + day), { ...body, day, uid: this.me }), isNew && (() => this._tell('새 기록을 올렸습니다', 'd' + this.me + day))); },
   say(to, day, text) { return this._w(F.setDoc(F.doc(this._col('talk')), { uid: this.me, to, day, text, at: Date.now() }), () => this._tell('새 말을 남겼습니다', 't' + to + day)); },
-  delDay(uid, day) { delete this.older[day]; return this._w(F.deleteDoc(F.doc(this._col('days'), uid + '_' + day))); },
+  delDay(uid, day) { delete this.older[day]; kept.clear(); return this._w(F.deleteDoc(F.doc(this._col('days'), uid + '_' + day))); },
   delTalk(uid, id) { return this._w(F.deleteDoc(F.doc(this._col('talk'), id))); },
 
   /* 알림 */
