@@ -128,10 +128,11 @@
 </section>
 
 <section id="v-night" class="view" hidden>
-  <div class="nightband"><div class="wrap"><h1>오늘 밤 별이 보일까?</h1><p>어둠, 달빛, 구름을 한 줄에 겹쳐 볼 만한 시간을 찾습니다.</p>
-    <form id="ntform"><div><label>보는 곳<select id="ntplace"></select></label><label>날짜<select id="ntday"></select></label><button class="main">구름 예보 가져오기</button><button type="button" class="geo" id="ntgeo">내 위치로</button><button type="button" class="geo" id="ntred" aria-pressed="false">붉은 화면</button></div></form><p id="ntmsg" role="status"></p>
+  <div class="nightband"><div class="wrap"><h1>오늘 밤 별이 보일까?</h1><p>구름을 가장 크게 치고 어둠, 달빛, 바람, 이슬까지 더해 관측 점수와 촬영 점수를 따로 매깁니다.</p>
+    <form id="ntform"><div><label>보는 곳<select id="ntplace"></select></label><label>날짜<select id="ntday"></select></label><button class="main">구름 예보 새로 받기</button><button type="button" class="geo" id="ntgeo">내 위치로</button><button type="button" class="geo" id="ntred" aria-pressed="false">붉은 화면</button></div></form><p id="ntmsg" role="status"></p>
+    <div class="goal"><span id="goall">무엇을 보거나 찍을까</span><div class="chips" id="ntgoal" role="group" aria-labelledby="goall"></div></div>
     <div class="nttop"><div id="nthead" aria-live="polite"></div><div id="ntmoon"></div></div>
-    <div id="ntline"></div><div id="nthours"></div>
+    <div id="ntline"></div><div id="nthours"></div><div id="ntweek"></div>
     <div class="ntsky"><div><canvas id="ntmap" role="img"></canvas></div><div>
       <h2>하늘 지도</h2><p id="nttime"></p>
       <label for="ntslide">시각 옮기기</label><input type="range" id="ntslide">
@@ -139,6 +140,8 @@
       <p>고른 방향이 지도 아래쪽에 옵니다. 그쪽을 보고 서서 지도를 머리 위로 들면 하늘과 맞습니다. 가운데가 머리 위, 가장자리가 지평선이고, 안쪽 원은 고도 60도와 30도입니다.</p><p>별이나 행성을 누르면 이름이 나옵니다.</p><p id="ntpick" role="status"></p></div></div>
   </div></div>
   <div class="wrap">
+    <h2>지금 보이는 구름으로 점수 매기기</h2><p>예보와 실제 하늘은 다를 수 있습니다. 밖에 나가 보이는 구름을 고르세요.</p>
+    <div class="eye"><div><fieldset><legend>보이는 구름</legend><div class="chips" id="eyeClouds"></div></fieldset><fieldset><legend>하늘을 덮은 정도 (옥타)</legend><div class="oktas" id="eyeOkta"></div></fieldset></div><div id="eyeout" aria-live="polite"></div></div>
     <h2>행성</h2><div id="ntplanets"></div>
     <h2>추천 시간에 볼 만한 것</h2><p>고도 25도보다 높이 오르는 것만 골랐습니다. 주먹을 쥐고 팔을 뻗으면 주먹 하나가 약 10도입니다.</p><div class="nt3" id="nttargets"></div>
     <h2>구름을 보고 정하기</h2>
@@ -148,7 +151,10 @@
     <h2>다가오는 유성우</h2><p>시간당 개수는 하늘이 완벽하게 어둡고 유성이 나오는 자리가 머리 위에 있을 때의 이상적인 값입니다. 실제로는 훨씬 적게 봅니다. 자정을 넘겨 어두운 하늘을 넓게 보세요.</p>
     <table class="stack" id="ntshower"><thead><tr><th>유성우</th><th>볼 만한 밤</th><th>가장 많은 때</th><th>시간당 최대</th><th>달</th></tr></thead><tbody id="ntshow"></tbody></table>
     <h2>고른 곳에서 보이는 월식·일식</h2><ul id="ntecl"></ul>
-    <h2>계산하지 않은 것</h2><p>가로등 같은 도시 불빛과 미세먼지, 산에 가린 지평선은 따지지 않습니다. 도심에서는 어두운 시간에도 은하수와 은하가 보이지 않습니다. 구름 예보는 <a href="https://open-meteo.com/">Open-Meteo</a>(CC BY 4.0), 천체 위치는 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>, 별자리 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>을 씁니다.</p>
+    <h2>점수는 이렇게 매긴다</h2>
+    <table class="rel" id="ntrule"><thead><tr><th>깎는 것</th><th>달·행성</th><th>별자리·성단</th><th>은하·성운·은하수</th></tr></thead><tbody></tbody></table>
+    <p>앞 숫자가 관측, 뒤 숫자가 촬영입니다. 100점에서 위 비율만큼 차례로 깎습니다. 촬영은 노출하는 동안 구름이 지나가면 그 사진을 못 쓰고, 바람과 이슬에도 더 약해 더 많이 깎습니다. 은하·성운의 달빛만은 사진에서 밝은 배경을 어느 정도 뺄 수 있어 덜 깎습니다. 관측 경험에서 알려진 순서를 따라 정한 규칙이고, 실제 관측 결과로 맞춰 본 값은 아닙니다. 확률이 아니라 밤과 밤을 견주는 눈금으로 쓰세요. 75점부터 좋음, 50점부터 볼 만함, 25점부터 밝은 것만입니다.</p>
+    <h2>계산하지 않은 것</h2><p>가로등 같은 도시 불빛과 미세먼지, 산에 가린 지평선, 별상을 흔드는 상층 공기(시상)는 따지지 않습니다. 행성 촬영은 시상이 크게 좌우합니다. 도심에서는 어두운 시간에도 은하수와 은하가 보이지 않습니다. 구름 예보는 <a href="https://open-meteo.com/">Open-Meteo</a>(CC BY 4.0), 천체 위치는 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>, 별자리 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>을 씁니다.</p>
   </div>
 </section>
 
