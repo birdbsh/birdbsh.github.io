@@ -44,8 +44,8 @@ export const Store = {
   // 인터넷이 끊겨 있으면 쓰기가 기기에 쌓였다가 나중에 올라간다. 그때는 'later'를 돌려준다
   _w(p, tell) { if (tell) p.then(tell).catch(e => console.warn('알림 발송 실패', e.message)); return Promise.race([p.then(() => 'ok'), new Promise(r => setTimeout(r, navigator.onLine ? 8000 : 300, 'later'))]); },
   setNick(nick) { return this._w(F.setDoc(F.doc(this._col('people'), this.me), { nick })); },
-  saveDay(day, body, isNew) { delete this.older[day]; return this._w(F.setDoc(F.doc(this._col('days'), this.me + '_' + day), { ...body, day, uid: this.me }), isNew && (() => this._tell(null, '새 기록을 올렸습니다', 'd' + this.me + day))); },
-  say(to, day, text, others) { return this._w(F.setDoc(F.doc(this._col('talk')), { uid: this.me, to, day, text, at: Date.now() }), () => this._tell([to, ...others], '새 말을 남겼습니다', 't' + to + day)); },
+  saveDay(day, body, isNew) { delete this.older[day]; return this._w(F.setDoc(F.doc(this._col('days'), this.me + '_' + day), { ...body, day, uid: this.me }), isNew && (() => this._tell('새 기록을 올렸습니다', 'd' + this.me + day))); },
+  say(to, day, text) { return this._w(F.setDoc(F.doc(this._col('talk')), { uid: this.me, to, day, text, at: Date.now() }), () => this._tell('새 말을 남겼습니다', 't' + to + day)); },
   delDay(uid, day) { delete this.older[day]; return this._w(F.deleteDoc(F.doc(this._col('days'), uid + '_' + day))); },
   delTalk(uid, id) { return this._w(F.deleteDoc(F.doc(this._col('talk'), id))); },
 
@@ -57,12 +57,12 @@ export const Store = {
     if (await Notification.requestPermission() !== 'granted') return false;
     const M = await import(V + 'messaging.js'), reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
     const token = await M.getToken(M.getMessaging(it), { serviceWorkerRegistration: reg });
-    if (LS.get('token') !== this.me + token) { await F.setDoc(F.doc(this._col('push'), this._dev()), { uid: this.me, token }); LS.set('token', this.me + token); }
+    await F.setDoc(F.doc(this._col('push'), this._dev()), { uid: this.me, token }); this.token = token; // 서버에서 지워졌을 수 있어 열 때마다 다시 적는다
     LS.set('bell', '1'); return true;
   },
   sound: () => LS.get('sound') || 'on',
   async setSound(v) { await (await caches.open('haru-set')).put('sound', new Response(v)); LS.set('sound', v); },
-  async bellOff() { LS.set('bell', '0'); LS.set('token', ''); await F.deleteDoc(F.doc(this._col('push'), this._dev())); },
+  async bellOff() { LS.set('bell', '0'); await F.deleteDoc(F.doc(this._col('push'), this._dev())); },
   async _pass() { // 발송 전용 키로 1시간짜리 허가를 받는다
     if (pass && pass.until > Date.now()) return pass; const c = (await F.getDoc(F.doc(this._col('cfg'), 'push'))).data(); if (!c) return null;
     const b = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), now = Math.floor(Date.now() / 1000);
@@ -71,14 +71,19 @@ export const Store = {
     const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: t + '.' + b(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', k, new TextEncoder().encode(t))) }) });
     if (!r.ok) throw Error('허가 ' + r.status); return pass = { token: (await r.json()).access_token, until: Date.now() + 3e6 };
   },
-  async _tell(to, body, tag) { // to가 null이면 나를 뺀 모두에게
+  async _send(token, data) { // 결과: ok, gone(없는 기기), 아니면 오류 문구
+    const p = await this._pass(); if (!p) return '발송 키 없음';
+    const r = await fetch(`https://fcm.googleapis.com/v1/projects/${window.FB.projectId}/messages:send`, { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + p.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: { token, webpush: { headers: { TTL: '86400', Urgency: 'high' }, data } } }) });
+    return r.ok ? 'ok' : r.status === 404 ? 'gone' : r.status + ' ' + (await r.text()).slice(0, 300);
+  },
+  async bellTest() { if (!this.token) await this.bellOn(); return this._send(this.token, { title: '하루 한 칸', body: '알림이 켜졌습니다', tag: 'test' }); },
+  async _tell(body, tag) { // 나를 뺀 모두에게
     const all = (await F.getDocs(this._col('push'))).docs.map(d => ({ ref: d.ref, ...d.data() })), mine = new Set(all.filter(x => x.uid === this.me).map(x => x.token)), seen = new Set();
-    const list = all.filter(x => x.uid !== this.me && !mine.has(x.token) && (!to || to.includes(x.uid)) && !seen.has(x.token) && seen.add(x.token)); if (!list.length) return;
-    const p = await this._pass(); if (!p) return;
+    const list = all.filter(x => x.uid !== this.me && !mine.has(x.token) && !seen.has(x.token) && seen.add(x.token)); if (!list.length) return;
     await Promise.all(list.map(async x => {
-      const r = await fetch(`https://fcm.googleapis.com/v1/projects/${window.FB.projectId}/messages:send`, { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + p.token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: { token: x.token, webpush: { headers: { TTL: '86400', Urgency: 'high' }, data: { title: this.people[this.me]?.nick || '하루 한 칸', body, tag } } } }) });
-      if (r.status === 404) await F.deleteDoc(x.ref); // 앱을 지운 기기
+      const r = await this._send(x.token, { title: this.people[this.me]?.nick || '하루 한 칸', body, tag });
+      if (r === 'gone') await F.deleteDoc(x.ref); else if (r !== 'ok') console.warn('알림 발송 실패', r);
     }));
   }
 };
