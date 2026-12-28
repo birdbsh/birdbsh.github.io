@@ -65,7 +65,7 @@ async function post() {
   if (sending || !ready() || !await askNick()) return;
   const k = day, body = clean(D); body.ev = body.ev.map(v => ({ ...v, x: v.x.trim() })).filter(v => v.x); body.note = body.note.trim(); body.at = mine(k)?.at || Date.now();
   sending = true; btn();
-  try { const w = await Store.saveDay(k, body); delete drafts[k]; disk.set(DK, drafts); (Store.days[Store.me] ||= []); if (!mine(k)) Store.days[Store.me].unshift({ ...body, id: k, uid: Store.me }); sending = false; load(); who = ''; to('all'); w === 'later' ? later() : say('올렸습니다'); }
+  try { const w = await Store.saveDay(k, body, !mine(k)); delete drafts[k]; disk.set(DK, drafts); (Store.days[Store.me] ||= []); if (!mine(k)) Store.days[Store.me].unshift({ ...body, id: k, uid: Store.me }); sending = false; load(); who = ''; to('all'); w === 'later' ? later() : say('올렸습니다'); }
   catch { sending = false; blocked(); } btn();
 }
 
@@ -102,7 +102,7 @@ function drawAll() {
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
 async function talk(f) {
   const t = $('textarea', f), v = t.value.trim(); if (!v || f._busy || !ready() || !await askNick()) return; f._busy = true;
-  try { if (await Store.say(f.dataset.to, f.dataset.day, v) === 'later') later(); t.value = ''; delete text[f.dataset.to + '/' + f.dataset.day]; grow(t); } catch { blocked(); } f._busy = false;
+  try { if (await Store.say(f.dataset.to, f.dataset.day, v, [...new Set(talks().filter(x => x.to === f.dataset.to && x.day === f.dataset.day).map(x => x.uid))]) === 'later') later(); t.value = ''; delete text[f.dataset.to + '/' + f.dataset.day]; grow(t); } catch { blocked(); } f._busy = false;
 }
 
 /* 이동과 입력 */
@@ -123,7 +123,9 @@ addEventListener('click', async e => {
   else if (b.id === 'pd') go(move(day, -1)); else if (b.id === 'nd') go(move(day, 1));
   else if (b.id === 'post') post();
   else if (d.view) to(d.view);
-  else if (b.id === 'setup') { $('#myname').textContent = Store.people[Store.me] ? nickOf(Store.me) : '아직 없음'; $('#ck').value = ''; $('#set').showModal(); }
+  else if (b.id === 'setup') { $('#myname').textContent = Store.people[Store.me] ? nickOf(Store.me) : '아직 없음'; $('#ck').value = ''; bell(); $('#set').showModal(); }
+  else if (d.bell) { const on = d.bell === 'on'; if (d.bell === 'no') { disk.set('haru-hankan-nobell', 1); return hint(); } if (!ready()) return; b.disabled = true;
+    try { if (on) say(await Store.bellOn() ? '알림을 켰습니다' : '알림이 막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요'); else { await Store.bellOff(); say('알림을 껐습니다'); } } catch (x) { console.warn(x); say('알림을 바꾸지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요'); } b.disabled = false; bell(); hint(); }
   else if (b.id === 'rename') { $('#set').close(); if (ready() && await askNick(true)) drawAll(); }
   else if (b.id === 'invite') { $('#set').close(); copy(Store.link(), '초대 링크를 복사했습니다'); }
   else if (b.id === 'code') { $('#set').close(); Store.code ? copy(Store.code, '이어쓰기 코드를 복사했습니다. 메모장에 보관하세요') : say('아직 연결 중입니다. 잠시 뒤 다시 해 주세요'); }
@@ -143,15 +145,22 @@ let was = null;
 const changed = sure => { if (sure) { live = true; if (['slow', 'lost'].includes($('#note').dataset.k)) note(''); hint(); } drawAll(); btn(); const s = JSON.stringify(mine(day)); if (s !== was) { was = s; if (!drafts[day] && !$('#write').contains(document.activeElement)) { load(); if (view === 'write') drawWrite(); } } };
 const failed = k => { $('#note').dataset.k = k; note({ none: '아직 저장소가 연결되지 않았습니다.', login: '접속하지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요. 적던 기록은 이 기기에 남아 있습니다.', key: '초대 링크가 맞지 않습니다. 링크를 다시 받아 주세요.', slow: '기록을 불러오는 데 시간이 걸리고 있습니다. 계속 시도하는 중입니다.', lost: '연결이 끊겼습니다. 페이지를 새로 열어 주세요. 적던 기록은 이 기기에 남아 있습니다.' }[k]); };
 // 아이폰의 홈 화면 앱과 카카오톡 같은 앱 속 브라우저는 저장 공간이 따로라서, 이름을 정하기 전에 알려 준다
+function bell() {
+  const can = Store.bellCan(), on = Store.bell(), ios = /iPhone|iPad/.test(navigator.userAgent); $('#belltext').textContent = on ? '켜져 있습니다. 새 기록과, 내가 쓰거나 말을 남긴 기록의 새 말을 알려 드립니다.' : can ? Notification.permission === 'denied' ? '막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.' : '꺼져 있습니다.' : ios ? '아이폰은 홈 화면에 추가한 아이콘으로 열어야 켤 수 있습니다(iOS 16.4 이상).' : '이 브라우저에서는 알림을 쓸 수 없습니다. 크롬으로 열어 주세요.';
+  const b = $('#bell'); b.hidden = !can; b.textContent = on ? '알림 끄기' : '알림 켜기'; b.dataset.bell = on ? 'off' : 'on';
+}
 function hint() {
   const u = navigator.userAgent, h = $('#hint'), ios = /iPhone|iPad/.test(u), app = navigator.standalone || matchMedia('(display-mode:standalone)').matches;
-  h.hidden = true; if (Store.people[Store.me] || app) return;
+  h.hidden = true;
+  if (Store.people[Store.me]) { if (!Store.bellCan() || Store.bell() || Notification.permission === 'denied' || disk.get('haru-hankan-nobell')) return; put(h, '<p>새 글이 올라오면 앱을 닫아 두어도 알려 드릴까요?</p><div class="row"><button class="btn" data-bell="on">알림 켜기</button><button class="btn line" data-bell="no">괜찮아요</button></div>'); h.hidden = false; return; }
+  if (app) return; h._h = null;
   if (/KAKAOTALK/i.test(u)) h.innerHTML = `<p>카카오톡 안에서 열렸습니다. 바로가기를 만들 수 있도록 원래 쓰는 브라우저로 옮긴 뒤 시작하세요.</p><p><a href="kakaotalk://web/openExternal?url=${encodeURIComponent(Store.link())}">브라우저로 열기</a></p>`;
   else if (/Instagram|FBAN|FBAV|Line\//.test(u)) h.innerHTML = '<p>다른 앱 안에서 열렸습니다. 메뉴에서 사파리나 크롬으로 연 뒤 시작하세요.</p>';
   else if (ios) h.innerHTML = '<p>먼저 공유 버튼에서 “홈 화면에 추가”를 하고, 새로 생긴 아이콘으로 들어가 시작하세요. 아이폰은 사파리와 홈 화면 앱의 저장 공간이 따로라서, 여기서 시작하면 다른 사람으로 나뉩니다.</p>';
   else return; h.hidden = false;
 }
 $('#gf').addEventListener('submit', e => { e.preventDefault(); const r = Store.findRoom($('#gk').value.trim()); if (r) location.hash = r; else say('초대 링크 전체를 붙여 넣어 주세요'); });
-view = history.state?.v || 'write'; load();
+if (location.search === '?all') { view = 'all'; history.replaceState({ v: 'all' }, '', location.pathname + location.hash); } else view = history.state?.v || 'write'; load();
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'all' && Store.room) { if ($('#set').open) $('#set').close(); to('all'); } });
 if (Store.pickRoom()) { show(); hint(); setTimeout(() => live || $('#note').textContent || failed('slow'), 10000); Store.open(changed, failed); }
 else { $('#gate').hidden = false; $('nav').hidden = true; $('#write').hidden = true; }

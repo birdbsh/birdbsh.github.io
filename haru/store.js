@@ -2,11 +2,13 @@
 //   rooms/<방 열쇠>/people/<사람>          {nick}
 //   rooms/<방 열쇠>/days/<사람>_<날짜>      그날 기록
 //   rooms/<방 열쇠>/talk/<id>             {uid, to, day, text, at}
+//   rooms/<방 열쇠>/push/<사람>_<기기>       {uid, token} 알림 받을 기기
+//   rooms/<방 열쇠>/cfg/push              알림 발송 전용 키. 서버가 없어 글 쓴 기기가 직접 보낸다. 이 키로는 알림 발송만 된다
 // 방 열쇠는 초대 링크의 # 뒤에 있다. 규칙 원본은 공개 레포에 두지 않는다(열쇠가 들어 있음).
 const V = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LS = { get(k) { try { return localStorage.getItem('haru-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haru-' + k, v); return true; } catch { return false; } } };
 const KEY = /[a-z2-7]{24}/, newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
-let F, A, db, auth, stops = [], lim = 100, tries = 0, wait = 0; // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
+let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0; // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
 export const Store = {
   me: null, canWrite: false, people: {}, days: {}, talk: {}, older: {}, more: false, room: null, code: null,
   findRoom(s) { const m = String(s).match(/#?([a-z2-7]{24})$/); return m ? m[1] : null; },
@@ -16,12 +18,12 @@ export const Store = {
     if (!window.FB) return failed('none');
     try {
       const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(x => import(V + x + '.js'))); A = a; F = f;
-      const it = app.initializeApp(window.FB); auth = A.getAuth(it);
+      it = app.initializeApp(window.FB); auth = A.getAuth(it);
       db = F.initializeFirestore(it, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
       if (window.FB_EMU) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
       await auth.authStateReady(); this.code = LS.get('code');
       if (!auth.currentUser) { if (this.code) await this._in(this.code); else { const c = newCode(); await A.createUserWithEmailAndPassword(auth, this._mail(c), c); this.code = c; LS.set('code', c); } }
-      this.me = auth.currentUser.uid; this.canWrite = true;
+      this.me = auth.currentUser.uid; this.canWrite = true; if (this.bell()) this.bellOn().catch(() => {});
     } catch (e) { console.error(e); return failed('login'); }
     this._watch(changed, failed);
   },
@@ -40,10 +42,41 @@ export const Store = {
   // 목록에 없는 오래된 내 기록을 불러온다. 빈 화면에서 덮어쓰는 일을 막기 위한 것
   async fetchDay(day) { const d = await F.getDoc(F.doc(this._col('days'), this.me + '_' + day)); if (d.exists()) this.older[day] = d.data(); },
   // 인터넷이 끊겨 있으면 쓰기가 기기에 쌓였다가 나중에 올라간다. 그때는 'later'를 돌려준다
-  _w(p) { return Promise.race([p.then(() => 'ok'), new Promise(r => setTimeout(r, navigator.onLine ? 8000 : 300, 'later'))]); },
+  _w(p, tell) { if (tell) p.then(tell).catch(e => console.warn('알림 발송 실패', e.message)); return Promise.race([p.then(() => 'ok'), new Promise(r => setTimeout(r, navigator.onLine ? 8000 : 300, 'later'))]); },
   setNick(nick) { return this._w(F.setDoc(F.doc(this._col('people'), this.me), { nick })); },
-  saveDay(day, body) { delete this.older[day]; return this._w(F.setDoc(F.doc(this._col('days'), this.me + '_' + day), { ...body, day, uid: this.me })); },
-  say(to, day, text) { return this._w(F.setDoc(F.doc(this._col('talk')), { uid: this.me, to, day, text, at: Date.now() })); },
+  saveDay(day, body, isNew) { delete this.older[day]; return this._w(F.setDoc(F.doc(this._col('days'), this.me + '_' + day), { ...body, day, uid: this.me }), isNew && (() => this._tell(null, '새 기록을 올렸습니다', 'd' + this.me + day))); },
+  say(to, day, text, others) { return this._w(F.setDoc(F.doc(this._col('talk')), { uid: this.me, to, day, text, at: Date.now() }), () => this._tell([to, ...others], '새 말을 남겼습니다', 't' + to + day)); },
   delDay(uid, day) { delete this.older[day]; return this._w(F.deleteDoc(F.doc(this._col('days'), uid + '_' + day))); },
-  delTalk(uid, id) { return this._w(F.deleteDoc(F.doc(this._col('talk'), id))); }
+  delTalk(uid, id) { return this._w(F.deleteDoc(F.doc(this._col('talk'), id))); },
+
+  /* 알림 */
+  bellCan: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  bell() { return this.bellCan() && Notification.permission === 'granted' && LS.get('bell') === '1'; },
+  _dev() { let d = LS.get('dev'); if (!d) LS.set('dev', d = newCode().slice(0, 12)); return this.me + '_' + d; },
+  async bellOn() { // 권한 창은 누른 직후에만 뜨므로 맨 먼저 묻는다
+    if (await Notification.requestPermission() !== 'granted') return false;
+    const M = await import(V + 'messaging.js'), reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const token = await M.getToken(M.getMessaging(it), { serviceWorkerRegistration: reg });
+    if (LS.get('token') !== this.me + token) { await F.setDoc(F.doc(this._col('push'), this._dev()), { uid: this.me, token }); LS.set('token', this.me + token); }
+    LS.set('bell', '1'); return true;
+  },
+  async bellOff() { LS.set('bell', '0'); LS.set('token', ''); await F.deleteDoc(F.doc(this._col('push'), this._dev())); },
+  async _pass() { // 발송 전용 키로 1시간짜리 허가를 받는다
+    if (pass && pass.until > Date.now()) return pass; const c = (await F.getDoc(F.doc(this._col('cfg'), 'push'))).data(); if (!c) return null;
+    const b = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), now = Math.floor(Date.now() / 1000);
+    const k = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(c.key.replace(/-----[^-]+-----|\s/g, '')), x => x.charCodeAt()), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+    const t = b(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b(JSON.stringify({ iss: c.email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: t + '.' + b(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', k, new TextEncoder().encode(t))) }) });
+    if (!r.ok) throw Error('허가 ' + r.status); return pass = { token: (await r.json()).access_token, until: Date.now() + 3e6 };
+  },
+  async _tell(to, body, tag) { // to가 null이면 나를 뺀 모두에게
+    const all = (await F.getDocs(this._col('push'))).docs.map(d => ({ ref: d.ref, ...d.data() })), mine = new Set(all.filter(x => x.uid === this.me).map(x => x.token)), seen = new Set();
+    const list = all.filter(x => x.uid !== this.me && !mine.has(x.token) && (!to || to.includes(x.uid)) && !seen.has(x.token) && seen.add(x.token)); if (!list.length) return;
+    const p = await this._pass(); if (!p) return;
+    await Promise.all(list.map(async x => {
+      const r = await fetch(`https://fcm.googleapis.com/v1/projects/${window.FB.projectId}/messages:send`, { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + p.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token: x.token, webpush: { headers: { TTL: '86400', Urgency: 'high' }, data: { title: this.people[this.me]?.nick || '하루 한 칸', body, tag } } } }) });
+      if (r.status === 404) await F.deleteDoc(x.ref); // 앱을 지운 기기
+    }));
+  }
 };

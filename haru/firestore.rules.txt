@@ -21,6 +21,12 @@ service cloud.firestore {
           && request.resource.data.body is list && request.resource.data.body.size() <= 30 && request.resource.data.at is number;
         allow delete: if member() && resource.data.uid == request.auth.uid;
       }
+      match /push/{id} {
+        allow read, delete: if member();
+        allow create, update: if mine() && id.matches(request.auth.uid + '_[a-z2-7]{12}') && request.resource.data.keys().hasOnly(['uid','token'])
+          && request.resource.data.token is string && request.resource.data.token.size() < 600;
+      }
+      match /cfg/{id} { allow get: if member(); }
       match /talk/{id} {
         allow read: if member();
         allow create: if mine() && request.resource.data.keys().hasOnly(['uid','to','day','text','at'])
