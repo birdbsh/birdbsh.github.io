@@ -1,6 +1,6 @@
-import { Store } from './store.js?v=6';
-import { $, $$, esc, MOOD, ENERGY, SLEEP, STRESS, FEEL, BODY, HOW, key, today, move, nice, isDate, word, str, clean, filled, state, round, look, kind, tile, tell } from './core.js?v=6';
-import { drawStats, statsClick, statsWho } from './stats.js?v=6';
+import { Store } from './store.js?v=7';
+import { $, $$, esc, MOOD, ENERGY, SLEEP, STRESS, FEEL, BODY, HOW, key, today, move, nice, isDate, word, str, clean, filled, state, round, look, kind, tile, tell } from './core.js?v=7';
+import { drawStats, statsClick, statsWho } from './stats.js?v=7';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -14,7 +14,7 @@ const DK = 'haru-draft-3'; let drafts = disk.get(DK) || {}, day = today(), step 
 const mine = k => { const p = (Store.days[Store.me] || []).find(p => p.id === k); return p ? clean(p) : Store.older[k] ? clean(Store.older[k]) : null; };
 const load = () => { D = clean(drafts[day] || mine(day) || {}); if (!D.ev.length) D.ev.push({ x: '', g: null }); };
 const keep = () => { drafts[day] = D; disk.set(DK, drafts); btn(); };
-const btn = () => { const t = sending ? '올리는 중' : mine(day) ? '고친 내용 올리기' : '모두에게 올리기'; $$('[data-post]').forEach(b => { b.disabled = sending || !filled(D); b.textContent = b.id === 'post' ? t : sending ? t : '여기까지만 올리기'; }); const e = $('#early'); if (e) e.hidden = !filled(D); const s = $('#dst'); if (s) s.textContent = drafts[day] ? '아직 올리지 않았습니다. 적은 내용은 이 기기에 남아 있습니다.' : mine(day) ? '올린 기록입니다.' : ''; };
+const btn = () => { const t = sending ? '올리는 중' : mine(day) ? '고친 내용 올리기' : '모두에게 올리기'; $$('[data-post]').forEach(b => { b.disabled = sending || !filled(D); b.textContent = b.id === 'post' ? t : sending || mine(day) ? t : '여기까지만 올리기'; }); const e = $('#early'); if (e) e.hidden = !filled(D); const s = $('#dst'); if (s) s.textContent = drafts[day] ? '아직 올리지 않았습니다. 적은 내용은 이 기기에 남아 있습니다.' : mine(day) ? '올린 기록입니다.' : ''; };
 const opts = (id, f) => f.map((x, i) => `<button type="button" id="${id}${i + 1}" data-one="${id}" data-v="${i + 1}" aria-pressed="${D[id] === i + 1}">${x}</button>`).join('');
 const shapes = (id, t, set) => `<fieldset><legend>${t}</legend><div class="five">${opts(id, set.map((x, i) => `<i class="shape" style="border-radius:${round(i + 1)}"></i>${x}`))}</div></fieldset>`;
 const chips = (id, set) => set.map((x, i) => `<button type="button" id="${id}-${i}" data-many="${id}" data-x="${esc(x)}" aria-pressed="${D[id].includes(x)}">${esc(x)}</button>`).join('');
@@ -40,7 +40,8 @@ function drawWrite() {
   paint(); btn(); if (f) document.getElementById(f)?.focus({ preventScroll: true });
 }
 function paint() { const s = state(D), b = $('#big'); b.innerHTML = tile(D.m, s); b.setAttribute('aria-label', '오늘의 칸. ' + tell(D.m, s)); }
-function goStep(n) { step = n; wipe = false; drawWrite(); const h = $('#q'); h.focus({ preventScroll: true }); if (h.getBoundingClientRect().top < 0 || innerWidth <= 700) $('.date').scrollIntoView({ block: 'start' }); }
+function goStep(n) { history.pushState({ v: 'write', s: n }, ''); setStep(n); }
+function setStep(n) { step = n; wipe = false; drawWrite(); const h = $('#q'); h.focus({ preventScroll: true }); if (h.getBoundingClientRect().top < 0 || innerWidth <= 700) $('.date').scrollIntoView({ block: 'start' }); }
 
 /* 올리기 */
 const later = () => say('인터넷 연결이 느리거나 끊겨 있습니다. 연결되면 자동으로 올라갑니다');
@@ -101,7 +102,7 @@ function show(top) { for (const v of ['write', 'all', 'stat']) $('#' + v).hidden
 const to = v => { if (v !== view) { view = v; history.pushState({ v }, ''); } show(true); };
 let aim = ''; // 불러오는 중에 또 누르면 마지막에 고른 날로 간다
 const go = async k => { aim = k; if (live && !mine(k) && Store.more) try { await Store.fetchDay(k); } catch { aim = ''; return say('그날 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); } if (aim !== k) return; aim = ''; day = k; step = 0; wipe = false; load(); to('write'); };
-addEventListener('popstate', e => { view = e.state?.v || 'write'; show(true); });
+addEventListener('popstate', e => { const v = e.state?.v || 'write', s = Math.min(STEP.length - 1, e.state?.s || 0); if (v === 'write' && view === 'write' && Store.name) return setStep(s); view = v; if (v === 'write') step = s; show(true); });
 addEventListener('hashchange', () => { const r = Store.findRoom(location.hash); if (r && r !== Store.room) location.reload(); });
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch { say('복사가 막혀 있습니다. 브라우저 권한을 확인하세요'); } };
 addEventListener('click', async e => {
@@ -121,7 +122,7 @@ addEventListener('click', async e => {
   else if (d.view) to(d.view);
   else if (b.id === 'setup') { $('#myname').textContent = Store.name; bell(); $('#set').showModal(); }
   else if (d.sound) { try { await Store.setSound(d.sound); } catch { say('이 브라우저가 설정 저장을 막고 있습니다'); } bell(); }
-  else if (d.bell) { const on = d.bell === 'on'; if (d.bell === 'no') { disk.set('haru-hankan-nobell', 1); return hint(); } if (!await ready()) return; b.disabled = true;
+  else if (d.bell) { const on = d.bell === 'on'; if (d.bell === 'home') { disk.set('haru-nohome', 1); return hint(); } if (d.bell === 'no') { disk.set('haru-hankan-nobell', 1); return hint(); } if (!await ready()) return; b.disabled = true;
     try { if (on) { if (!await Store.bellOn()) say('알림이 막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요'); else await tryBell(); } else { await Store.bellOff(); say('알림을 껐습니다'); } } catch (x) { console.warn(x); say(`알림을 바꾸지 못했습니다. 이 문구를 만든 사람에게 보내 주세요: ${String(x.code || x.name)} ${String(x.message).slice(0, 120)}`); } b.disabled = false; bell(); hint(); }
   else if (b.id === 'belltest') { b.disabled = true; try { await tryBell(); } catch (x) { say('시험 알림을 보내지 못했습니다. ' + String(x.message).slice(0, 150)); } b.disabled = false; }
   else if (b.id === 'leave') { if (!await ready()) return; if (Object.keys(drafts).length && !b._sure) { b._sure = 1; b.textContent = '올리지 않은 글을 버리고 나가기'; return; } b.disabled = true; await Store.leave(); location.reload(); }
@@ -145,7 +146,7 @@ let sureName = '';
 function nameStep(taken) { sureName = taken || ''; $('#wt').textContent = taken ? `${taken} 님의 기록이 이미 있습니다. 본인인가요?` : '본명을 적어 주세요'; $('#wp').textContent = taken ? '본인이면 그대로 이어서 씁니다. 이름이 같은 다른 사람이면 이름 뒤에 숫자나 반을 붙여 주세요.' : '이름으로 누구 기록인지 알아봅니다. 다른 기기에서도 같은 이름을 적으면 이어집니다.'; $('#wb').textContent = taken ? '네, 이어서 쓰기' : '시작하기'; $('#notme').hidden = !taken; $('#nameline').hidden = !!taken; if (!taken) $('#nick').focus(); }
 async function enter() {
   const n = sureName || word($('#nick').value), b = $('#wb'); if (!n || b.disabled) return; b.disabled = true;
-  try { const r = await Store.enter(n, !!sureName); if (r === 'taken') nameStep(n); else { load(); show(true); hint(); } } catch (x) { console.warn(x); say('들어가지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요'); } b.disabled = false;
+  try { const r = await Store.enter(n, !!sureName); if (r === 'taken') nameStep(n); else { note(''); load(); show(true); hint(); } } catch (x) { console.warn(x); say('들어가지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요'); } b.disabled = false;
 }
 const failed = k => { $('#note').dataset.k = k; note({ none: '아직 저장소가 연결되지 않았습니다.', login: '접속하지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요. 적던 기록은 이 기기에 남아 있습니다.', key: '초대 링크가 맞지 않습니다. 링크를 다시 받아 주세요.', slow: '기록을 불러오는 데 시간이 걸리고 있습니다. 계속 시도하는 중입니다.', lost: '연결이 끊겼습니다. 페이지를 새로 열어 주세요. 적던 기록은 이 기기에 남아 있습니다.' }[k]); };
 const tryBell = async () => { const r = await Store.bellTest(); say(r === 'ok' ? '알림을 켰습니다. 곧 시험 알림이 옵니다' : `알림은 켰지만 시험 알림을 보내지 못했습니다. 이 문구를 만든 사람에게 보내 주세요: ${r}`); };
@@ -159,12 +160,12 @@ function hint() {
   h.hidden = true;
   const inside = /KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(u);
   if (!Store.name && !ios && !inside) return;
-  if (app || Store.name || !(ios || inside)) { if (!Store.bellCan() || Store.bell() || Notification.permission === 'denied' || disk.get('haru-hankan-nobell')) return; put(h, '<p>다른 사람이 글을 올리면 앱을 닫아 두어도 알려 드립니다. 이 기기에서 한 번 켜 주세요.</p><div class="row"><button class="btn" data-bell="on">알림 켜기</button><button class="btn line" data-bell="no">괜찮아요</button></div>'); h.hidden = false; return; }
-  h._h = null;
+  if (app || !(ios || inside)) { if (!Store.bellCan() || Store.bell() || Notification.permission === 'denied' || disk.get('haru-hankan-nobell')) return; put(h, '<p>다른 사람이 글을 올리면 앱을 닫아 두어도 알려 드립니다. 이 기기에서 한 번 켜 주세요.</p><div class="row"><button class="btn" data-bell="on">알림 켜기</button><button class="btn line" data-bell="no">괜찮아요</button></div>'); h.hidden = false; return; }
+  h._h = null; if (Store.name && disk.get('haru-nohome')) return;
   if (/KAKAOTALK/i.test(u)) h.innerHTML = `<p>카카오톡 안에서 열렸습니다. 바로가기를 만들고 알림을 받으려면 원래 쓰는 브라우저로 옮긴 뒤 시작하세요.</p><p><a href="kakaotalk://web/openExternal?url=${encodeURIComponent(Store.link())}">브라우저로 열기</a></p>`;
   else if (/Instagram|FBAN|FBAV|Line\//.test(u)) h.innerHTML = '<p>다른 앱 안에서 열렸습니다. 메뉴에서 사파리나 크롬으로 연 뒤 시작하세요.</p>';
   else if (ios) h.innerHTML = '<p>먼저 공유 버튼에서 “홈 화면에 추가”를 하고, 새로 생긴 아이콘으로 들어가세요. 아이폰은 그 아이콘으로 열어야 알림을 받을 수 있습니다.</p>';
-  else return; h.hidden = false;
+  else return; if (Store.name) h.innerHTML += '<div class="row"><button class="btn line" data-bell="home">다시 보지 않기</button></div>'; h.hidden = false;
 }
 $('#gf').addEventListener('submit', e => { e.preventDefault(); const r = Store.findRoom($('#gk').value.trim()); if (r) location.hash = r; else say('초대 링크 전체를 붙여 넣어 주세요'); });
 if (location.search === '?all') { view = 'all'; history.replaceState({ v: 'all' }, '', location.pathname + location.hash); } else view = history.state?.v || 'write'; load();

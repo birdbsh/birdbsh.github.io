@@ -8,7 +8,7 @@
 const V = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LS = { get(k) { try { return localStorage.getItem('haru-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haru-' + k, v); return true; } catch { return false; } } };
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
-let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; const kept = new Map(), opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
+let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; let dead = false; const kept = new Map(); let opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
 export const Store = {
   me: null, canWrite: false, people: {}, days: {}, talk: {}, older: {}, more: false, room: null, name: null,
   findRoom(s) { const m = String(s).match(/#?([a-z2-7]{24})$/); return m ? m[1] : null; },
@@ -19,13 +19,13 @@ export const Store = {
     if (!window.FB) return failed('none');
     try {
       const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(x => import(V + x + '.js'))); A = a; F = f;
-      it = app.initializeApp(window.FB); auth = A.getAuth(it);
-      db = F.initializeFirestore(it, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
-      if (window.FB_EMU) { A.connectAuthEmulator(auth, 'http://127.0.0.1:' + window.FB_EMU[0], { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', window.FB_EMU[1]); }
+      it = app.getApps()[0] || app.initializeApp(window.FB); auth = A.getAuth(it);
+      if (!db) db = F.initializeFirestore(it, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+      if (window.FB_EMU && !it._emu) { it._emu = 1; A.connectAuthEmulator(auth, 'http://127.0.0.1:' + window.FB_EMU[0], { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', window.FB_EMU[1]); }
       await auth.authStateReady();
       up(); if (!this.name) return; // 이름 화면에서 enter()를 부를 때까지 기다린다
       const id = await this._id(this.name); if (auth.currentUser?.email !== id.mail) await A.signInWithEmailAndPassword(auth, id.mail, id.pass).catch(e => { if (e.code !== 'auth/invalid-credential' && e.code !== 'auth/user-not-found') throw e; return A.createUserWithEmailAndPassword(auth, id.mail, id.pass); });
-    } catch (e) { console.error(e); down(e); return failed('login'); }
+    } catch (e) { console.error(e); dead = true; down(e); return failed('login'); }
     this._go();
   },
   _go() {
@@ -35,15 +35,17 @@ export const Store = {
   // 이름이 곧 계정이다. 방 열쇠를 섞으므로 링크가 없는 사람은 이름을 알아도 들어올 수 없다. 링크가 있는 사람끼리는 서로 믿는다
   async _id(name) { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(this.room + '|' + name.normalize('NFC').replace(/\s/g, '').toLowerCase())))].map(x => x.toString(16).padStart(2, 0)).join(''); return { mail: 'n' + h.slice(0, 24) + '@haru.invalid', pass: h.slice(24) }; },
   async enter(name, sure) { // 처음 보는 이름이면 만들고, 있는 이름이면 'taken'. 본인이라고 확인하면 sure로 다시 부른다
+    if (dead) { dead = false; opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); this.open(...cb); } // 처음 연결에 실패했으면 다시 해 본다
     await opened; const id = await this._id(name), old = auth.currentUser?.uid;
     if (sure) await A.signInWithEmailAndPassword(auth, id.mail, id.pass);
     else try { await A.createUserWithEmailAndPassword(auth, id.mail, id.pass); } catch (e) { if (e.code === 'auth/email-already-in-use') return 'taken'; throw e; }
+    const nick = sure && (await F.getDoc(F.doc(this._col('people'), auth.currentUser.uid)).catch(() => null))?.data()?.nick; if (nick) name = nick; // 띄어쓰기만 다르게 적어도 처음 정한 이름을 쓴다
     this.name = name; LS.set('name', name); if (old && old !== auth.currentUser.uid) this._drop(old); this._go(); return 'ok';
   },
   _drop(uid) { const d = LS.get('dev'); return d ? F.deleteDoc(F.doc(this._col('push'), uid + '_' + d)).catch(() => {}) : null; }, // 이 기기의 예전 사람 알림 등록을 지운다
   async leave() { stops.forEach(f => f()); await Promise.race([this._drop(this.me), new Promise(r => setTimeout(r, 3000))]); await A.signOut(auth); try { localStorage.removeItem('haru-name'); localStorage.removeItem('haru-draft-3'); localStorage.removeItem('haru-feel'); } catch {} },
   // 한 사람의 기간 기록. 문서 이름이 <사람>_<날짜>라서 이름 범위로 그 사람 것만 읽는다
-  async range(uid, a, b) { const k = uid + a + b, c = kept.get(k); if (c && c.until > Date.now()) return c.list; const D = this._col('days'), i = F.documentId(), s = await F.getDocs(F.query(D, F.where(i, '>=', uid + '_' + a), F.where(i, '<=', uid + '_' + b))); const list = s.docs.map(d => d.data()); if (!s.metadata.fromCache) kept.set(k, { list, until: Date.now() + 12e4 }); return list; },
+  async range(uid, a, b) { const k = uid + a + b, c = kept.get(k); if (c && c.until > Date.now()) return c.list; const D = this._col('days'), i = F.documentId(), s = await F.getDocs(F.query(D, F.where(i, '>=', uid + '_' + a), F.where(i, '<=', uid + '_' + b))); const list = s.docs.map(d => d.data()); if (s.metadata.fromCache) list.part = true; else kept.set(k, { list, until: Date.now() + 12e4 }); return list; },
   _col(n) { return F.collection(db, 'rooms', this.room, n); },
   _watch(changed, failed) {
     stops.forEach(f => f()); const by = s => { const o = {}; for (const d of s.docs) { const v = d.data(); (o[v.uid] ||= []).push({ ...v, id: v.day }); } return o; };

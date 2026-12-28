@@ -1,6 +1,6 @@
 // 모아 보기: 일주일, 한 달, 분기, 반년, 1년
-import { Store } from './store.js?v=6';
-import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=6';
+import { Store } from './store.js?v=7';
+import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=7';
 const KIND = { week: '일주일', month: '한 달', quarter: '분기', half: '반년', year: '1년' }, MON = { month: 1, quarter: 3, half: 6, year: 12 };
 let type = 'month', off = 0, who = null, pick = '', turn = 0;
 function span(t, n) {
@@ -28,14 +28,15 @@ export async function drawStats(names, me) {
   if (!me) { $('#sbody').innerHTML = '<p class="tip">기록을 불러오는 중입니다.</p>'; return; }
   let raw; try { raw = await Store.range(who, pre.a, cur.b); } catch { if (t === turn) $('#sbody').innerHTML = '<p class="tip">기록을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'; return; }
   if (t !== turn) return;
-  const all = raw.map(x => ({ ...clean(x), day: x.day })).filter(filled), l = all.filter(p => p.day >= cur.a && p.day <= cur.b).sort((a, b) => a.day < b.day ? -1 : 1), old = all.filter(p => p.day < cur.a), by = Object.fromEntries(l.map(p => [p.day, p]));
+  const live = (Store.days[who] || []).filter(p => p.day >= pre.a && p.day <= cur.b), has = new Set(live.map(p => p.day)); // 방금 올라온 글도 바로 넣는다
+  const all = [...live, ...raw.filter(p => !has.has(p.day))].map(x => ({ ...clean(x), day: x.day })).filter(filled), l = all.filter(p => p.day >= cur.a && p.day <= cur.b).sort((a, b) => a.day < b.day ? -1 : 1), old = all.filter(p => p.day < cur.a), by = Object.fromEntries(l.map(p => [p.day, p]));
   if (pick && !by[pick]) pick = '';
   const last = cur.b < today() ? cur.b : today(), days = Math.round((local(last) - local(cur.a)) / 864e5) + 1, m = M(l), s = S(l);
   const map = type === 'week' ? `<div class="mon week">${wd}<div class="grid">${Array.from({ length: 7 }, (_, i) => move(cur.a, i)).map(k => cell(k, by[k], true)).join('')}</div></div>`
     : `<div class="mons ${type}">${Array.from({ length: MON[type] }, (_, i) => month(new Date(cur.s.getFullYear(), cur.s.getMonth() + i, 1), by, type === 'month')).join('')}</div>`;
   const p = by[pick], got = p ? `<b>${nice(pick)}</b> ${tell(p.m, state(p))}${p.feel.length ? `. ${esc(p.feel.join(', '))}` : ''} <button type="button" class="text" data-open="${pick}">기록 보기</button>` : l.length ? '칸을 누르면 그날 기록이 나옵니다.' : '이 기간에는 기록이 없습니다.';
   const legend = `<div class="legend"><span>${[1, 2, 3, 4, 5].map(i => tile(i, 1)).join('')} 색은 기분, 노랄수록 좋음</span><span>${[1, 2, 3, 4, 5].map(i => `<i class="cell shape" style="border-radius:${(i - 1) * 12.5}%"></i>`).join('')} 모양은 상태, 둥글수록 좋음</span></div>`;
-  let h = `${map}<p class="got" role="status">${got}</p>${legend}`;
+  let h = `${raw.part ? '<p class="tip">인터넷이 끊겨 이 기기에 남아 있는 기록만으로 계산했습니다.</p>' : ''}${map}<p class="got" role="status">${got}</p>${legend}`;
   if (l.length) {
     const cmp = l.length > 2 && old.length > 2 ? [diff(m, M(old), '기분은'), diff(s, S(old), '상태는')].filter(Boolean).join(', ').replace(/(올랐|내렸)고$/, '$1습니다').replace(/그대로고$/, '그대로입니다') : '';
     h += `<section class="mean"><div class="bigone">${tile(m, s)}</div><div><h2>이 기간의 평균</h2><p>${m ? `기분 <b>${one(m)}</b>` : ''}${m && s ? ', ' : ''}${s ? `상태 <b>${one(s)}</b>` : ''} <span class="sub">(5점 만점)</span></p><p>${days}일 가운데 <b>${l.length}일</b> 기록했습니다.</p>${cmp ? `<p>바로 앞 기간보다 ${cmp}.</p>` : ''}</div></section><div class="two">`;
