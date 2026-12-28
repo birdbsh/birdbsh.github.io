@@ -124,6 +124,7 @@ addEventListener('click', async e => {
   else if (b.id === 'post') post();
   else if (d.view) to(d.view);
   else if (b.id === 'setup') { $('#myname').textContent = Store.people[Store.me] ? nickOf(Store.me) : '아직 없음'; $('#ck').value = ''; bell(); $('#set').showModal(); }
+  else if (d.sound) { try { await Store.setSound(d.sound); } catch { say('이 브라우저가 설정 저장을 막고 있습니다'); } bell(); }
   else if (d.bell) { const on = d.bell === 'on'; if (d.bell === 'no') { disk.set('haru-hankan-nobell', 1); return hint(); } if (!ready()) return; b.disabled = true;
     try { if (on) say(await Store.bellOn() ? '알림을 켰습니다' : '알림이 막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요'); else { await Store.bellOff(); say('알림을 껐습니다'); } } catch (x) { console.warn(x); say('알림을 바꾸지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요'); } b.disabled = false; bell(); hint(); }
   else if (b.id === 'rename') { $('#set').close(); if (ready() && await askNick(true)) drawAll(); }
@@ -148,6 +149,7 @@ const failed = k => { $('#note').dataset.k = k; note({ none: '아직 저장소�
 function bell() {
   const can = Store.bellCan(), on = Store.bell(), ios = /iPhone|iPad/.test(navigator.userAgent); $('#belltext').textContent = on ? '켜져 있습니다. 새 기록과, 내가 쓰거나 말을 남긴 기록의 새 말을 알려 드립니다.' : can ? Notification.permission === 'denied' ? '막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.' : '꺼져 있습니다.' : ios ? '아이폰은 홈 화면에 추가한 아이콘으로 열어야 켤 수 있습니다(iOS 16.4 이상).' : '이 브라우저에서는 알림을 쓸 수 없습니다. 크롬으로 열어 주세요.';
   const b = $('#bell'); b.hidden = !can; b.textContent = on ? '알림 끄기' : '알림 켜기'; b.dataset.bell = on ? 'off' : 'on';
+  $('#sound').hidden = !on; $$('[data-sound]').forEach(x => x.setAttribute('aria-pressed', x.dataset.sound === Store.sound()));
 }
 function hint() {
   const u = navigator.userAgent, h = $('#hint'), ios = /iPhone|iPad/.test(u), app = navigator.standalone || matchMedia('(display-mode:standalone)').matches;

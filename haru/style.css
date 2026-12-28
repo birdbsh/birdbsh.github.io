@@ -37,6 +37,7 @@ textarea{width:100%;font-size:16px;padding:12px;border:1.5px solid var(--line);b
 .send{position:sticky;bottom:0;background:var(--bg);padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;z-index:2}.send .sub{font-size:14px;line-height:1.45}
 .tip{background:var(--soft);padding:18px 20px;border-radius:6px}.tip .row{margin-top:12px}.note{background:#f7c52b;color:#1d1523;padding:12px clamp(16px,4vw,40px);font-weight:500}
 #fresh{margin-left:6px;background:var(--hot);color:var(--bg);font-size:13px;padding:2px 7px;border-radius:10px}[hidden]{display:none!important}
+#sound{margin:12px 0}#sl{font-weight:700;margin-bottom:8px}#sound .sub{margin-top:8px}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #hint{margin:16px clamp(16px,4vw,40px)}#gate p{margin:14px 0}#gate input{flex:1 1 260px;width:auto}.nowrap{flex-wrap:nowrap}#set h3{margin-bottom:4px}#set .btn{min-height:44px}#set section .sub{margin-bottom:10px}
 /* 모두의 기록 */
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}#empty{margin-top:20px}#more{margin-top:28px}

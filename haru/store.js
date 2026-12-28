@@ -60,6 +60,8 @@ export const Store = {
     if (LS.get('token') !== this.me + token) { await F.setDoc(F.doc(this._col('push'), this._dev()), { uid: this.me, token }); LS.set('token', this.me + token); }
     LS.set('bell', '1'); return true;
   },
+  sound: () => LS.get('sound') || 'on',
+  async setSound(v) { await (await caches.open('haru-set')).put('sound', new Response(v)); LS.set('sound', v); },
   async bellOff() { LS.set('bell', '0'); LS.set('token', ''); await F.deleteDoc(F.doc(this._col('push'), this._dev())); },
   async _pass() { // 발송 전용 키로 1시간짜리 허가를 받는다
     if (pass && pass.until > Date.now()) return pass; const c = (await F.getDoc(F.doc(this._col('cfg'), 'push'))).data(); if (!c) return null;
