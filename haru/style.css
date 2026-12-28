@@ -86,3 +86,11 @@ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px 
 .panel{padding-bottom:0}.send{bottom:calc(58px + env(safe-area-inset-bottom));padding:10px 0}.send .row{flex-wrap:nowrap}.send .btn{flex:1;min-height:52px;padding-inline:10px;white-space:nowrap}#bk{flex:0 0 72px}.send .text{flex:none;margin:0;font-size:14px}
 .wrap{padding-top:18px;padding-bottom:32px}.wrap>h1,.head h1{font-size:26px}.dh{margin-top:28px}.fin .btn{flex:1;padding-inline:8px;white-space:nowrap}.toast{bottom:calc(150px + env(safe-area-inset-bottom))}}
 @media(max-width:700px){.field.none{display:none}#hint:has(.row){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;line-height:1.45}#hint .row{margin:0;flex-wrap:nowrap;gap:6px}#hint .btn{padding:8px 12px;font-size:15px;white-space:nowrap}}
+
+/* 배경 없는 칸, 분류해서 고르기, 공감 */
+.field{background:none}.tabs{display:flex;flex-wrap:wrap;gap:2px 16px;margin-bottom:14px}.tabs button{min-height:44px;padding:6px 0;background:none;border:0;border-bottom:2px solid transparent;color:var(--sub);font-size:15px}.tabs [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--act)}.tabs b{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--act);color:var(--on);font-size:12px;line-height:1}
+.words{min-height:96px;align-content:start}.words:empty{min-height:0}.q h3{margin-bottom:6px}
+.like{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);font-size:14px}.like[aria-pressed=true]{border-color:var(--hot);color:var(--hot);font-weight:700}.acts:empty{display:none}.talk .acts{margin-top:6px;gap:12px}.talk .acts .text{min-height:44px}
+.worry{border-left:3px solid var(--act);padding-left:14px}.worry h4{margin:0 0 2px;font-size:15px}#kl{font-weight:700;margin-bottom:8px}#sound .chips{margin-bottom:18px}
+@media(max-width:700px){.field{padding:14px 0 2px}}
+@media(max-width:700px){.tabs{gap:0 9px;margin-bottom:10px}.tabs button{font-size:14px}.big{width:60px!important}.field{padding:8px 0 0}}
