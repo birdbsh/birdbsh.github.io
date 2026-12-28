@@ -25,7 +25,7 @@ export const Store = {
       if (!auth.currentUser) { if (this.code) await this._in(this.code); else { const c = newCode(); await A.createUserWithEmailAndPassword(auth, this._mail(c), c); this.code = c; LS.set('code', c); } }
       this.me = auth.currentUser.uid; this.canWrite = true; if (this.bell()) this.bellOn().catch(() => {});
     } catch (e) { console.error(e); return failed('login'); }
-    this._watch(changed, failed);
+    this._watch(changed, failed); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
   },
   _mail: c => c.slice(0, 10) + '@haru.invalid', _in(c) { return A.signInWithEmailAndPassword(auth, this._mail(c), c); },
   async useCode(c) { c = c.trim().toLowerCase(); if (!KEY.test(c) || c.length !== 24) return false; try { await this._in(c); } catch { return false; } LS.set('code', c); return true; },

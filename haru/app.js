@@ -1,4 +1,4 @@
-import { Store } from './store.js';
+import { Store } from './store.js?v=5';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const MOOD = [['#27408b','가라앉음'],['#5b6fb5','처짐'],['#e8a5b3','보통'],['#f28a2e','괜찮음'],['#f7c52b','아주 좋음']];
