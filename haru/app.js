@@ -1,6 +1,6 @@
-import { Store } from './store.js?v=7';
-import { $, $$, esc, MOOD, ENERGY, SLEEP, STRESS, FEEL, BODY, HOW, key, today, move, nice, isDate, word, str, clean, filled, state, round, look, kind, tile, tell } from './core.js?v=7';
-import { drawStats, statsClick, statsWho } from './stats.js?v=7';
+import { Store } from './store.js?v=8';
+import { $, $$, esc, MOOD, ENERGY, SLEEP, STRESS, FEEL, BODY, HOW, key, today, move, nice, isDate, word, str, clean, filled, state, round, look, kind, tile, tell } from './core.js?v=8';
+import { drawStats, statsClick, statsWho } from './stats.js?v=8';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -10,11 +10,11 @@ const posts = () => Object.entries(Store.days).flatMap(([uid, a]) => a.filter(p 
 const talks = () => Object.entries(Store.talk).flatMap(([uid, a]) => a.filter(t => typeof t.text === 'string' && Number.isFinite(t.at)).map(t => ({ uid, id: t.id, to: t.to, day: t.day, at: t.at, text: t.text.slice(0, 1000) }))).sort((a, b) => a.at - b.at);
 
 /* ── 내 기록 ── */
-const DK = 'haru-draft-3'; let drafts = disk.get(DK) || {}, day = today(), step = 0, wipe = false, D, sending = false, view = 'write';
+const DK = 'haru-draft-3'; let drafts = disk.get(DK) || {}, day = today(), step = 0, wipe = false, edit = false, D, sending = false, view = 'write';
 const mine = k => { const p = (Store.days[Store.me] || []).find(p => p.id === k); return p ? clean(p) : Store.older[k] ? clean(Store.older[k]) : null; };
 const load = () => { D = clean(drafts[day] || mine(day) || {}); if (!D.ev.length) D.ev.push({ x: '', g: null }); };
 const keep = () => { drafts[day] = D; disk.set(DK, drafts); btn(); };
-const btn = () => { const t = sending ? '올리는 중' : mine(day) ? '고친 내용 올리기' : '모두에게 올리기'; $$('[data-post]').forEach(b => { b.disabled = sending || !filled(D); b.textContent = b.id === 'post' ? t : sending || mine(day) ? t : '여기까지만 올리기'; }); const e = $('#early'); if (e) e.hidden = !filled(D); const s = $('#dst'); if (s) s.textContent = drafts[day] ? '아직 올리지 않았습니다. 적은 내용은 이 기기에 남아 있습니다.' : mine(day) ? '올린 기록입니다.' : ''; };
+const btn = () => { const t = sending ? '올리는 중' : mine(day) ? '고친 내용 올리기' : '모두에게 올리기'; $$('[data-post]').forEach(b => { b.disabled = sending || !filled(D); b.textContent = b.id === 'post' ? t : sending || mine(day) ? t : '여기까지만 올리기'; }); const e = $('#early'); if (e) e.hidden = !filled(D); const n = $('#nx'); if (n) n.textContent = has[step]() ? '다음' : '건너뛰기'; const s = $('#dst'); if (s) s.textContent = drafts[day] ? '이 기기에 임시로 저장했습니다. 아직 올리지 않았습니다.' : mine(day) ? '올린 기록입니다.' : ''; };
 const opts = (id, f) => f.map((x, i) => `<button type="button" id="${id}${i + 1}" data-one="${id}" data-v="${i + 1}" aria-pressed="${D[id] === i + 1}">${x}</button>`).join('');
 const shapes = (id, t, set) => `<fieldset><legend>${t}</legend><div class="five">${opts(id, set.map((x, i) => `<i class="shape" style="border-radius:${round(i + 1)}"></i>${x}`))}</div></fieldset>`;
 const chips = (id, set) => set.map((x, i) => `<button type="button" id="${id}-${i}" data-many="${id}" data-x="${esc(x)}" aria-pressed="${D[id].includes(x)}">${esc(x)}</button>`).join('');
@@ -24,22 +24,30 @@ function addFeel(v) { const x = word(v); if (!x) return; if (D.feel.length >= 30
 function dropFeel(x) { const o = disk.get(FK) || {}; disk.set(FK, { add: (o.add || []).filter(y => y !== x), hide: [...new Set([...(o.hide || []), x])] }); D.feel = D.feel.filter(y => y !== x); if (!own().length) wipe = false; keep(); drawWrite(); }
 const evRow = (v, i) => `<li><textarea id="x${i}" data-evx="${i}" rows="2" maxlength="500" aria-label="${i + 1}번째 있었던 일" placeholder="무슨 일이 있었나요?">${esc(v.x)}</textarea>
   <div class="row between"><div class="chips" role="group" aria-label="${i + 1}번째 일이 어땠는지">${HOW.map((w, j) => `<button type="button" id="g${i}-${j}" data-ev="${i}" data-f="g" data-v="${j + 1}" aria-pressed="${v.g === j + 1}">${w}</button>`).join('')}</div>${D.ev.length > 1 ? `<button type="button" class="text" data-rm="${i}" aria-label="${i + 1}번째 일 빼기">빼기</button>` : ''}</div></li>`;
+// 기분이 가라앉은 날은 힘든 쪽 감정을 먼저 보여 준다
+const feels = () => D.m && D.m < 3 ? [...FEEL.slice(9), ...FEEL.slice(0, 9)] : FEEL;
+const has = [() => D.m, () => D.feel.length, () => D.e || D.sl || D.st, () => D.body.length, () => true];
 const STEP = [
   ['기분', '오늘 기분은 어땠나요?', () => `<div class="five" role="group" aria-label="기분">${opts('m', MOOD.map(x => `<i style="background:${x[0]}"></i>${x[1]}`))}</div>`],
-  ['감정', '어떤 감정이 있었나요?', () => { const o = own(); return `<p class="sub">여러 개 골라도 됩니다. 없으면 직접 만드세요.</p><div class="chips" role="group" aria-label="감정">${chips('feel', FEEL)}</div><div><h3>내가 만든 감정</h3>${o.length ? `<div class="chips mine" role="group" aria-label="내가 만든 감정">${wipe ? o.map((x, i) => `<button type="button" id="dw-${i}" data-drop="${esc(x)}">${esc(x)} 빼기</button>`).join('') : chips('feel', o).replaceAll('id="feel-', 'id="own-')}</div>` : ''}<form id="ff" class="row nowrap"><input id="nf" maxlength="12" autocomplete="off" aria-label="새 감정 (12자까지)" placeholder="예: 벅참"><button class="btn line">추가</button></form>${o.length ? `<button type="button" class="text" id="wipe">${wipe ? '다 뺐어요' : '목록에서 빼기'}</button>` : ''}</div>`; }],
+  ['감정', '어떤 감정이 있었나요?', () => { const o = own(); return `<p class="sub">여러 개 골라도 됩니다. 없으면 직접 만드세요.</p><div class="chips" role="group" aria-label="감정">${chips('feel', feels())}</div><div><h3>내가 만든 감정</h3>${o.length ? `<div class="chips mine" role="group" aria-label="내가 만든 감정">${wipe ? o.map((x, i) => `<button type="button" id="dw-${i}" data-drop="${esc(x)}">${esc(x)} 빼기</button>`).join('') : chips('feel', o).replaceAll('id="feel-', 'id="own-')}</div>` : ''}<form id="ff" class="row nowrap"><input id="nf" maxlength="12" autocomplete="off" aria-label="새 감정 (12자까지)" placeholder="예: 벅참"><button class="btn line">추가</button></form>${o.length ? `<button type="button" class="text" id="wipe">${wipe ? '다 뺐어요' : '목록에서 빼기'}</button>` : ''}</div>`; }],
   ['상태', '상태는 어땠나요?', () => shapes('e', '에너지', ENERGY) + shapes('sl', '잠', SLEEP) + shapes('st', '긴장과 스트레스', STRESS)],
   ['몸', '몸은 어땠나요?', () => `<div class="chips" role="group" aria-label="몸">${chips('body', BODY)}</div>`],
-  ['있었던 일', '무슨 일이 있었나요?', () => `<ol class="evs">${D.ev.map(evRow).join('')}</ol>${D.ev.length < 10 ? '<div><button type="button" class="btn line" id="addev">일 하나 더 적기</button></div>' : ''}<div><label for="long">더 하고 싶은 말</label><textarea id="long" rows="4" maxlength="2000" placeholder="길게 적어도 됩니다.">${esc(D.note)}</textarea></div>`]];
+  ['있었던 일', '무슨 일이 있었나요?', () => `<ol class="evs">${D.ev.map(evRow).join('')}</ol>${D.ev.length < 10 ? '<div><button type="button" class="btn line" id="addev">일 하나 더 적기</button></div>' : ''}<details id="more-note"${D.note ? ' open' : ''}><summary>길게 쓰기</summary><textarea id="long" rows="5" maxlength="2000" aria-label="길게 쓰기" placeholder="하고 싶은 말을 적으세요.">${esc(D.note)}</textarea></details>`]];
+const dateBar = () => `<div class="date"><button type="button" class="btn line" id="pd" aria-label="하루 전">‹</button><h1>${day === today() ? '<small>오늘</small> ' : ''}${nice(day)}</h1><button type="button" class="btn line" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button></div>`;
+function drawDone(p) { // 이미 올린 날은 질문 대신 올린 기록을 보여 준다
+  $('#write').innerHTML = `<div class="wrap fin">${dateBar()}<div class="card">${body(p)}</div>${day === today() ? '<p class="sub">오늘 기록을 올렸습니다. 내일 또 적어 주세요.</p>' : ''}<div class="row"><button type="button" class="btn" data-view="all">모두의 기록 보기</button><button type="button" class="btn line" data-view="stat">내 통계 보기</button></div></div>`;
+}
 function drawWrite() {
+  const up = mine(day); if (up && !edit && !drafts[day]) return drawDone({ ...up, uid: Store.me, day });
   const f = document.activeElement?.id, end = step === STEP.length - 1, [, q, make] = STEP[step];
   $('#write').innerHTML = `<div class="home"><div class="field"><div class="big" id="big" role="img"></div></div><div class="panel">
-  <div class="date"><button type="button" class="btn line" id="pd" aria-label="하루 전">‹</button><h1>${nice(day)}</h1><button type="button" class="btn line" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button></div>
+  ${dateBar()}
   <div class="steps" role="group" aria-label="단계">${STEP.map((x, i) => `<button type="button" id="s${i}" data-step="${i}" ${i === step ? 'aria-current="step"' : ''}>${x[0]}</button>`).join('')}</div>
   <section class="q"><h2 id="q" tabindex="-1">${q}</h2>${make()}</section>
   <div class="send"><div class="row">${step ? `<button type="button" class="btn line" data-step="${step - 1}" id="bk">이전</button>` : ''}${end ? '<button type="button" class="btn" id="post" data-post></button>' : `<button type="button" class="btn" data-step="${step + 1}" id="nx">다음</button><button type="button" class="text" id="early" data-post></button>`}</div><p class="sub" id="dst"></p></div></div></div>`;
   paint(); btn(); if (f) document.getElementById(f)?.focus({ preventScroll: true });
 }
-function paint() { const s = state(D), b = $('#big'); b.innerHTML = tile(D.m, s); b.setAttribute('aria-label', '오늘의 칸. ' + tell(D.m, s)); }
+function paint() { if (!$('#big')) return; const s = state(D), b = $('#big'); b.innerHTML = tile(D.m, s); b.parentElement.classList.toggle('none', !D.m && !s); b.setAttribute('aria-label', '오늘의 칸. ' + tell(D.m, s)); }
 function goStep(n) { history.pushState({ v: 'write', s: n }, ''); setStep(n); }
 function setStep(n) { step = n; wipe = false; drawWrite(); const h = $('#q'); h.focus({ preventScroll: true }); if (h.getBoundingClientRect().top < 0 || innerWidth <= 700) $('.date').scrollIntoView({ block: 'start' }); }
 
@@ -54,7 +62,7 @@ async function post() {
   if (sending || !await ready()) return;
   const k = day, body = clean(D); body.ev = body.ev.map(v => ({ ...v, x: v.x.trim() })).filter(v => v.x); body.note = body.note.trim(); body.at = mine(k)?.at || Date.now();
   sending = true; btn();
-  try { const w = await Store.saveDay(k, body, !mine(k)); delete drafts[k]; disk.set(DK, drafts); (Store.days[Store.me] ||= []); if (!mine(k)) Store.days[Store.me].unshift({ ...body, id: k, uid: Store.me }); sending = false; step = 0; load(); who = ''; to('all'); w === 'later' ? later() : say('올렸습니다'); }
+  try { const w = await Store.saveDay(k, body, !mine(k)); delete drafts[k]; disk.set(DK, drafts); (Store.days[Store.me] ||= []); if (!mine(k)) Store.days[Store.me].unshift({ ...body, id: k, uid: Store.me }); sending = false; step = 0; edit = false; load(); who = ''; to('all'); w === 'later' ? later() : say('올렸습니다'); }
   catch { sending = false; blocked(); } btn();
 }
 
@@ -79,9 +87,9 @@ function drawAll() {
   for (const p of page) {
     if (p.day !== last) { last = p.day; const k = 'd' + p.day; keys.add(k); want.push(card(k, () => { const h = document.createElement('h2'); h.className = 'dh'; h.textContent = nice(p.day); return h; })); }
     const k = p.uid + '/' + p.day; keys.add(k);
-    const el = card(k, () => { const a = document.createElement('article'); a.innerHTML = `<div class="body"></div><section class="talk"><ul></ul><form data-to="${esc(p.uid)}" data-day="${p.day}"><textarea rows="1" maxlength="1000"></textarea><button class="btn">보내기</button></form></section>`; const t = $('textarea', a); t.value = text[k] || ''; t.oninput = () => { text[k] = t.value; grow(t); }; return a; });
+    const el = card(k, () => { const a = document.createElement('article'); a.innerHTML = `<div class="body"></div><section class="talk"><ul></ul><form data-to="${esc(p.uid)}" data-day="${p.day}"><textarea rows="1" maxlength="1000"></textarea><button class="btn">보내기</button></form><div class="chips quick"></div></section>`; const t = $('textarea', a); t.value = text[k] || ''; t.oninput = () => { text[k] = t.value; grow(t); }; return a; });
     put($('.body', el), body(p)); const c = tk.filter(t => t.to === p.uid && t.day === p.day); put($('ul', $('.talk', el)), c.map(line).join(''));
-    const t = $('.talk textarea', el), hint = c.length ? '이어서 말하기' : `${nickOf(p.uid)}님의 하루에 말 걸기`; t.placeholder = hint; t.setAttribute('aria-label', hint); el.dataset.empty = !c.length; want.push(el);
+    const t = $('.talk textarea', el), hint = c.length ? '이어서 말하기' : `${nickOf(p.uid)}님의 하루에 말 걸기`; t.placeholder = hint; t.setAttribute('aria-label', hint); el.dataset.empty = !c.length; put($('.quick', el), p.uid === Store.me || c.some(x => x.uid === Store.me) ? '' : ['고생했어요', '잘했어요', '힘내요'].map(q => `<button type="button" data-quick="${q}">${q}</button>`).join('')); want.push(el);
   }
   for (const [k, el] of cards) if (!keys.has(k)) { el.remove(); cards.delete(k); }
   want.forEach((el, i) => { const c = $('#feed').children[i]; if (c !== el) $('#feed').insertBefore(el, c || null); });
@@ -89,9 +97,9 @@ function drawAll() {
   if (on && !document.hidden && live) { seen = Date.now(); disk.set(SK, seen); } const b = $('#fresh'); b.hidden = on || !n; b.textContent = n; b.setAttribute('aria-label', `새 글 ${n}개`);
 }
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-async function talk(f) {
-  const t = $('textarea', f), v = t.value.trim(); if (!v || f._busy || !await ready()) return; f._busy = true;
-  try { if (await Store.say(f.dataset.to, f.dataset.day, v) === 'later') later(); t.value = ''; delete text[f.dataset.to + '/' + f.dataset.day]; grow(t); } catch { blocked(); } f._busy = false;
+async function talk(f, quick) {
+  const t = $('textarea', f), v = quick || t.value.trim(); if (!v || f._busy || !await ready()) return; f._busy = true;
+  try { if (await Store.say(f.dataset.to, f.dataset.day, v) === 'later') later(); if (!quick) { t.value = ''; delete text[f.dataset.to + '/' + f.dataset.day]; grow(t); } } catch { blocked(); } f._busy = false;
 }
 
 /* 이동과 입력 */
@@ -101,8 +109,8 @@ function show(top) { for (const v of ['write', 'all', 'stat']) $('#' + v).hidden
 // 주소의 # 뒤는 방 열쇠라서 그대로 두고, 화면 이동은 기록(state)으로만 남긴다
 const to = v => { if (v !== view) { view = v; history.pushState({ v }, ''); } show(true); };
 let aim = ''; // 불러오는 중에 또 누르면 마지막에 고른 날로 간다
-const go = async k => { aim = k; if (live && !mine(k) && Store.more) try { await Store.fetchDay(k); } catch { aim = ''; return say('그날 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); } if (aim !== k) return; aim = ''; day = k; step = 0; wipe = false; load(); to('write'); };
-addEventListener('popstate', e => { const v = e.state?.v || 'write', s = Math.min(STEP.length - 1, e.state?.s || 0); if (v === 'write' && view === 'write' && Store.name) return setStep(s); view = v; if (v === 'write') step = s; show(true); });
+const go = async (k, fix) => { aim = k; if (live && !mine(k) && Store.more) try { await Store.fetchDay(k); } catch { aim = ''; return say('그날 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); } if (aim !== k) return; aim = ''; day = k; step = 0; wipe = false; edit = !!fix; load(); to('write'); };
+addEventListener('popstate', e => { const v = e.state?.v || 'write', s = Math.min(STEP.length - 1, e.state?.s || 0); if (v === 'write' && view === 'write' && Store.name && $('#q')) return setStep(s); view = v; if (v === 'write') step = s; show(true); });
 addEventListener('hashchange', () => { const r = Store.findRoom(location.hash); if (r && r !== Store.room) location.reload(); });
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch { say('복사가 막혀 있습니다. 브라우저 권한을 확인하세요'); } };
 addEventListener('click', async e => {
@@ -112,7 +120,7 @@ addEventListener('click', async e => {
   else if (d.step) goStep(+d.step);
   else if (d.drop) dropFeel(d.drop);
   else if (b.id === 'wipe') { wipe = !wipe; drawWrite(); }
-  else if (d.one) { const v = +d.v; D[d.one] = D[d.one] === v ? null : v; $$(`[data-one=${d.one}]`).forEach(x => x.setAttribute('aria-pressed', D[d.one] === +x.dataset.v)); paint(); keep(); }
+  else if (d.one) { const v = +d.v; D[d.one] = D[d.one] === v ? null : v; $$(`[data-one=${d.one}]`).forEach(x => x.setAttribute('aria-pressed', D[d.one] === +x.dataset.v)); paint(); keep(); if (d.one === 'm' && D.m) { const k = day; setTimeout(() => { if (view === 'write' && step === 0 && day === k && D.m === v && !sending && $('#nx')) goStep(1); }, 450); } }
   else if (d.many) { const a = D[d.many], i = a.indexOf(d.x); i < 0 ? a.push(d.x) : a.splice(i, 1); b.setAttribute('aria-pressed', i < 0); keep(); }
   else if (d.ev) { const v = D.ev[d.ev]; v[d.f] = v[d.f] === +d.v ? null : +d.v; $$(`[data-ev="${d.ev}"][data-f=${d.f}]`).forEach(x => x.setAttribute('aria-pressed', v[d.f] === +x.dataset.v)); keep(); }
   else if (d.rm) { D.ev.splice(d.rm, 1); keep(); drawWrite(); }
@@ -126,12 +134,14 @@ addEventListener('click', async e => {
     try { if (on) { if (!await Store.bellOn()) say('알림이 막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요'); else await tryBell(); } else { await Store.bellOff(); say('알림을 껐습니다'); } } catch (x) { console.warn(x); say(`알림을 바꾸지 못했습니다. 이 문구를 만든 사람에게 보내 주세요: ${String(x.code || x.name)} ${String(x.message).slice(0, 120)}`); } b.disabled = false; bell(); hint(); }
   else if (b.id === 'belltest') { b.disabled = true; try { await tryBell(); } catch (x) { say('시험 알림을 보내지 못했습니다. ' + String(x.message).slice(0, 150)); } b.disabled = false; }
   else if (b.id === 'leave') { if (!await ready()) return; if (Object.keys(drafts).length && !b._sure) { b._sure = 1; b.textContent = '올리지 않은 글을 버리고 나가기'; return; } b.disabled = true; await Store.leave(); location.reload(); }
-  else if (b.id === 'invite') { $('#set').close(); copy(Store.link(), '초대 링크를 복사했습니다'); }
+  else if (b.id === 'invite') { $('#set').close(); if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: '하루 한 칸', text: '하루 한 칸에서 같이 기록해요', url: Store.link() }); } catch (x) { if (x.name !== 'AbortError') copy(Store.link(), '초대 링크를 복사했습니다'); } } else copy(Store.link(), '초대 링크를 복사했습니다'); }
+  else if (d.install) { const x = inst; if (!x) return; inst = null; x.prompt(); await x.userChoice.catch(() => {}); setInst(); hint(); }
   else if (b.id === 'notme') nameStep();
   else if (b.id === 'more') { max += 20; if (Store.more && (who || max + 40 > posts().length)) Store.loadMore(); drawAll(); }
+  else if (d.quick) talk($('form', b.closest('.talk')), d.quick);
   else if (d.who !== undefined) { who = d.who; max = 20; drawAll(); }
-  else if (d.fix) go(d.fix);
-  else if (d.del) { if (sure !== d.del) { sure = d.del; drawAll(); setTimeout(() => { if (sure === d.del) { sure = ''; drawAll(); } }, 4000); return; } sure = ''; const [t, u, i] = d.del.split('|'); try { await (t === 'p' ? Store.delDay(u, i) : Store.delTalk(u, i)); say('지웠습니다'); } catch { blocked(); } drawAll(); }
+  else if (d.fix) go(d.fix, true);
+  else if (d.del) { if (sure !== d.del) { const re = () => { drawAll(); if ($('.fin') && view === 'write') drawWrite(); }; sure = d.del; re(); setTimeout(() => { if (sure === d.del) { sure = ''; re(); } }, 4000); return; } sure = ''; const [t, u, i] = d.del.split('|'), fin = view === 'write'; try { await (t === 'p' ? Store.delDay(u, i) : Store.delTalk(u, i)); say('지웠습니다'); if (fin && Store.days[u]) Store.days[u] = Store.days[u].filter(p => p.id !== i); } catch { blocked(); } drawAll(); if (fin) { step = 0; load(); drawWrite(); } }
 });
 addEventListener('input', e => { const t = e.target; if (t.dataset.evx) D.ev[t.dataset.evx].x = t.value; else if (t.id === 'long') D.note = t.value; else return; keep(); });
 addEventListener('submit', e => { if (e.target.id === 'ff') { e.preventDefault(); addFeel($('#nf').value); } else if (e.target.id === 'wf') { e.preventDefault(); enter(); } else if (e.target.dataset.to) { e.preventDefault(); talk(e.target); } });
@@ -149,6 +159,11 @@ async function enter() {
   try { const r = await Store.enter(n, !!sureName); if (r === 'taken') nameStep(n); else { note(''); load(); show(true); hint(); } } catch (x) { console.warn(x); say('들어가지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요'); } b.disabled = false;
 }
 const failed = k => { $('#note').dataset.k = k; note({ none: '아직 저장소가 연결되지 않았습니다.', login: '접속하지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요. 적던 기록은 이 기기에 남아 있습니다.', key: '초대 링크가 맞지 않습니다. 링크를 다시 받아 주세요.', slow: '기록을 불러오는 데 시간이 걸리고 있습니다. 계속 시도하는 중입니다.', lost: '연결이 끊겼습니다. 페이지를 새로 열어 주세요. 적던 기록은 이 기기에 남아 있습니다.' }[k]); };
+// 안드로이드와 PC 크롬은 단추로 바로 설치한다. 아이폰은 설치 정보를 주면 주소의 열쇠가 빠져서 넣지 않는다
+let inst = null; const setInst = () => { $('#install').hidden = !inst; $('#howto').hidden = !!inst; };
+if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.append(l); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; setInst(); if (Store.room) hint(); });
+addEventListener('appinstalled', () => { inst = null; setInst(); hint(); });
 const tryBell = async () => { const r = await Store.bellTest(); say(r === 'ok' ? '알림을 켰습니다. 곧 시험 알림이 옵니다' : `알림은 켰지만 시험 알림을 보내지 못했습니다. 이 문구를 만든 사람에게 보내 주세요: ${r}`); };
 function bell() {
   const can = Store.bellCan(), on = Store.bell(), ios = /iPhone|iPad/.test(navigator.userAgent); $('#belltext').textContent = on ? '켜져 있습니다. 다른 사람이 기록이나 말을 올리면 알려 드립니다.' : can ? Notification.permission === 'denied' ? '막혀 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.' : '꺼져 있습니다.' : ios ? '아이폰은 홈 화면에 추가한 아이콘으로 열어야 켤 수 있습니다(iOS 16.4 이상).' : '이 브라우저에서는 알림을 쓸 수 없습니다. 크롬으로 열어 주세요.';
@@ -160,12 +175,13 @@ function hint() {
   h.hidden = true;
   const inside = /KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(u);
   if (!Store.name && !ios && !inside) return;
-  if (app || !(ios || inside)) { if (!Store.bellCan() || Store.bell() || Notification.permission === 'denied' || disk.get('haru-hankan-nobell')) return; put(h, '<p>다른 사람이 글을 올리면 앱을 닫아 두어도 알려 드립니다. 이 기기에서 한 번 켜 주세요.</p><div class="row"><button class="btn" data-bell="on">알림 켜기</button><button class="btn line" data-bell="no">괜찮아요</button></div>'); h.hidden = false; return; }
+  if (inst && !app && !inside && Store.name && !disk.get('haru-nohome')) { put(h, '<p>앱으로 깔아 두면 홈 화면에서 바로 열 수 있습니다.</p><div class="row"><button class="btn" data-install="1">앱 설치</button><button class="btn line" data-bell="home">괜찮아요</button></div>'); h.hidden = false; return; }
+  if (app || !(ios || inside)) { if (!Store.bellCan() || Store.bell() || Notification.permission === 'denied' || disk.get('haru-hankan-nobell')) return; put(h, '<p>다른 사람이 글을 올리면 알려 드릴까요?</p><div class="row"><button class="btn" data-bell="on">알림 켜기</button><button class="btn line" data-bell="no">괜찮아요</button></div>'); h.hidden = false; return; }
   h._h = null; if (Store.name && disk.get('haru-nohome')) return;
   if (/KAKAOTALK/i.test(u)) h.innerHTML = `<p>카카오톡 안에서 열렸습니다. 바로가기를 만들고 알림을 받으려면 원래 쓰는 브라우저로 옮긴 뒤 시작하세요.</p><p><a href="kakaotalk://web/openExternal?url=${encodeURIComponent(Store.link())}">브라우저로 열기</a></p>`;
   else if (/Instagram|FBAN|FBAV|Line\//.test(u)) h.innerHTML = '<p>다른 앱 안에서 열렸습니다. 메뉴에서 사파리나 크롬으로 연 뒤 시작하세요.</p>';
-  else if (ios) h.innerHTML = '<p>먼저 공유 버튼에서 “홈 화면에 추가”를 하고, 새로 생긴 아이콘으로 들어가세요. 아이폰은 그 아이콘으로 열어야 알림을 받을 수 있습니다.</p>';
-  else return; if (Store.name) h.innerHTML += '<div class="row"><button class="btn line" data-bell="home">다시 보지 않기</button></div>'; h.hidden = false;
+  else if (ios) h.innerHTML = '<p>공유 버튼에서 “홈 화면에 추가”를 하고 그 아이콘으로 여세요. 그래야 알림이 옵니다.</p>';
+  else return; if (Store.name) h.innerHTML += '<div class="row"><button class="btn line" data-bell="home">닫기</button></div>'; h.hidden = false;
 }
 $('#gf').addEventListener('submit', e => { e.preventDefault(); const r = Store.findRoom($('#gk').value.trim()); if (r) location.hash = r; else say('초대 링크 전체를 붙여 넣어 주세요'); });
 if (location.search === '?all') { view = 'all'; history.replaceState({ v: 'all' }, '', location.pathname + location.hash); } else view = history.state?.v || 'write'; load();
