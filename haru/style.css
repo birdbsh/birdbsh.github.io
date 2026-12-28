@@ -56,3 +56,6 @@ dialog form{display:grid;gap:22px}
 @media(max-width:820px){article{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.home{grid-template-columns:minmax(0,1fr)}.field{min-height:200px;height:27vh}.big{position:relative;width:auto;height:100%}nav button{padding-inline:8px;font-size:15px}.who{grid-template-columns:84px minmax(0,1fr)}.send{grid-template-columns:minmax(0,1fr);gap:6px}.toast{bottom:150px;width:max-content}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 넓은 화면: 색 네모가 스크롤과 상관없이 늘 보이게, 안내 띠는 한 줄로 */
+@media(min-width:701px){.field{position:sticky;top:0;height:100vh;align-self:start;place-items:start center;padding-top:3vh}.big{position:relative;top:auto;width:min(82%,58vh)}
+#hint:has(.row){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 18px}#hint .row{margin:0}#hint .btn{min-height:44px;padding:8px 18px}}
