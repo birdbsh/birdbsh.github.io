@@ -175,6 +175,15 @@ const FIXES = [
   ['습윤 단열 감률 "약 6도/km"', '고정값이 아닙니다. 공기가 따뜻하고 습할수록 작아서 실험에서는 온도에 따라 계산합니다.'],
   ['opacus, translucidus를 층운의 "세부 분류"로 묶은 것', 'nebulosus와 fractus는 종, opacus와 translucidus는 변종으로 단계가 다릅니다.'],
 ];
+const NIGHT = [
+  ['구름 없음', '좋다', '습도가 높으면 새벽에 안개와 이슬이 생길 수 있어 자정 전에 먼저 봅니다.'],
+  ['권운, 권층운', '흐릿하다', '달무리가 보이면 은하와 성운은 포기하고 달, 행성, 밝은 이중성을 봅니다. 두꺼워지면 비구름이 뒤따를 수 있습니다.'],
+  ['고적운', '구름 사이로', '틈이 넓으면 기다려 볼 만합니다. 한 천체를 오래 보기보다 밝은 것을 짧게 봅니다.'],
+  ['낮에 생긴 적운', '밤에 갤 수 있다', '땅이 식으면 대개 사그라듭니다. 해가 진 뒤 한두 시간 지켜보세요.'],
+  ['층적운, 층운', '어렵다', '밤새 남아 있기 쉽습니다. 낮은 구름이라 높은 산에서는 구름 위로 나올 때도 있습니다.'],
+  ['고층운, 난층운', '안 된다', '하늘 전체가 두껍게 덮였습니다. 다른 날을 고르세요.'],
+  ['적란운, 번개', '나가지 않는다', '멀리서 번쩍여도 벼락이 칠 수 있습니다. 삼각대를 세운 트인 곳은 특히 위험합니다.'],
+];
 const SOURCES = [
   ['WMO 국제구름도감: 분류 요약', 'https://cloudatlas.wmo.int/en/cloud-classification-summary.html'],
   ['WMO 국제구름도감: 라틴어 이름의 어원', 'https://cloudatlas.wmo.int/en/appendix-1-etymology-of-latin-names-of-clouds.html'],
@@ -182,6 +191,7 @@ const SOURCES = [
   ['홍콩천문대: 지역별 구름 높이표', 'https://www.hko.gov.hk/en/education/weather/meteorology-basics/00099-the-classification-and-nomenclature-of-clouds-1.html'],
   ['NOAA JetStream: 기본 구름 10종', 'https://www.noaa.gov/jetstream/clouds/ten-basic-clouds'],
   ['미국 기상청 용어집: 감률', 'https://forecast.weather.gov/glossary.php?word=lapse+rate'],
+  ['IMO 2026 유성우 달력: 극대 위치와 시간당 개수', 'http://www.meteorastronomie.ch/images/cal2026_e.pdf'],
   ['NOAA Global Hourly(ISD): 국내 관측소 기록, 비 예측에 사용. 자료 형식 문서', 'https://ncei.noaa.gov/pub/data/noaa/ISH-DVD2012/ish-format-document.pdf'],
   ['서울신문: 낙뢰 30-30 규칙', 'https://m.seoul.co.kr/news/2025/07/17/20250717500091'],
 ];

@@ -11,13 +11,14 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="redf" color-interpolation-filters="sRGB"><feColorMatrix values=".25 .4 .15 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter>
 <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation=".7"/></filter>
 <filter id="soft" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter>
 <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
 </defs></svg>
 
 <nav aria-label="주요 메뉴"><div class="wrap scroll" id="nav">
-<a href="#sky">도감</a><a href="#tell">구별</a><a href="#air">원리</a><a href="#weather">날씨</a><a href="#rain">예측</a><a href="#quiz">연습</a><a href="#log">일지</a>
+<a href="#sky">도감</a><a href="#tell">구별</a><a href="#air">원리</a><a href="#weather">날씨</a><a href="#rain">예측</a><a href="#night">별</a><a href="#quiz">연습</a><a href="#log">일지</a>
 </div></nav>
 
 <main>
@@ -126,6 +127,31 @@
   </div>
 </section>
 
+<section id="v-night" class="view" hidden>
+  <div class="nightband"><div class="wrap"><h1>오늘 밤 별이 보일까?</h1><p>어둠, 달빛, 구름을 한 줄에 겹쳐 볼 만한 시간을 찾습니다.</p>
+    <form id="ntform"><div><label>보는 곳<select id="ntplace"></select></label><label>날짜<select id="ntday"></select></label><button class="main">구름 예보 가져오기</button><button type="button" class="geo" id="ntgeo">내 위치로</button><button type="button" class="geo" id="ntred" aria-pressed="false">붉은 화면</button></div></form><p id="ntmsg" role="status"></p>
+    <div class="nttop"><div id="nthead" aria-live="polite"></div><div id="ntmoon"></div></div>
+    <div id="ntline"></div><div id="nthours"></div>
+    <div class="ntsky"><div><canvas id="ntmap" role="img"></canvas></div><div>
+      <h2>하늘 지도</h2><p id="nttime"></p>
+      <label for="ntslide">시각 옮기기</label><input type="range" id="ntslide">
+      <p class="lb">내가 보는 방향</p><div class="chips" id="ntface"></div>
+      <p>고른 방향이 지도 아래쪽에 옵니다. 그쪽을 보고 서서 지도를 머리 위로 들면 하늘과 맞습니다. 가운데가 머리 위, 가장자리가 지평선이고, 안쪽 원은 고도 60도와 30도입니다.</p><p>별이나 행성을 누르면 이름이 나옵니다.</p><p id="ntpick" role="status"></p></div></div>
+  </div></div>
+  <div class="wrap">
+    <h2>행성</h2><div id="ntplanets"></div>
+    <h2>추천 시간에 볼 만한 것</h2><p>고도 25도보다 높이 오르는 것만 골랐습니다. 주먹을 쥐고 팔을 뻗으면 주먹 하나가 약 10도입니다.</p><div class="nt3" id="nttargets"></div>
+    <h2>구름을 보고 정하기</h2>
+    <table class="stack" id="ntcloud"><thead><tr><th>해 질 무렵 하늘</th><th>별 보기</th><th>어떻게 할까</th></tr></thead><tbody></tbody></table>
+    <h2>눈과 장비 준비</h2>
+    <ul class="prep"><li><b>눈은 20~30분 어둠에 둡니다.</b> 흰 화면을 한 번 보면 다시 기다려야 합니다. 위의 붉은 화면을 켜고 휴대폰 밝기도 가장 낮추세요.</li><li><b>흐린 천체는 비껴 봅니다.</b> 똑바로 보지 말고 조금 옆을 보면 더 잘 드러납니다.</li><li><b>망원경은 30분 넘게 먼저 내놓습니다.</b> 안팎의 온도가 같아져야 상이 가라앉습니다.</li><li><b>별이 심하게 반짝이면 배율을 낮춥니다.</b> 위쪽 공기가 흔들린다는 뜻입니다. 이런 밤에는 행성보다 성단이 낫습니다.</li><li><b>해는 전용 태양 필터 없이 보지 않습니다.</b> 쌍안경이나 망원경으로 잠깐만 봐도 눈을 잃을 수 있습니다.</li></ul>
+    <h2>다가오는 유성우</h2><p>시간당 개수는 하늘이 완벽하게 어둡고 유성이 나오는 자리가 머리 위에 있을 때의 이상적인 값입니다. 실제로는 훨씬 적게 봅니다. 자정을 넘겨 어두운 하늘을 넓게 보세요.</p>
+    <table class="stack" id="ntshower"><thead><tr><th>유성우</th><th>볼 만한 밤</th><th>가장 많은 때</th><th>시간당 최대</th><th>달</th></tr></thead><tbody id="ntshow"></tbody></table>
+    <h2>고른 곳에서 보이는 월식·일식</h2><ul id="ntecl"></ul>
+    <h2>계산하지 않은 것</h2><p>가로등 같은 도시 불빛과 미세먼지, 산에 가린 지평선은 따지지 않습니다. 도심에서는 어두운 시간에도 은하수와 은하가 보이지 않습니다. 구름 예보는 <a href="https://open-meteo.com/">Open-Meteo</a>(CC BY 4.0), 천체 위치는 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>, 별자리 자료는 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>을 씁니다.</p>
+  </div>
+</section>
+
 <section id="v-quiz" class="view" hidden><div class="wrap narrow"><h1>연습</h1><div id="quizbox"></div></div></section>
 
 <section id="v-log" class="view" hidden><div class="wrap">
@@ -153,6 +179,7 @@
 </main>
 
 <footer><div class="wrap"><details><summary>원본 요약에서 고친 내용과 출처</summary><dl id="fixes"></dl><ul id="sources"></ul></details><details id="creditbox" hidden><summary>사진 출처</summary><ul id="credits"></ul></details></div></footer>
+<button id="redoff" hidden>붉은 화면 끄기</button>
 <dialog id="dlg" aria-labelledby="dlgh"><button class="close" id="dlgx">닫기</button><div id="dlgb"></div></dialog>
-<script src="photos.js"></script><script src="data.js"></script><script src="draw.js"></script><script src="air.js"></script><script src="store.js"></script><script src="rain-data.js"></script><script src="rain.js"></script><script src="app.js"></script><script src="forecast.js"></script>
+<script src="photos.js"></script><script src="data.js"></script><script src="draw.js"></script><script src="air.js"></script><script src="store.js"></script><script src="rain-data.js"></script><script src="rain.js"></script><script src="app.js"></script><script src="forecast.js"></script><script src="astronomy.js"></script><script src="sky-data.js"></script><script src="night.js"></script>
 </body></html>

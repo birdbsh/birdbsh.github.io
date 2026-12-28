@@ -9,12 +9,12 @@ const label = t => t.querySelectorAll('tbody tr').forEach(r => [...r.cells].forE
 const rows = (id, data) => { const t = $(id); t.tBodies[0].innerHTML = data.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); label(t); };
 
 /* 화면 전환 */
-const VIEWS = ['sky', 'tell', 'air', 'weather', 'rain', 'quiz', 'log'];
+const VIEWS = ['sky', 'tell', 'air', 'weather', 'rain', 'night', 'quiz', 'log'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sky';
   VIEWS.forEach(x => $('#v-' + x).hidden = x !== v);
   $$('#nav a').forEach(a => { const on = a.hash === '#' + v; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) $('#nav').scrollLeft = a.offsetLeft - 60; });
-  if (v === 'air') drawAir(); if (v === 'quiz') quizHome(); if (v === 'weather') drawStory();
+  if (v === 'air') drawAir(); if (v === 'quiz') quizHome(); if (v === 'weather') drawStory(); if (v === 'night' && typeof NT !== 'undefined') NT.open();
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 

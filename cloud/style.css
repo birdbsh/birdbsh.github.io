@@ -145,3 +145,20 @@ dialog{width:min(900px,calc(100vw - 24px));max-height:88vh;border:0;border-radiu
 #wxform .geo{background:none;border:1.5px solid currentColor;color:inherit;border-radius:4px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}#wxmsg{margin:10px 0 0;min-height:1.6em}#wxmsg a{color:inherit}
 .ext{grid-column:1/-1;display:grid;grid-template-columns:minmax(9.5em,auto) 1fr;gap:10px;align-items:center;font-size:15px;margin-top:6px}.wins .ext b{font-size:inherit!important}.ext .gauge{grid-column:auto;height:8px;margin:0}.ext .gauge div{background:light-dark(#2f78b4,#6fb2e6)}
 #wxform select{width:auto;min-width:9em;flex:0 0 auto}
+.nightband{background:linear-gradient(#0a1a2e,#0f2b48);color:#e9f1f8;padding:34px 0 40px;--ink:#e9f1f8;--mut:#a9bccd;--line:#2b435a;--bg:#0e1d2e;--soft:#17304a;--hot:#ff8a52}
+#ntform{margin-top:18px}#ntform>div{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#ntform label{font-weight:700}
+#ntform select{display:block;min-height:46px;padding:8px 12px;margin-top:4px;font:inherit;border:1.5px solid #a9bccd;border-radius:4px;background:#0e1d2e;color:#e9f1f8;color-scheme:dark}
+#ntform button{min-height:46px;margin:0}.geo{background:none;border:1.5px solid currentColor;color:inherit;border-radius:4px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}.geo[aria-pressed=true]{background:#e9f1f8;color:#0e1d2e}
+#ntmsg{margin:10px 0 0;min-height:1.6em}.nttop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:start;margin-top:14px}.nttop h2{margin:0 0 8px;font-size:clamp(25px,4vw,38px)}.nttop ul{margin:0;padding-left:1.1em}
+#ntmoon{display:flex;gap:14px;align-items:center}#ntmoon p{margin:0}#ntmoon svg{flex:none}
+.tl{position:relative;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:5px 12px;align-items:center;margin-top:24px;font-size:15px}.tl>div{position:relative;height:26px;background:#050d18;border-radius:3px;overflow:hidden}.tl i{position:absolute;top:0;bottom:0}.tl .mo{background:#fff0bd}.tl .be{background:var(--hotbg)}.tl em{font-style:normal;color:#a9bccd;padding-left:10px;line-height:26px;font-size:14px}
+.tl>.ticks{background:none;height:22px;overflow:visible}.ticks span{position:absolute;transform:translateX(-50%);color:#a9bccd}
+.tl>.cursor{position:absolute;left:calc(7.5em + 12px);right:0;top:0;bottom:24px;height:auto;background:none;pointer-events:none;overflow:visible}.cursor b{position:absolute;top:-5px;bottom:-3px;width:2px;background:var(--hot)}
+#nthours summary{cursor:pointer;min-height:44px;padding-top:9px;font-weight:700}#nthours table{max-width:680px;white-space:nowrap}#nthours td{padding-block:7px}
+.ntsky{display:grid;grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:20px 40px;align-items:center;margin-top:34px}.ntsky canvas{display:block;width:100%;aspect-ratio:1;cursor:pointer;color:#e9f1f8}.ntsky h2{margin:0}.ntsky #nttime{font-size:28px;font-weight:900;margin:4px 0 10px;font-variant-numeric:tabular-nums}.ntsky label,.lb{font-weight:700;margin:0}.ntsky input{width:100%;height:44px;accent-color:var(--hot)}.ntsky .chips{margin:8px 0 16px}#ntpick{font-weight:700;min-height:1.6em}
+.ob{padding:10px 0;border-bottom:1px solid var(--line)}.ob p{margin:0}.nt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 34px}.nt3 h3{font-size:21px}
+.prep{padding-left:1.1em;max-width:70ch}.prep li{margin-bottom:8px}
+#redoff{position:fixed;right:14px;bottom:14px;z-index:6;min-height:46px;padding:9px 18px;font:inherit;font-weight:700;border-radius:6px;border:2px solid #fff;background:#000;color:#fff;cursor:pointer}
+:root.red{color-scheme:dark!important;background:#000}:root.red body::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;background:#d80000;mix-blend-mode:multiply}:root.red dialog{filter:url(#redf)}
+@media(max-width:760px){.nttop,.ntsky,.nt3{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:4.6em minmax(0,1fr);font-size:14px;gap:5px 8px}.tl>.cursor{left:calc(4.6em + 8px)}.nt3 h3{margin-top:14px}nav a{padding-inline:6.5px}}
+#ntform label{margin:0}#ntform button{height:48px}#ntform select{height:48px}
