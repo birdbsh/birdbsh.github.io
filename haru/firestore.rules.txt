@@ -1,0 +1,33 @@
+// 배포할 때 ROOM_KEY를 초대 링크의 열쇠로 바꾼다. 진짜 열쇠는 이 레포에 올리지 않는다.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{room} {
+      function member() { return request.auth != null && room == 'ROOM_KEY'; }
+      function mine() { return member() && request.resource.data.uid == request.auth.uid; }
+      function day(d) { return d is string && d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
+      match /people/{uid} {
+        allow read: if member();
+        allow create, update: if member() && uid == request.auth.uid && request.resource.data.keys().hasOnly(['nick'])
+          && request.resource.data.nick is string && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 12;
+      }
+      match /days/{id} {
+        allow read: if member();
+        allow create, update: if mine() && day(request.resource.data.day) && id == request.auth.uid + '_' + request.resource.data.day
+          && request.resource.data.keys().hasOnly(['uid','day','m','e','sl','st','feel','body','ev','note','at'])
+          && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+          && request.resource.data.ev is list && request.resource.data.ev.size() <= 10
+          && request.resource.data.feel is list && request.resource.data.feel.size() <= 30
+          && request.resource.data.body is list && request.resource.data.body.size() <= 30 && request.resource.data.at is number;
+        allow delete: if member() && resource.data.uid == request.auth.uid;
+      }
+      match /talk/{id} {
+        allow read: if member();
+        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','to','day','text','at'])
+          && request.resource.data.to is string && day(request.resource.data.day) && request.resource.data.at is number
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000;
+        allow delete: if member() && (resource.data.uid == request.auth.uid || resource.data.to == request.auth.uid);
+      }
+    }
+  }
+}
