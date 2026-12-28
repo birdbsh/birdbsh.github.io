@@ -1,6 +1,7 @@
-import { Store } from './store.js?v=9';
-import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, nice, isDate, word, str, clean, filled, state, round, look, kind, tile, tell } from './core.js?v=9';
-import { drawStats, statsClick, statsWho } from './stats.js?v=9';
+import { Store } from './store.js?v=10';
+import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, nice, isDate, word, str, clean, filled, state, round, look, kind, tile, tell } from './core.js?v=10';
+import { drawChat, chatClick, chatShown, messages, send } from './chat.js?v=10';
+import { drawStats, statsClick, statsWho } from './stats.js?v=10';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -121,8 +122,14 @@ async function talk(f, quick) {
 
 /* 이동과 입력 */
 const people = () => { const ids = new Set(posts().map(p => p.uid)); ids.delete(Store.me); return [[Store.me, nickOf(Store.me)], ...[...ids].map(i => [i, nickOf(i)])]; };
+const CK = 'haru-chat-seen'; let chatSeen = disk.get(CK) || 0;
+const chat = () => { // 대화 화면과 안 읽은 수
+  if (!Store.name) return; liked = likes(); const l = messages(), on = view === 'chat'; if (on) drawChat({ live, nickOf, heart, say, later, blocked, ready, grow });
+  if (on && !document.hidden && l.length) { chatSeen = Math.max(chatSeen, l.at(-1).at); disk.set(CK, chatSeen); }
+  const n = l.filter(m => m.uid !== Store.me && m.at > chatSeen).length, b = $('#cfresh'); b.hidden = on || !n; b.textContent = n > 49 ? '50+' : n; b.setAttribute('aria-label', `새 대화 ${n}개`);
+};
 const stat = () => drawStats(people(), live && Store.me);
-function show(top) { for (const v of ['write', 'all', 'stat']) $('#' + v).hidden = v !== view || !Store.name; $('#who').hidden = !!Store.name; $('nav').hidden = !Store.name; $$('nav [data-view]').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!Store.name) return; drawAll(); if (view === 'write') drawWrite(); if (view === 'stat') stat(); if (top) scrollTo(0, 0); }
+function show(top) { document.body.classList.toggle('chatting', view === 'chat' && !!Store.name); for (const v of ['write', 'all', 'chat', 'stat']) $('#' + v).hidden = v !== view || !Store.name; $('#who').hidden = !!Store.name; $('nav').hidden = !Store.name; $$('nav [data-view]').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!Store.name) return; drawAll(); if (view === 'write') drawWrite(); if (view === 'stat') stat(); if (view === 'chat') chatShown(); chat(); if (top) scrollTo(0, 0); }
 // 주소의 # 뒤는 방 열쇠라서 그대로 두고, 화면 이동은 기록(state)으로만 남긴다
 const to = v => { if (v !== view) { view = v; history.pushState({ v }, ''); } show(true); };
 let aim = ''; // 불러오는 중에 또 누르면 마지막에 고른 날로 간다
@@ -132,6 +139,7 @@ addEventListener('hashchange', () => { const r = Store.findRoom(location.hash); 
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch { say('복사가 막혀 있습니다. 브라우저 권한을 확인하세요'); } };
 addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.closest('#chat') && !d.like) { await chatClick(b, d); return; }
   if (statsClick(d)) stat();
   else if (d.open) { const w = statsWho(); if (w === Store.me) return go(d.open); who = w; max = 1e4; to('all'); const el = cards.get(w + '/' + d.open); el ? el.scrollIntoView() : say('오래된 기록입니다. 아래 더 보기를 눌러 찾아 주세요'); }
   else if (d.step) goStep(+d.step);
@@ -164,13 +172,13 @@ addEventListener('click', async e => {
   else if (d.del) { if (sure !== d.del) { const re = () => { drawAll(); if ($('.fin') && view === 'write') drawWrite(); }; sure = d.del; re(); setTimeout(() => { if (sure === d.del) { sure = ''; re(); } }, 4000); return; } sure = ''; const [t, u, i] = d.del.split('|'), fin = view === 'write'; try { await (t === 'p' ? Store.delDay(u, i) : Store.delTalk(u, i)); say('지웠습니다'); if (fin && Store.days[u]) Store.days[u] = Store.days[u].filter(p => p.id !== i); } catch { blocked(); } drawAll(); if (fin) { step = 0; load(); drawWrite(); } }
 });
 addEventListener('input', e => { const t = e.target; if (t.dataset.evx) D.ev[t.dataset.evx].x = t.value; else if (t.id === 'long') D.note = t.value; else if (t.id === 'worry') D.worry = t.value; else return; keep(); });
-addEventListener('submit', e => { if (e.target.id === 'ff') { e.preventDefault(); addFeel($('#nf').value); } else if (e.target.id === 'wf') { e.preventDefault(); enter(); } else if (e.target.dataset.to) { e.preventDefault(); talk(e.target); } });
-addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches && e.target.closest('.talk form')) { e.preventDefault(); talk(e.target.form); } });
-let now = today(); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (today() !== now) { if (day === now) { day = today(); load(); } now = today(); show(); } else drawAll(); });
+addEventListener('submit', e => { if (e.target.id === 'cf') { e.preventDefault(); send(); } else if (e.target.id === 'ff') { e.preventDefault(); addFeel($('#nf').value); } else if (e.target.id === 'wf') { e.preventDefault(); enter(); } else if (e.target.dataset.to) { e.preventDefault(); talk(e.target); } });
+addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches && e.target.closest('.talk form,#cf')) { e.preventDefault(); e.target.id === 'ct' ? send() : talk(e.target.form); } });
+let now = today(); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (today() !== now) { if (day === now) { day = today(); load(); } now = today(); show(); } else { drawAll(); chat(); } });
 
 const note = m => { $('#note').textContent = m; $('#note').hidden = !m; };
 let was = null;
-const changed = sure => { if (sure) { live = true; if (['slow', 'lost'].includes($('#note').dataset.k)) note(''); hint(); } drawAll(); btn(); const s = JSON.stringify(mine(day)); if (s !== was) { was = s; if (!drafts[day] && !$('#write').contains(document.activeElement)) { load(); if (view === 'write') drawWrite(); } } if (view === 'stat' && live) { clearTimeout(stat.t); stat.t = setTimeout(stat, 300); } };
+const changed = sure => { if (sure) { live = true; if (['slow', 'lost'].includes($('#note').dataset.k)) note(''); hint(); } drawAll(); chat(); btn(); const s = JSON.stringify(mine(day)); if (s !== was) { was = s; if (!drafts[day] && !$('#write').contains(document.activeElement)) { load(); if (view === 'write') drawWrite(); } } if (view === 'stat' && live) { clearTimeout(stat.t); stat.t = setTimeout(stat, 300); } };
 /* 이름으로 들어가기 */
 let sureName = '';
 function nameStep(taken) { sureName = taken || ''; $('#wt').textContent = taken ? `${taken} 님의 기록이 이미 있습니다. 본인인가요?` : '본명을 적어 주세요'; $('#wp').textContent = taken ? '본인이면 그대로 이어서 씁니다. 이름이 같은 다른 사람이면 이름 뒤에 숫자나 반을 붙여 주세요.' : '이름으로 누구 기록인지 알아봅니다. 다른 기기에서도 같은 이름을 적으면 이어집니다.'; $('#wb').textContent = taken ? '네, 이어서 쓰기' : '시작하기'; $('#notme').hidden = !taken; $('#nameline').hidden = !!taken; if (!taken) $('#nick').focus(); }
@@ -204,7 +212,7 @@ function hint() {
   else return; if (Store.name) h.innerHTML += '<div class="row"><button class="btn line" data-bell="home">닫기</button></div>'; h.hidden = false;
 }
 $('#gf').addEventListener('submit', e => { e.preventDefault(); const r = Store.findRoom($('#gk').value.trim()); if (r) location.hash = r; else say('초대 링크 전체를 붙여 넣어 주세요'); });
-if (location.search === '?all') { view = 'all'; history.replaceState({ v: 'all' }, '', location.pathname + location.hash); } else view = history.state?.v || 'write'; load();
-navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'all' && Store.room) { if ($('#set').open) $('#set').close(); to('all'); } });
-if (Store.pickRoom()) { show(); hint(); setTimeout(() => live || !Store.name || $('#note').textContent || failed('slow'), 10000); Store.open(changed, failed); }
+if (['?all', '?chat'].includes(location.search)) { view = location.search.slice(1); history.replaceState({ v: view }, '', location.pathname + location.hash); } else view = history.state?.v || 'write'; load();
+navigator.serviceWorker?.addEventListener('message', e => { if (['all', 'chat'].includes(e.data) && Store.room) { $$('dialog[open]').forEach(d => d.close()); to(e.data); } });
+if (Store.pickRoom()) { show(); hint(); setTimeout(() => live || !Store.name || $('#note').textContent || failed('slow'), 10000); Store.open(changed, failed, chat); }
 else { $('#gate').hidden = false; $('nav').hidden = true; $('#write').hidden = true; $('#who').hidden = true; }

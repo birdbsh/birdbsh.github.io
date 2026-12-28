@@ -3,20 +3,21 @@
 //   rooms/<방 열쇠>/days/<사람>_<날짜>      그날 기록
 //   rooms/<방 열쇠>/talk/<id>             {uid, to, day, text, at}
 //     공감도 talk에 like_<사람>_<대상> 이름으로 넣는다. 다시 누르면 지운다
-//   rooms/<방 열쇠>/push/<사람>_<기기>       {uid, token} 알림 받을 기기. 토큰 뒤에 ' 끈종류'가 붙는다(d 기록, t 말, l 공감)
+//   rooms/<방 열쇠>/push/<사람>_<기기>       {uid, token} 알림 받을 기기. 토큰 뒤에 ' 끈종류'가 붙는다(d 기록, t 말, l 공감, c 대화)
+//   rooms/<방 열쇠>/chat/<id>             {uid, text, at, pic?, w?, h?} 자유 대화. 사진은 pics/<pic>에 {uid, data}로 따로 둔다
 //   rooms/<방 열쇠>/cfg/push              알림 발송 전용 키. 서버가 없어 글 쓴 기기가 직접 보낸다. 이 키로는 알림 발송만 된다
 // 방 열쇠는 초대 링크의 # 뒤에 있다. 규칙 원본은 공개 레포에 두지 않는다(열쇠가 들어 있음).
 const V = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LS = { get(k) { try { return localStorage.getItem('haru-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haru-' + k, v); return true; } catch { return false; } } };
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
-let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; const told = new Set(); let dead = false; const kept = new Map(); let opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
+let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; let clim = 50, cstop, ctry = 0; const pics = new Map(), told = new Set(); let dead = false; const kept = new Map(); let opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
 export const Store = {
-  me: null, canWrite: false, people: {}, days: {}, talk: {}, older: {}, more: false, room: null, name: null,
+  me: null, canWrite: false, people: {}, days: {}, talk: {}, chat: [], chatMore: false, chatDown: false, older: {}, more: false, room: null, name: null,
   findRoom(s) { const m = String(s).match(/#?([a-z2-7]{24})$/); return m ? m[1] : null; },
   pickRoom() { const r = this.findRoom(location.hash) || LS.get('room'); if (!r) return false; this.room = r; this.name = LS.get('name'); LS.set('room', r); if (location.hash !== '#' + r) history.replaceState(history.state, '', '#' + r); return true; },
   link() { return location.origin + location.pathname + '#' + this.room; },
-  async open(changed, failed) {
-    cb = [changed, failed];
+  async open(changed, failed, chat) {
+    cb = [changed, failed, chat];
     if (!window.FB) return failed('none');
     try {
       const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(x => import(V + x + '.js'))); A = a; F = f;
@@ -31,7 +32,7 @@ export const Store = {
   },
   _go() {
     this.me = auth.currentUser.uid; this.canWrite = true; F.setDoc(F.doc(this._col('people'), this.me), { nick: this.name }).catch(() => {}); if (this.bell()) this.bellOn().catch(() => {});
-    this._watch(...cb); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
+    this._watch(...cb); this._chat(); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
   },
   // 이름이 곧 계정이다. 방 열쇠를 섞으므로 링크가 없는 사람은 이름을 알아도 들어올 수 없다. 링크가 있는 사람끼리는 서로 믿는다
   async _id(name) { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(this.room + '|' + name.normalize('NFC').replace(/\s/g, '').toLowerCase())))].map(x => x.toString(16).padStart(2, 0)).join(''); return { mail: 'n' + h.slice(0, 24) + '@haru.invalid', pass: h.slice(24) }; },
@@ -40,11 +41,11 @@ export const Store = {
     await opened; const id = await this._id(name), old = auth.currentUser?.uid;
     if (sure) await A.signInWithEmailAndPassword(auth, id.mail, id.pass);
     else try { await A.createUserWithEmailAndPassword(auth, id.mail, id.pass); } catch (e) { if (e.code === 'auth/email-already-in-use') return 'taken'; throw e; }
-    const nick = sure && (await F.getDoc(F.doc(this._col('people'), auth.currentUser.uid)).catch(() => null))?.data()?.nick; if (nick) name = nick; // 띄어쓰기만 다르게 적어도 처음 정한 이름을 쓴다
+    const nick = sure && (await Promise.race([F.getDoc(F.doc(this._col('people'), auth.currentUser.uid)).catch(() => null), new Promise(r => setTimeout(r, 3000, null))]))?.data()?.nick; if (nick) name = nick; // 띄어쓰기만 다르게 적어도 처음 정한 이름을 쓴다
     this.name = name; LS.set('name', name); if (old && old !== auth.currentUser.uid) this._drop(old); this._go(); return 'ok';
   },
   _drop(uid) { const d = LS.get('dev'); return d ? F.deleteDoc(F.doc(this._col('push'), uid + '_' + d)).catch(() => {}) : null; }, // 이 기기의 예전 사람 알림 등록을 지운다
-  async leave() { stops.forEach(f => f()); await Promise.race([this._drop(this.me), new Promise(r => setTimeout(r, 3000))]); await A.signOut(auth); try { localStorage.removeItem('haru-name'); localStorage.removeItem('haru-draft-3'); localStorage.removeItem('haru-feel'); } catch {} },
+  async leave() { stops.forEach(f => f()); cstop?.(); await Promise.race([this._drop(this.me), new Promise(r => setTimeout(r, 3000))]); await A.signOut(auth); try { localStorage.removeItem('haru-name'); localStorage.removeItem('haru-draft-3'); localStorage.removeItem('haru-feel'); } catch {} },
   // 한 사람의 기간 기록. 문서 이름이 <사람>_<날짜>라서 이름 범위로 그 사람 것만 읽는다
   async range(uid, a, b) { const k = uid + a + b, c = kept.get(k); if (c && c.until > Date.now()) return c.list; const D = this._col('days'), i = F.documentId(), s = await F.getDocs(F.query(D, F.where(i, '>=', uid + '_' + a), F.where(i, '<=', uid + '_' + b))); const list = s.docs.map(d => d.data()); if (s.metadata.fromCache) list.part = true; else kept.set(k, { list, until: Date.now() + 12e4 }); return list; },
   _col(n) { return F.collection(db, 'rooms', this.room, n); },
@@ -55,6 +56,21 @@ export const Store = {
     stops = [on(this._col('people'), s => { this.people = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); }),
       on(F.query(this._col('days'), F.orderBy('day', 'desc'), F.limit(lim)), s => { this.days = by(s); this.more = s.size === lim; if (!s.metadata.fromCache) this.busy = false; }),
       on(F.query(this._col('talk'), F.orderBy('at', 'desc'), F.limit(lim * 4)), s => { const o = {}; for (const d of s.docs) { const v = d.data(); (o[v.uid] ||= []).push({ ...v, id: d.id }); } this.talk = o; })];
+  },
+  // 대화가 막혀도 기록은 그대로 쓸 수 있게 따로 지켜본다
+  _chat() {
+    cstop?.(); cstop = F.onSnapshot(F.query(this._col('chat'), F.orderBy('at', 'desc'), F.limit(clim)), { includeMetadataChanges: true }, s => { this.chat = s.docs.map(d => ({ ...d.data(), id: d.id })); this.chatMore = s.size === clim; this.chatDown = false; ctry = 0; cb[2](); },
+      e => { console.warn('대화', e.code); if (ctry++ < 5) setTimeout(() => this._chat(), ctry * 1500); else { this.chatDown = true; cb[2](); } });
+  },
+  moreChat() { clim += 50; this._chat(); },
+  chatSend(text, p) { // 글과 사진을 한 번에 넣어 한쪽만 올라가는 일이 없게 한다
+    const b = F.writeBatch(db), m = F.doc(this._col('chat')), v = { uid: this.me, text, at: Date.now() };
+    if (p) { const r = F.doc(this._col('pics')); b.set(r, { uid: this.me, data: F.Bytes.fromUint8Array(p.data) }); Object.assign(v, { pic: r.id, w: p.w, h: p.h }); pics.set(r.id, Promise.resolve(p.url)); }
+    b.set(m, v); return this._w(b.commit(), () => this._tell(p ? '사진을 보냈습니다' : '새 대화가 있습니다', 'chat', 'c'));
+  },
+  chatDel(id) { const m = this.chat.find(x => x.id === id), b = F.writeBatch(db); b.delete(F.doc(this._col('chat'), id)); if (m?.pic) b.delete(F.doc(this._col('pics'), m.pic)); return this._w(b.commit()); },
+  pic(id) { // 사진은 바뀌지 않으므로 기기에 있으면 다시 받지 않는다
+    if (!pics.has(id)) { const r = F.doc(this._col('pics'), id), p = F.getDocFromCache(r).then(d => d.exists() ? d : F.getDoc(r), () => F.getDoc(r)).then(d => d.exists() ? URL.createObjectURL(new Blob([d.data().data.toUint8Array()], { type: 'image/jpeg' })) : null); p.catch(() => pics.delete(id)); pics.set(id, p); } return pics.get(id);
   },
   loadMore() { if (this.busy) return; this.busy = true; lim += 100; this._watch(...cb); },
   // 목록에 없는 오래된 내 기록을 불러온다. 빈 화면에서 덮어쓰는 일을 막기 위한 것
@@ -106,7 +122,7 @@ export const Store = {
     const all = (await F.getDocs(this._col('push'))).docs.map(d => { const v = d.data(), [token, off = ''] = String(v.token).split(' '); return { ref: d.ref, uid: v.uid, token, off }; }), mine = new Set(all.filter(x => x.uid === this.me).map(x => x.token)), seen = new Set();
     const list = all.filter(x => x.uid !== this.me && (!only || x.uid === only) && !x.off.includes(kind) && !mine.has(x.token) && !seen.has(x.token) && seen.add(x.token)); if (!list.length) return;
     await Promise.all(list.map(async x => {
-      const r = await this._send(x.token, { title: this.people[this.me]?.nick || '하루 한 칸', body, tag });
+      const r = await this._send(x.token, { title: this.people[this.me]?.nick || '하루 한 칸', body, tag, view: kind === 'c' ? 'chat' : 'all' });
       if (r === 'gone') await F.deleteDoc(x.ref); else if (r !== 'ok') console.warn('알림 발송 실패', r);
     }));
   }

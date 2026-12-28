@@ -26,6 +26,21 @@ service cloud.firestore {
         allow create, update: if mine() && id.matches(request.auth.uid + '_[a-z2-7]{12}') && request.resource.data.keys().hasOnly(['uid','token'])
           && request.resource.data.token is string && request.resource.data.token.size() < 600;
       }
+      match /chat/{id} {
+        allow read: if member();
+        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','text','at','pic','w','h']) && request.resource.data.at is number
+          && request.resource.data.text is string && request.resource.data.text.size() <= 1000
+          && (request.resource.data.text.size() > 0 || request.resource.data.get('pic', '') != '')
+          && request.resource.data.get('pic', '') is string && request.resource.data.get('pic', '').size() <= 40
+          && request.resource.data.get('w', 1) is number && request.resource.data.get('h', 1) is number;
+        allow delete: if member() && resource.data.uid == request.auth.uid;
+      }
+      match /pics/{id} {
+        allow get: if member();
+        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','data'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 500000;
+        allow delete: if member() && resource.data.uid == request.auth.uid;
+      }
       match /cfg/{id} { allow get: if member(); }
       match /talk/{id} {
         allow read: if member();

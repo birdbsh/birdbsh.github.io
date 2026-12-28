@@ -1,6 +1,6 @@
 // 모아 보기: 일주일, 한 달, 분기, 반년, 1년
-import { Store } from './store.js?v=9';
-import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=9';
+import { Store } from './store.js?v=10';
+import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=10';
 const KIND = { week: '일주일', month: '한 달', quarter: '분기', half: '반년', year: '1년' }, MON = { month: 1, quarter: 3, half: 6, year: 12 };
 let type = 'month', off = 0, who = null, pick = '', turn = 0;
 function span(t, n) {
