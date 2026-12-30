@@ -6,6 +6,7 @@
 //   rooms/<방 열쇠>/worry/<id>            {uid, text, at} 고민
 //   rooms/<방 열쇠>/wchat/<id>            {uid, room, text, at, pic?, w?, h?} 고민마다 있는 대화방의 글. room은 고민 id
 //   rooms/<방 열쇠>/chat/<id>             {uid, text, at, pic?, w?, h?} 자유 대화
+//     답장은 id가 <새 id>_re_<원래 말의 id>이다
 //   rooms/<방 열쇠>/pics/<id>             {uid, data, room?} 사진
 //   rooms/<방 열쇠>/push/<사람>_<기기>       {uid, token} 알림 받을 기기. 토큰 뒤에 ' 끈종류'가 붙는다(d 일기, t 답글, w 고민, c 대화, l 공감)
 //   rooms/<방 열쇠>/cfg/push              알림 발송 전용 키. 서버가 없어 글 쓴 기기가 직접 보낸다. 이 키로는 알림 발송만 된다
@@ -13,7 +14,7 @@
 const V = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const LS = { get(k) { try { return localStorage.getItem('haru-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haru-' + k, v); return true; } catch { return false; } } };
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
-let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; let clim = 50; const subs = {}; const urls = {}, pics = new Map(), told = new Set(); let dead = false; const kept = new Map(); let opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
+let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; let clim = 50, sentAt = 0; const subs = {}; const urls = {}, pics = new Map(), told = new Set(); let dead = false; const kept = new Map(); let opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
 export const Store = {
   me: null, canWrite: false, people: {}, days: {}, talk: {}, chat: [], chatMore: false, worries: [], recent: [], msgs: [], down: {}, extra: {}, older: {}, more: false, room: null, name: null,
   findRoom(s) { const m = String(s).match(/#?([a-z2-7]{24})$/); return m ? m[1] : null; },
@@ -76,12 +77,14 @@ export const Store = {
     const l = (await F.getDocs(F.query(this._col('wchat'), F.where('room', '==', id)))).docs.flatMap(d => [d.ref, ...(d.data().pic ? [F.doc(this._col('pics'), d.data().pic)] : [])]); l.push(F.doc(this._col('worry'), id));
     for (let i = 0; i < l.length; i += 300) { const b = F.writeBatch(db); l.slice(i, i + 300).forEach(x => b.delete(x)); if (await this._w(b.commit()) === 'later') return 'later'; } return 'ok';
   },
-  chatSend(text, p, room, only) { // 글과 사진을 한 번에 넣어 한쪽만 올라가는 일이 없게 한다
-    const b = F.writeBatch(db), m = F.doc(this._col(room ? 'wchat' : 'chat')), v = { uid: this.me, text, at: Date.now(), ...(room && { room }) };
+  chatSend(text, p, room, only, re) { // 글과 사진을 한 번에 넣어 한쪽만 올라가는 일이 없게 한다
+    const b = F.writeBatch(db), C = this._col(room ? 'wchat' : 'chat'), m = re ? F.doc(C, F.doc(C).id + '_re_' + re) : F.doc(C), v = { uid: this.me, text, at: sentAt = Math.max(Date.now(), sentAt + 1), ...(room && { room }) }; // 한꺼번에 보내도 순서가 섞이지 않게
     if (p) { const r = F.doc(this._col('pics')); b.set(r, { uid: this.me, data: F.Bytes.fromUint8Array(p.data), ...(room && { room }) }); Object.assign(v, { pic: r.id, w: p.w, h: p.h }); pics.set(r.id, Promise.resolve(p.url)); urls[r.id] = p.url; }
     b.set(m, v); return this._w(b.commit(), () => room ? this._tell('고민에 답글을 달았습니다', 'w' + room, 'w', only, 'room-' + room) : this._tell(p ? '사진을 보냈습니다' : '새 대화가 있습니다', 'chat', 'c', null, 'chat'));
   },
   chatDel(id, room) { const m = (room ? this.msgs : this.chat).find(x => x.id === id), b = F.writeBatch(db); b.delete(F.doc(this._col(room ? 'wchat' : 'chat'), id)); if (m?.pic) b.delete(F.doc(this._col('pics'), m.pic)); return this._w(b.commit()); },
+  // 답장이 가리키는 말. 답장의 문서 이름은 <새 id>_re_<원래 말의 id 앞부분>이라서 이름 범위로 찾는다. 없으면 null(지워짐)
+  async msgOf(re, room) { const i = F.documentId(), s = await F.getDocs(F.query(this._col(room ? 'wchat' : 'chat'), F.where(i, '>=', re), F.where(i, '<=', re + '_re_~'))); if (s.empty && s.metadata.fromCache) throw Error('연결 안 됨'); return s.empty ? null : { ...s.docs[0].data(), id: s.docs[0].id }; },
   picNow: id => urls[id], // 이미 받은 사진은 바로 보여 준다
   pic(id) { // 사진은 바뀌지 않으므로 기기에 있으면 다시 받지 않는다
     if (!pics.has(id)) { const r = F.doc(this._col('pics'), id), p = F.getDocFromCache(r).then(d => d.exists() ? d : F.getDoc(r), () => F.getDoc(r)).then(d => d.exists() ? urls[id] = URL.createObjectURL(new Blob([d.data().data.toUint8Array()], { type: 'image/jpeg' })) : null); p.catch(() => pics.delete(id)); pics.set(id, p); } return pics.get(id);

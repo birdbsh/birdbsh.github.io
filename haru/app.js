@@ -1,8 +1,8 @@
-import { Store } from './store.js?v=13';
-import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=13';
-import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=13';
-import { pick, strip, frame, lazy, big } from './pics.js?v=13';
-import { drawStats, statsClick, statsWho } from './stats.js?v=13';
+import { Store } from './store.js?v=14';
+import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=14';
+import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=14';
+import { pick, strip, frame, lazy, big } from './pics.js?v=14';
+import { drawStats, statsClick, statsWho } from './stats.js?v=14';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -166,7 +166,7 @@ addEventListener('click', async e => {
   if (d.back) back();
   else if (d.names) say(`공감한 사람: ${d.names}`);
   else if (d.pic) big(b);
-  else if (b.closest('#chat') && (b.id === 'cmore' || d.cmenu || d.unpick || d.cdel)) await chatClick(b, d);
+  else if (b.closest('#chat') && !d.like && !d.wdel) await chatClick(b, d);
   else if (d.unpick) { const i = +d.unpick, n = D.pics.length; if (i < n) { D.pics.splice(i, 1); keep(); } else fresh[day].splice(i - n, 1); drawPicks(); btn(); }
   else if (statsClick(d)) render();
   else if (d.open) openDay(statsWho(), d.open);
