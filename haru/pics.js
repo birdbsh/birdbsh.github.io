@@ -18,7 +18,7 @@ export async function pick(files, list, max, say) { // 고른 파일을 줄여 l
   for (const f of l.slice(0, room)) try { list.push(await shrink(f)); } catch { say('이 사진은 열 수 없습니다. JPG나 PNG로 바꿔서 넣어 주세요'); }
 }
 export const strip = (list, from = 0) => list.map((p, i) => `<div>${p.url ? `<img src="${p.url}" alt="넣을 사진 ${from + i + 1}">` : frame(p, '나')}<button type="button" class="text" data-unpick="${from + i}" aria-label="사진 ${from + i + 1} 빼기">빼기</button></div>`).join('');
-export const frame = (p, by) => { const u = Store.picNow(p.id), w = +p.w || 4, h = +p.h || 3; return `<button type="button" class="pic" data-pic="${esc(p.id)}" data-by="${esc(by)}" aria-label="${esc(by)}님의 사진 크게 보기" style="aspect-ratio:${w}/${h};width:min(100%,${Math.round(Math.min(280, 320 * w / h))}px)">${u ? `<img src="${u}" alt="">` : ''}</button>`; };
+export const frame = (p, by) => { const u = Store.picNow(p.id), w = +p.w || 4, h = +p.h || 3; return `<button type="button" class="pic" data-pic="${esc(p.id)}" data-by="${esc(by)}" aria-label="${esc(by)}님의 사진 크게 보기" style="aspect-ratio:${w}/${h};width:${Math.round(Math.min(280, 320 * w / h))}px">${u ? `<img src="${u}" alt="">` : ''}</button>`; };
 let io; export function lazy(root) { // 화면에 들어올 때 내려받는다
   io ||= new IntersectionObserver(es => es.forEach(async e => {
     if (!e.isIntersecting) return; const b = e.target; io.unobserve(b);

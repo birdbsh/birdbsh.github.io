@@ -1,5 +1,5 @@
 import { Store } from './store.js?v=11';
-import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, local, nice, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=11';
+import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=11';
 import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=11';
 import { pick, strip, frame, lazy, big } from './pics.js?v=11';
 import { drawStats, statsClick, statsWho } from './stats.js?v=11';
@@ -19,7 +19,7 @@ const TAB = { diary: 'diary', write: 'diary', day: 'diary', stat: 'diary', worry
 const parse = s => { const m = String(s).match(/^room-(\w{1,40})$/); return m ? { v: 'room', id: m[1] } : { v: ['chat', 'worry'].includes(s) ? s : 'diary' }; }; // 알림이 여는 화면
 let at = { v: 'diary' }, live = false;
 const show = top => {
-  const v = at.v, on = !!Store.name, talky = v === 'chat' || v === 'room'; document.body.classList.toggle('chatting', on && talky);
+  const v = at.v, on = !!Store.name, talky = v === 'chat' || v === 'room'; document.body.classList.toggle('chatting', on && talky); document.body.classList.toggle('inner', on && ['write', 'day', 'stat', 'room'].includes(v));
   for (const x of ['diary', 'write', 'day', 'stat', 'worry']) $('#' + x).hidden = !on || x !== v; $('#chat').hidden = !on || !talky; $('#who').hidden = on; $('nav').hidden = $('#setup').hidden = !on;
   $$('nav [data-view]').forEach(a => a.dataset.view === TAB[v] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!on) return;
   if (v === 'room') { if (Store.msgsOf !== at.id) seenIn = rseen[at.id] || 0; Store.openRoom(at.id); } else if (Store.msgsOf) Store.closeRoom(); if (talky) enterRoom(v === 'room' ? at.id : null);
@@ -29,7 +29,7 @@ const to = (s, swap) => { const n = typeof s === 'string' ? parse(s) : s; if (JS
 const back = () => history.state?.inside ? history.back() : to(TAB[at.v], true);
 const settle = s => { at = s && TAB[s.v] ? { v: s.v, ...(s.id && { id: s.id }), ...(s.uid && { uid: s.uid }), ...(s.day && { day: s.day }) } : { v: 'diary' }; if (at.v === 'write') { day = at.day || today(); load(); } if (at.v === 'day') old = null; };
 addEventListener('popstate', e => { settle(e.state); show(true); if (at.v === 'day') openDay(at.uid, at.day, true); });
-const BACK = '<button type="button" class="text back" data-back="1">‹ 뒤로</button>';
+const BACK = '<button type="button" class="back" data-back="1" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>';
 const render = () => { liked = likes(); const v = at.v; if (v === 'diary') drawDiary(); else if (v === 'day') drawDay(); else if (v === 'worry') drawWorry(); else if (v === 'room' || v === 'chat') drawTalk(); else if (v === 'stat') { clearTimeout(render.t); render.t = setTimeout(() => at.v === 'stat' && drawStats(people(), live && Store.me), live ? 60 : 0); } badges(); };
 
 /* ── 일기 쓰기 ── */
@@ -60,9 +60,9 @@ function dropFeel(x) { const o = disk.get(FK) || {}; disk.set(FK, { add: (o.add 
 
 function drawWrite() {
   const o = $('#extra')?.open || false, n = [D.e, D.st, ...D.feel, ...D.body].filter(Boolean).length;
-  $('#write').innerHTML = `<div class="wrap narrow">${BACK}<div class="date"><button type="button" class="btn line" id="pd" aria-label="하루 전">‹</button><h1>${day === today() ? '<small>오늘</small> ' : ''}${nice(day)}</h1><button type="button" class="btn line" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button></div>
+  $('#write').innerHTML = `<div class="wrap narrow"><div class="date">${BACK.replace('aria-label="뒤로"', 'aria-label="닫기"').replace(/ d="[^"]+"/, ' d="M6 6l12 12M18 6 6 18"')}<span class="gap"></span><button type="button" class="step" id="pd" aria-label="하루 전">‹</button><h1>${nice(day)}</h1><button type="button" class="step" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button><span class="gap"></span><span class="back"></span></div>
   <textarea id="long" class="paper" maxlength="5000" aria-label="일기" placeholder="오늘 하루를 자유롭게 적어 보세요.">${esc(D.note)}</textarea>
-  <div id="wpicks" class="strip" hidden></div><div><label class="btn line file"><span>사진 넣기</span><input type="file" id="wfile" accept="image/*" multiple></label></div>
+  <div id="wpicks" class="strip" hidden></div><div><label class="file wide">${icon('photo')}<span>사진 넣기</span><input type="file" id="wfile" accept="image/*" multiple></label></div>
   <fieldset><legend>오늘 기분</legend><div class="five">${opts('m', MOOD.map(x => `<i style="background:${x[0]}"></i>${x[1]}`))}</div></fieldset>
   <details id="extra"${o ? ' open' : ''}><summary>감정과 몸 상태도 적기${n ? ` (${n}개 고름)` : ''}</summary><div class="more"><div><h3>감정</h3><div id="pk-feel">${picker('feel')}</div></div>${shapes('e', '에너지', ENERGY)}${shapes('st', '긴장', STRESS)}<div><h3>몸</h3><div id="pk-body">${picker('body')}</div></div></div></details>
   <div class="send"><button type="button" class="btn" id="post"></button><p class="sub" id="dst"></p></div></div>`;
@@ -102,15 +102,15 @@ const body = (p, k, whole, n) => { const st = [p.e && `에너지 ${ENERGY[p.e - 
   return `<div class="by">${p.m || state(p) ? `<div class="tile" role="img" aria-label="${tell(p.m, state(p))}">${tile(p.m, state(p))}</div>` : ''}<div><h3>${esc(nickOf(p.uid))}</h3>${mood ? `<p class="sub">${esc(mood)}</p>` : ''}</div></div>
   ${p.note ? `<p class="long${cut ? ' cut' : ''}">${esc(p.note)}</p>${cut ? `<button type="button" class="text" data-full="${esc(k)}">더 읽기</button>` : ''}` : ''}${p.pics.length ? `<div class="shots">${p.pics.map(x => frame(x, nickOf(p.uid))).join('')}</div>` : ''}
   ${p.ev.some(v => v.x) ? `<ul class="done">${p.ev.filter(v => v.x).map(v => `<li class="long">${esc(v.x)}${v.g ? ` <span class="sub">${HOW[v.g - 1]}</span>` : ''}</li>`).join('')}</ul>` : ''}${p.worry ? `<div class="quote"><h4>고민</h4><p class="long">${esc(p.worry)}</p></div>` : ''}${st.length ? `<p class="sub">${st.join(', ')}</p>` : ''}
-  <div class="row acts">${heart('d' + p.uid + '_' + p.day, p.uid, p.uid, p.day)}<button type="button" class="like" data-re="${esc(k)}" aria-expanded="${open.has(k)}">답글${n ? ' ' + n : ''}</button>${p.uid === Store.me ? `<button class="text" data-write="${p.day}">고치기</button>${del('p', p.uid, p.day)}` : ''}</div>`; };
+  <div class="row acts">${heart('d' + p.uid + '_' + p.day, p.uid, p.uid, p.day)}<button type="button" class="act" data-re="${esc(k)}" aria-expanded="${open.has(k)}">${icon('reply')}답글${n ? ' ' + n : ''}</button>${p.uid === Store.me ? `<button class="text" data-write="${p.day}">고치기</button>${del('p', p.uid, p.day)}` : ''}</div>`; };
 const del = (t, uid, id) => { const k = [t, uid, id].join('|'); return `<button class="text" data-del="${esc(k)}">${sure === k ? '정말 지우기' : '지우기'}</button>`; };
 // 공감 단추. 내 글에는 받은 공감만 보인다
-let liked = {}; const heart = (id, by, owner, day) => { const u = [...(liked[id] || [])], on = u.includes(Store.me), names = u.map(nickOf).join(', '); return by === Store.me ? (u.length ? `<span class="sub">공감 ${u.length}: ${esc(names)}</span>` : '') : `<button type="button" class="like" data-like="${esc(id)}" data-by="${esc(by)}" data-owner="${esc(owner)}" data-on="${day}" aria-pressed="${on}" title="${esc(names)}">공감${u.length ? ' ' + u.length : ''}</button>`; };
+let liked = {}; const heart = (id, by, owner, day, small) => { const u = [...(liked[id] || [])], on = u.includes(Store.me), names = u.map(nickOf).join(', '), n = u.length || ''; return by === Store.me ? (n ? `<button type="button" class="act got-like" data-names="${esc(names)}">${icon('heart')}<span aria-hidden="true">${n}</span><span class="hide">공감 ${n}: ${esc(names)}</span></button>` : '') : `<button type="button" class="act" data-like="${esc(id)}" data-by="${esc(by)}" data-owner="${esc(owner)}" data-on="${day}" aria-pressed="${on}" title="${esc(names)}">${icon('heart')}<span${small ? ' class="hide"' : ''}>공감</span>${n && ` ${n}`}</button>`; };
 async function like(b) {
   const d = b.dataset, on = b.getAttribute('aria-pressed') === 'true'; if (b._busy || !await ready()) return; b._busy = true;
   try { if (await Store.like(d.like, d.by, d.owner, d.on, LIKE + d.like, !on, at.v === 'room' ? 'room-' + at.id : TAB[at.v]) === 'later') later(); await again(); } catch { blocked(); } b._busy = false;
 }
-const line = t => `<li class="${t.uid === Store.me ? 'me' : ''}"><p class="sub"><b>${esc(nickOf(t.uid))}</b> ${clock(t.at)}</p><p class="long">${esc(t.text)}</p><div class="row acts">${heart('t' + t.id, t.uid, t.to, t.day)}${t.uid === Store.me || t.to === Store.me ? del('t', t.uid, t.id) : ''}</div></li>`;
+const line = t => `<li><div><p class="sub"><b>${esc(nickOf(t.uid))}</b> ${clock(t.at)}</p><p class="long">${esc(t.text)}</p></div><div class="acts">${heart('t' + t.id, t.uid, t.to, t.day, true)}${t.uid === Store.me || t.to === Store.me ? del('t', t.uid, t.id) : ''}</div></li>`;
 const put = (el, h) => { if (el._h !== h) { el.innerHTML = h; el._h = h; } };
 function article(p, whole) { // 일기 하나와 답글
   const k = p.uid + '/' + p.day, id = (whole ? '1' : '0') + k; let el = cards.get(id);
@@ -121,20 +121,20 @@ function article(p, whole) { // 일기 하나와 답글
 }
 const week = () => { const by = Object.fromEntries((Store.days[Store.me] || []).map(p => [p.id, clean(p)])); return Array.from({ length: 7 }, (_, i) => move(today(), i - 6)).map(k => { const p = by[k], w = '일월화수목금토'[local(k).getDay()]; return `<button type="button" data-mine="${k}" aria-label="${nice(k)}, ${p ? '쓴 일기 보기' : '일기 쓰기'}">${p ? tile(p.m, state(p)) : '<i class="no"></i>'}<small>${k === today() ? '오늘' : w}</small></button>`; }).join(''); };
 function drawDiary() {
-  const root = $('#diary'); if (!root.firstChild) root.innerHTML = '<div class="wrap cols"><section class="side"><h1 class="hide">일기</h1><button type="button" id="start"></button><div class="row between"><h2>내 일주일</h2><button type="button" class="text" data-go="stat">모아 보기</button></div><div id="week"></div></section><section class="main"><div class="chips" id="people" role="group" aria-label="누구 일기를 볼까요"></div><p id="empty" class="sub"></p><div id="feed"></div><button class="btn line" id="more">더 보기</button></section></div>';
-  const t = today(), has = mine(t); put($('#start'), `<b>${nice(t)}</b><span>${drafts[t] ? '쓰던 일기 이어 쓰기' : has ? '오늘 일기 고치기' : '오늘 하루는 어땠나요?'}</span>`); put($('#week'), week());
+  const root = $('#diary'); if (!root.firstChild) root.innerHTML = '<div class="wrap cols"><section class="side"><div class="row between"><h1 id="tdate"></h1><button type="button" class="text" data-go="stat">모아 보기</button></div><div id="week"></div><button type="button" class="btn" id="start"></button></section><section class="main"><div class="tabs" id="people" role="group" aria-label="누구 일기를 볼까요"></div><p id="empty" class="sub"></p><div id="feed"></div><button class="btn line" id="more">더 보기</button></section></div>';
+  const t = today(), has = mine(t); put($('#tdate'), nice(t)); put($('#start'), drafts[t] ? '쓰던 일기 이어 쓰기' : has ? '오늘 일기 고치기' : '오늘 일기 쓰기'); $('#start').classList.toggle('line', !!has && !drafts[t]); put($('#week'), week());
   const all = posts(), ids = [...new Set(all.map(p => p.uid))]; if (who && !ids.includes(who)) who = '';
   const list = all.filter(p => !who || p.uid === who).sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.at - a.at);
   put($('#people'), ids.length > 1 ? ['', ...ids].map(i => `<button data-who="${esc(i)}" aria-pressed="${who === i}">${i ? esc(nickOf(i)) : '모두'}</button>`).join('') : '');
   $('#empty').hidden = !!list.length; $('#empty').textContent = live ? '아직 올라온 일기가 없습니다. 첫 일기를 써 보세요.' : '일기를 불러오는 중입니다.'; const wait = list.length <= max && Store.busy; $('#more').hidden = list.length <= max && !Store.more && !Store.busy; $('#more').disabled = !!wait; $('#more').textContent = wait ? '불러오는 중' : '더 보기';
-  const want = []; let last = ''; for (const p of list.slice(0, max)) { if (p.day !== last) { last = p.day; let h = cards.get('d' + p.day); if (!h) { h = document.createElement('h2'); h.className = 'dh'; cards.set('d' + p.day, h); } h.textContent = nice(p.day); want.push(h); } want.push(article(p)); }
+  const want = []; let last = ''; for (const p of list.slice(0, max)) { if (p.day !== last) { last = p.day; let h = cards.get('d' + p.day); if (!h) { h = document.createElement('h2'); h.className = 'dh'; cards.set('d' + p.day, h); } h.textContent = dayName(p.day); want.push(h); } want.push(article(p)); }
   const F = $('#feed'), set = new Set(want); [...F.children].forEach(el => set.has(el) || el.remove()); want.forEach((el, i) => { if (F.children[i] !== el) F.insertBefore(el, F.children[i] || null); }); lazy(F);
 }
 /* 일기 하나만 보기. 목록에 없는 오래된 것은 따로 불러온다 */
 const found = () => posts().find(p => p.uid === at.uid && p.day === at.day) || (old?.uid === at.uid && old?.day === at.day && !old.none ? old : null);
 const again = async () => { if (at.v !== 'day' || posts().some(p => p.uid === at.uid && p.day === at.day)) return; const { uid, day: k } = at, p = await Store.dayOf(uid, k); old = p ? { ...clean(p), uid, day: k } : { uid, day: k, none: 1 }; render(); };
 async function openDay(uid, k, stay) { old = null; if (!stay) to({ v: 'day', uid, day: k }); try { if (live || !stay) await again(); } catch { say('그날 일기를 불러오지 못했습니다. 인터넷 연결을 확인하세요'); } }
-function drawDay() { const root = $('#day'); if (!root.firstChild) root.innerHTML = `<div class="wrap narrow">${BACK}<h1 id="dayt"></h1><p id="dayn" class="sub"></p><div id="dayb"></div></div>`; const p = found(); $('#dayt').textContent = nice(at.day); $('#dayn').hidden = !!p; $('#dayn').textContent = old?.none ? '지워진 일기입니다.' : '일기를 불러오는 중입니다.'; const el = p && article(p, true), B = $('#dayb'); if (B.firstChild !== el) el ? B.replaceChildren(el) : B.replaceChildren(); lazy(B); }
+function drawDay() { const root = $('#day'); if (!root.firstChild) root.innerHTML = `<div class="wrap narrow"><div class="title">${BACK}<h1 id="dayt"></h1></div><p id="dayn" class="sub"></p><div id="dayb"></div></div>`; const p = found(); $('#dayt').textContent = nice(at.day); $('#dayn').hidden = !!p; $('#dayn').textContent = old?.none ? '지워진 일기입니다.' : '일기를 불러오는 중입니다.'; const el = p && article(p, true), B = $('#dayb'); if (B.firstChild !== el) el ? B.replaceChildren(el) : B.replaceChildren(); lazy(B); }
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 3 + 'px'; };
 async function talk(f, quick) { // 보내자마자 칸을 비워 이어서 쓸 수 있게 하고, 실패하면 쓴 글을 되돌린다
   const t = $('textarea', f), k = f.dataset.to + '/' + f.dataset.day; if (!(quick || t.value.trim()) || !await ready()) return; const v = quick || t.value.trim(); if (!v) return;
@@ -146,13 +146,13 @@ async function talk(f, quick) { // 보내자마자 칸을 비워 이어서 쓸 �
 const WK = 'haru-worry-draft', WS = 'haru-worry-seen', RS = 'haru-room-seen'; let wseen = disk.get(WS) || 0, rseen = disk.get(RS) || {}, seenIn = 0;
 const worries = () => Store.worries.filter(w => typeof w.text === 'string' && Number.isFinite(w.at)), replies = id => tidy(Store.recent.filter(m => m.room === id)), news = id => replies(id).filter(m => m.uid !== Store.me && m.at > (rseen[id] || 0)).length;
 function drawWorry() {
-  const root = $('#worry'); if (!root.firstChild) { root.innerHTML = '<div class="wrap narrow"><h1>고민</h1><form id="wform"><textarea id="wtext" rows="3" maxlength="2000" aria-label="고민 쓰기" placeholder="털어놓고 싶은 고민을 적어 보세요."></textarea><div class="row between"><p class="sub">이름과 함께 모두에게 보입니다.</p><button class="btn" id="wsend">고민 올리기</button></div></form><p id="wnone" class="sub"></p><ul id="wlist"></ul></div>'; const t = $('#wtext'); t.value = disk.get(WK) || ''; $('#wsend').disabled = !t.value.trim(); t.oninput = () => { disk.set(WK, t.value); $('#wsend').disabled = !t.value.trim(); grow(t); }; }
+  const root = $('#worry'); if (!root.firstChild) { root.innerHTML = '<div class="wrap narrow"><h1>고민</h1><form id="wform"><textarea id="wtext" rows="1" maxlength="2000" aria-label="고민 쓰기" placeholder="털어놓고 싶은 고민을 적어 보세요."></textarea><div class="row between"><p class="sub">이름과 함께 모두에게 보입니다.</p><button class="btn" id="wsend">고민 올리기</button></div></form><p id="wnone" class="sub"></p><ul id="wlist"></ul></div>'; const t = $('#wtext'); t.value = disk.get(WK) || ''; const has = () => $('#wform').classList.toggle('has', !!t.value.trim()); has(); $('#wsend').disabled = !t.value.trim(); t.oninput = () => { has(); disk.set(WK, t.value); $('#wsend').disabled = !t.value.trim(); grow(t); }; }
   const l = worries().map(w => { const r = replies(w.id); return { ...w, r, last: r.at(-1)?.at || w.at }; }).sort((a, b) => b.last - a.last); // 최근에 말이 오간 방이 위로
   $('#wnone').hidden = !!l.length; $('#wnone').textContent = Store.down.worry ? '고민을 불러오지 못했습니다. 앱을 껐다 켜 주세요.' : live ? '아직 올라온 고민이 없습니다.' : '고민을 불러오는 중입니다.';
-  put($('#wlist'), l.map(w => { const n = news(w.id), z = w.r.at(-1); return `<li><button type="button" data-room="${esc(w.id)}"><span class="sub"><b>${esc(nickOf(w.uid))}</b> ${clock(w.at)}</span><span class="long cut">${esc(w.text)}</span><span class="last">${z ? `<span class="sub">${esc(nickOf(z.uid))}: ${esc(z.text || '사진')}</span>` : ''}<b>${w.r.length ? `답글 ${w.r.length}${Store.recent.length > 199 ? '+' : ''}` : '첫 답글 남기기'}</b>${n ? `<b class="badge">새 답글 ${n}</b>` : ''}</span></button></li>`; }).join(''));
+  put($('#wlist'), l.map(w => { const n = news(w.id), z = w.r.at(-1); return `<li><button type="button" data-room="${esc(w.id)}"><span class="sub"><b>${esc(nickOf(w.uid))}</b> ${clock(w.at)}</span><span class="long cut">${esc(w.text)}</span><span class="last">${z ? `<span class="sub">${esc(nickOf(z.uid))}: ${esc(z.text || '사진')}</span>` : ''}${n ? `<b class="badge">새 답글 ${n}</b>` : `<b>${w.r.length ? `답글 ${w.r.length}${Store.recent.length > 199 ? '+' : ''}` : '첫 답글 남기기'}</b>`}</span></button></li>`; }).join(''));
   if (!document.hidden && live && l.length) { wseen = Math.max(wseen, ...l.map(w => w.at)); disk.set(WS, wseen); }
 }
-async function addWorry() { const t = $('#wtext'), v = t.value.trim(), b = $('#wsend'); if (!v || b.disabled || !await ready()) return; b.disabled = true; try { const r = await Store.addWorry(v); t.value = ''; disk.set(WK, ''); grow(t); r === 'later' ? later() : say('고민을 올렸습니다'); } catch (e) { console.warn(e); blocked(); } b.disabled = !t.value.trim(); }
+async function addWorry() { const t = $('#wtext'), v = t.value.trim(), b = $('#wsend'); if (!v || b.disabled || !await ready()) return; b.disabled = true; try { const r = await Store.addWorry(v); t.value = ''; $('#wform').classList.remove('has'); t.blur(); disk.set(WK, ''); grow(t); r === 'later' ? later() : say('고민을 올렸습니다'); } catch (e) { console.warn(e); blocked(); } b.disabled = !t.value.trim(); }
 
 /* ── 대화(자유 대화와 고민 방) ── */
 const CK = 'haru-chat-seen'; let chatSeen = disk.get(CK) || 0; const chats = () => tidy(Store.chat);
@@ -161,8 +161,8 @@ function drawTalk() {
   if (at.v === 'chat') { const l = chats(); drawChat({ ...base, live, list: l, more: Store.chatMore, down: Store.down.chat, head: '', top: '', hint: '편하게 말하세요', empty: '아직 대화가 없습니다. 먼저 말을 걸어 보세요.', seen: 0 }); if (!document.hidden && l.length) { chatSeen = Math.max(chatSeen, l.at(-1).at); disk.set(CK, chatSeen); } return; }
   const w = worries().find(x => x.id === at.id), l = tidy(Store.msgs), k = ['w', w?.uid, at.id].join('|'); $('#chat').classList.toggle('gone', !w && !!Store.wlive);
   drawChat({ ...base, live: Store.msgsLive, list: l, more: false, down: Store.down.room, seen: seenIn, hint: '답글 쓰기', empty: w ? '아직 답글이 없습니다. 첫 답글을 남겨 보세요.' : '', tellTo: [...new Set([w?.uid, ...l.map(m => m.uid)])].filter(u => u && u !== Store.me),
-    head: `<div class="row between">${BACK}${w?.uid === Store.me ? `<button type="button" class="text" data-wdel="${esc(at.id)}">${sure === k ? '답글까지 모두 지우기' : '고민 지우기'}</button>` : ''}</div>`,
-    top: w ? `<div class="quote"><p class="sub"><b>${esc(nickOf(w.uid))}</b> ${clock(w.at)}</p><p class="long">${esc(w.text)}</p><div class="row acts">${heart('w' + w.id, w.uid, w.uid, key(new Date(w.at)))}</div></div>` : Store.wlive ? '<p class="sub">지워진 고민입니다.</p>' : '' });
+    head: `<div class="title">${BACK}<h1>${w ? esc(nickOf(w.uid)) + (w.uid === Store.me ? ' (나)' : '') + '의 고민' : '고민'}</h1>${w?.uid === Store.me ? `<button type="button" class="text" data-wdel="${esc(at.id)}">${sure === k ? '답글까지 모두 지우기' : '고민 지우기'}</button>` : ''}</div>`,
+    top: w ? `<div class="said"><p class="long">${esc(w.text)}</p><p class="sub">${clock(w.at)}</p><div class="row acts">${heart('w' + w.id, w.uid, w.uid, key(new Date(w.at)))}</div></div>` : Store.wlive ? '<p class="sub">지워진 고민입니다.</p>' : '' });
   if (!document.hidden && l.length) { rseen[at.id] = Math.max(rseen[at.id] || 0, l.at(-1).at); disk.set(RS, rseen); }
 }
 async function delWorry(id) { const k = ['w', Store.me, id].join('|'); if (sure !== k) { sure = k; render(); setTimeout(() => { if (sure === k) { sure = ''; render(); } }, 4000); return; } sure = ''; if (!await ready()) return; try { const r = await Store.delWorry(id); to('worry', true); r === 'later' ? later() : say('고민을 지웠습니다'); } catch (e) { console.warn(e); blocked(); } }
@@ -180,8 +180,9 @@ const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say
 addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.back) back();
+  else if (d.names) say(`공감한 사람: ${d.names}`);
   else if (d.pic) big(b);
-  else if (b.closest('#chat') && (b.id === 'cmore' || d.unpick || d.cdel)) await chatClick(b, d);
+  else if (b.closest('#chat') && (b.id === 'cmore' || d.cmenu || d.unpick || d.cdel)) await chatClick(b, d);
   else if (d.unpick) { const i = +d.unpick, n = D.pics.length; if (i < n) { D.pics.splice(i, 1); keep(); } else fresh[day].splice(i - n, 1); drawPicks(); btn(); }
   else if (statsClick(d)) render();
   else if (d.open) openDay(statsWho(), d.open);

@@ -12,6 +12,9 @@ export const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 export const local = k => { const [y, m, d] = k.split('-'); return new Date(y, m - 1, d); }, move = (k, n) => { const d = local(k); d.setDate(d.getDate() + n); return key(d); };
 export const nice = k => { const d = local(k); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
 export const isDate = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k) && key(local(k)) === k;
+export const dayName = k => k === today() ? '오늘' : k === move(today(), -1) ? '어제' : nice(k);
+const PATH = { heart: 'M12 20s-7.7-4.7-7.7-10.3A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.7 2.5C19.7 15.3 12 20 12 20z', reply: 'M6 4.5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L7 20v-3.5H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z', photo: 'M5.5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 16.5l4.5-4.5 4 4 2.5-2.500 5 5M15.500 9h.01', more: 'M6 12h.01M12 12h.01M18 12h.01' };
+export const icon = n => `<svg class="ic ic-${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[n]}"/></svg>`;
 export const word = s => String(s).normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 12);
 
 /* 다른 사람이 쓴 값도 들어오므로 형식을 확인하고 쓴다 */

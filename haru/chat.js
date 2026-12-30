@@ -1,8 +1,8 @@
 // 대화방 화면. '대화' 탭(room이 빈 값)과 고민마다 생기는 방(room이 고민 id)이 같이 쓴다
 import { Store } from './store.js?v=11';
-import { $, esc, key, nice } from './core.js?v=11';
+import { $, esc, key, dayName, icon } from './core.js?v=11';
 import { pick, strip, frame, lazy } from './pics.js?v=11';
-const rows = new Map(), drafts = {}; let room = null, picks = [], sure = '', ctx, first = true, busy = false, hold = null;
+const rows = new Map(), drafts = {}; let room = null, picks = [], sure = '', menu = '', ctx, first = true, busy = false, hold = null;
 const time = t => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 export const linked = s => s.split(/(https?:\/\/[^\s<>"']+)/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x)}</a>` : esc(x)).join('');
 export const tidy = l => l.filter(m => typeof m.text === 'string' && Number.isFinite(m.at)).sort((a, b) => a.at - b.at);
@@ -31,7 +31,7 @@ export function drawChat(c) {
   ctx = c; const root = $('#chat');
   if (!root.firstChild) {
     root.innerHTML = `<div id="chead"></div><div id="clist" tabindex="0" aria-label="대화 내용"><div id="ctop"></div><button type="button" class="btn line" id="cmore" hidden>이전 대화 보기</button><p id="cnone" class="sub"></p><div id="crows" role="log"></div></div>
-      <form id="cf"><div id="picks" class="strip" hidden></div><div class="row nowrap"><label class="btn line file"><span>사진</span><input type="file" id="cp" accept="image/*" multiple></label><textarea id="ct" rows="1" maxlength="1000"></textarea><button class="btn" id="cs">보내기</button></div></form>`;
+      <form id="cf"><div id="picks" class="strip" hidden></div><div class="row nowrap"><label class="file" title="사진 넣기"><span class="hide">사진</span>${icon('photo')}<input type="file" id="cp" accept="image/*" multiple></label><textarea id="ct" rows="1" maxlength="1000"></textarea><button class="btn" id="cs">보내기</button></div></form>`;
     $('#ct').value = drafts[room] || '';
     $('#cp').onchange = async e => { await add(e.target.files); e.target.value = ''; };
     $('#ct').oninput = e => ctx.grow(e.target);
@@ -45,13 +45,13 @@ export function drawChat(c) {
   $('#cmore').hidden = !c.more; $('#cnone').hidden = !!list.length; $('#cnone').textContent = c.down ? '대화를 불러오지 못했습니다. 앱을 껐다 켜 주세요.' : c.live ? c.empty : '대화를 불러오는 중입니다.';
   const want = [], keys = new Set(); let day = '', prev = null;
   const row = (k, cls) => { let el = rows.get(k); if (!el) { el = document.createElement('div'); rows.set(k, el); } el.className = cls; keys.add(k); want.push(el); return el; };
-  for (const m of list) {
-    const d = key(new Date(m.at)); if (d !== day) { day = d; prev = null; put(row('d' + d, 'cday'), `<span>${nice(d)}</span>`); }
-    const mine = m.uid === Store.me, more = prev && prev.uid === m.uid && m.at - prev.at < 3e5; prev = m;
+  for (const [i, m] of list.entries()) {
+    const d = key(new Date(m.at)); if (d !== day) { day = d; prev = null; put(row('d' + d, 'cday'), `<span>${dayName(d)}</span>`); }
+    const mine = m.uid === Store.me, more = prev && prev.uid === m.uid && m.at - prev.at < 3e5, nx = list[i + 1], hush = nx && nx.uid === m.uid && nx.at - m.at < 3e5 && time(nx.at) === time(m.at) && key(new Date(nx.at)) === d; prev = m; // 같은 분에 이어 쓴 말은 마지막에만 시각을 적는다
     const el = row(m.id, `msg${mine ? ' mine' : ''}${more ? ' more' : ''}`), who = c.nickOf(m.uid);
-    if (!el.firstChild) el.innerHTML = `<b class="mn"></b>${typeof m.pic === 'string' && m.pic ? frame({ id: m.pic, w: m.w, h: m.h }, who) : ''}<div class="mb"></div><div class="mf row"></div>`;
+    if (!el.firstChild) el.innerHTML = `<b class="mn"></b><div class="mw">${typeof m.pic === 'string' && m.pic ? frame({ id: m.pic, w: m.w, h: m.h }, who) : ''}<div class="mb"></div></div><div class="mf"></div>`;
     $('.mn', el).textContent = more || mine ? '' : who; const b = $('.mb', el); b.hidden = !m.text; put(b, linked(m.text.slice(0, 1000)));
-    put($('.mf', el), `<span class="sub">${time(m.at)}</span>${c.heart('c' + m.id, m.uid, m.uid, d)}${mine ? `<button type="button" class="text" data-cdel="${esc(m.id)}">${sure === m.id ? '정말 지우기' : '지우기'}</button>` : ''}`);
+    put($('.mf', el), `${c.heart('c' + m.id, m.uid, m.uid, d, true)}${!mine ? '' : menu === m.id ? `<button type="button" class="text" data-cdel="${esc(m.id)}">${sure === m.id ? '정말 지우기' : '지우기'}</button>` : `<button type="button" class="tiny" data-cmenu="${esc(m.id)}" aria-label="내가 보낸 말 지우기 열기">${icon('more')}</button>`}${hush ? '' : `<span class="sub">${time(m.at)}</span>`}`);
   }
   for (const [k, el] of rows) if (!keys.has(k)) { el.remove(); rows.delete(k); }
   const R = $('#crows'); want.forEach((el, i) => { if (R.children[i] !== el) R.insertBefore(el, R.children[i] || null); }); lazy(R);
@@ -59,6 +59,7 @@ export function drawChat(c) {
 }
 export async function chatClick(b, d) {
   if (b.id === 'cmore') { const el = $('#crows .msg'); if (el) hold = { el, y: el.getBoundingClientRect().top, until: Date.now() + 4000 }; Store.moreChat(); } // 나눠서 도착해도 보던 메시지를 붙잡아 둔다
+  else if (d.cmenu) { menu = d.cmenu; drawChat(ctx); $(`[data-cdel="${d.cmenu}"]`)?.focus({ preventScroll: true }); setTimeout(() => { if (menu === d.cmenu && sure !== d.cmenu) { menu = ''; drawChat(ctx); } }, 5000); }
   else if (d.unpick) { picks = picks.filter((x, i) => i !== +d.unpick); drawPicks(); }
-  else if (d.cdel) { if (sure !== d.cdel) { sure = d.cdel; drawChat(ctx); setTimeout(() => { if (sure === d.cdel) { sure = ''; drawChat(ctx); } }, 4000); return; } sure = ''; try { await Store.chatDel(d.cdel, room); } catch { ctx.blocked(); } }
+  else if (d.cdel) { if (sure !== d.cdel) { sure = d.cdel; drawChat(ctx); setTimeout(() => { if (sure === d.cdel) { sure = menu = ''; drawChat(ctx); } }, 4000); return; } sure = ''; try { await Store.chatDel(d.cdel, room); } catch { ctx.blocked(); } }
 }
