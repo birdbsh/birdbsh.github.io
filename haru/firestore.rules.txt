@@ -14,8 +14,8 @@ service cloud.firestore {
       match /days/{id} {
         allow read: if member();
         allow create, update: if mine() && day(request.resource.data.day) && id == request.auth.uid + '_' + request.resource.data.day
-          && request.resource.data.keys().hasOnly(['uid','day','m','e','sl','st','feel','body','ev','note','at'])
-          && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+          && request.resource.data.keys().hasOnly(['uid','day','m','e','sl','st','feel','body','ev','note','at','pics'])
+          && request.resource.data.note is string && request.resource.data.note.size() <= 5000 && request.resource.data.get('pics', []) is list && request.resource.data.get('pics', []).size() <= 5
           && request.resource.data.ev is list && request.resource.data.ev.size() <= 10
           && request.resource.data.feel is list && request.resource.data.feel.size() <= 30
           && request.resource.data.body is list && request.resource.data.body.size() <= 30 && request.resource.data.at is number;
@@ -26,20 +26,35 @@ service cloud.firestore {
         allow create, update: if mine() && id.matches(request.auth.uid + '_[a-z2-7]{12}') && request.resource.data.keys().hasOnly(['uid','token'])
           && request.resource.data.token is string && request.resource.data.token.size() < 600;
       }
-      match /chat/{id} {
+      match /worry/{id} {
         allow read: if member();
-        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','text','at','pic','w','h']) && request.resource.data.at is number
+        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','text','at']) && request.resource.data.at is number
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000;
+        allow delete: if member() && resource.data.uid == request.auth.uid;
+      }
+      function host(w) { return get(/databases/$(database)/documents/rooms/$(room)/worry/$(w)).data.uid == request.auth.uid; }
+      function msg(extra) {
+        return mine() && request.resource.data.keys().hasOnly(['uid','text','at','pic','w','h'].concat(extra)) && request.resource.data.at is number
           && request.resource.data.text is string && request.resource.data.text.size() <= 1000
           && (request.resource.data.text.size() > 0 || request.resource.data.get('pic', '') != '')
           && request.resource.data.get('pic', '') is string && request.resource.data.get('pic', '').size() <= 40
           && request.resource.data.get('w', 1) is number && request.resource.data.get('h', 1) is number;
+      }
+      match /wchat/{id} {
+        allow read: if member();
+        allow create: if msg(['room']) && request.resource.data.room is string && request.resource.data.room.size() > 0 && request.resource.data.room.size() <= 40;
+        allow delete: if member() && (resource.data.uid == request.auth.uid || host(resource.data.room));
+      }
+      match /chat/{id} {
+        allow read: if member();
+        allow create: if msg([]);
         allow delete: if member() && resource.data.uid == request.auth.uid;
       }
       match /pics/{id} {
         allow get: if member();
-        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','data'])
+        allow create: if mine() && request.resource.data.keys().hasOnly(['uid','data','room']) && request.resource.data.get('room', '') is string
           && request.resource.data.data is bytes && request.resource.data.data.size() <= 500000;
-        allow delete: if member() && resource.data.uid == request.auth.uid;
+        allow delete: if member() && (resource.data.uid == request.auth.uid || ('room' in resource.data && host(resource.data.room)));
       }
       match /cfg/{id} { allow get: if member(); }
       match /talk/{id} {

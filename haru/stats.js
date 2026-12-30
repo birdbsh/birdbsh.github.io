@@ -1,6 +1,6 @@
 // 모아 보기: 일주일, 한 달, 분기, 반년, 1년
-import { Store } from './store.js?v=10';
-import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=10';
+import { Store } from './store.js?v=11';
+import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=11';
 const KIND = { week: '일주일', month: '한 달', quarter: '분기', half: '반년', year: '1년' }, MON = { month: 1, quarter: 3, half: 6, year: 12 };
 let type = 'month', off = 0, who = null, pick = '', turn = 0;
 function span(t, n) {
@@ -21,7 +21,7 @@ const diff = (a, b, what) => { if (a == null || b == null) return ''; const d = 
 
 export async function drawStats(names, me) {
   const root = $('#stat'), t = ++turn; if (!names.some(x => x[0] === who)) who = me; const cur = span(type, off), pre = span(type, off - 1);
-  if (!root.firstChild) root.innerHTML = '<div class="wrap"><h1>모아 보기</h1><div class="seg five5" id="kinds" role="group" aria-label="기간"></div><div class="chips" id="whos" role="group" aria-label="사람 고르기"></div><div class="date"><button type="button" class="btn line" data-off="-1" aria-label="이전 기간">‹</button><h2 id="pname"></h2><button type="button" class="btn line" data-off="1" aria-label="다음 기간">›</button></div><div id="sbody"></div></div>';
+  if (!root.firstChild) root.innerHTML = '<div class="wrap"><button type="button" class="text back" data-back="1">‹ 뒤로</button><h1>모아 보기</h1><div class="seg five5" id="kinds" role="group" aria-label="기간"></div><div class="chips" id="whos" role="group" aria-label="사람 고르기"></div><div class="date"><button type="button" class="btn line" data-off="-1" aria-label="이전 기간">‹</button><h2 id="pname"></h2><button type="button" class="btn line" data-off="1" aria-label="다음 기간">›</button></div><div id="sbody"></div></div>';
   $('#kinds').innerHTML = Object.entries(KIND).map(([k, v]) => `<button type="button" id="k-${k}" data-kind="${k}" aria-pressed="${k === type}">${v}</button>`).join('');
   $('#whos').innerHTML = names.length > 1 ? names.map(([id, n], i) => `<button type="button" id="p-${i}" data-person="${esc(id)}" aria-pressed="${id === who}">${esc(n)}${id === me ? ' (나)' : ''}</button>`).join('') : '';
   $('#pname').textContent = cur.name; $('[data-off="1"]').disabled = off >= 0;
@@ -34,7 +34,7 @@ export async function drawStats(names, me) {
   const last = cur.b < today() ? cur.b : today(), days = Math.round((local(last) - local(cur.a)) / 864e5) + 1, m = M(l), s = S(l);
   const map = type === 'week' ? `<div class="mon week">${wd}<div class="grid">${Array.from({ length: 7 }, (_, i) => move(cur.a, i)).map(k => cell(k, by[k], true)).join('')}</div></div>`
     : `<div class="mons ${type}">${Array.from({ length: MON[type] }, (_, i) => month(new Date(cur.s.getFullYear(), cur.s.getMonth() + i, 1), by, type === 'month')).join('')}</div>`;
-  const p = by[pick], got = p ? `<b>${nice(pick)}</b> ${tell(p.m, state(p))}${p.feel.length ? `. ${esc(p.feel.join(', '))}` : ''} <button type="button" class="text" data-open="${pick}">기록 보기</button>` : l.length ? '칸을 누르면 그날 기록이 나옵니다.' : '이 기간에는 기록이 없습니다.';
+  const p = by[pick], got = p ? `<b>${nice(pick)}</b> ${tell(p.m, state(p))}${p.feel.length ? `. ${esc(p.feel.join(', '))}` : ''} <button type="button" class="text" data-open="${pick}">일기 보기</button>` : l.length ? '칸을 누르면 그날 일기가 나옵니다.' : '이 기간에는 기록이 없습니다.';
   const legend = `<div class="legend"><span>${[1, 2, 3, 4, 5].map(i => tile(i, 1)).join('')} 색은 기분, 노랄수록 좋음</span><span>${[1, 2, 3, 4, 5].map(i => `<i class="cell shape" style="border-radius:${(i - 1) * 12.5}%"></i>`).join('')} 모양은 상태, 둥글수록 좋음</span></div>`;
   let h = `${raw.part ? '<p class="tip">인터넷이 끊겨 이 기기에 남아 있는 기록만으로 계산했습니다.</p>' : ''}${map}<p class="got" role="status">${got}</p>${legend}`;
   if (l.length) {

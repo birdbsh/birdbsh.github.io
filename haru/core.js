@@ -18,10 +18,10 @@ export const word = s => String(s).normalize('NFC').replace(/\s+/g, ' ').trim().
 const int = (x, n) => Number.isInteger(x) && x >= 1 && x <= n ? x : null, arr = x => Array.isArray(x) ? x : [];
 export const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 export const clean = (o = {}) => ({ m: int(o.m, 5), e: int(o.e, 5), st: int(o.st, 5), feel: [...new Set(arr(o.feel).filter(x => typeof x === 'string').map(word).filter(Boolean))].slice(0, 30), body: BODY.filter(x => arr(o.body).includes(x)),
-  ev: arr(o.ev).filter(v => !v?.q).slice(0, 9).map(v => ({ x: str(v?.x, 500), g: int(v?.g, 3) })), note: str(o.note, 2000), worry: str(o.worry, 2000) || str(arr(o.ev).find(v => v?.q)?.x, 2000), at: Number.isFinite(o.at) ? o.at : 0 });
+  ev: arr(o.ev).filter(v => !v?.q).slice(0, 9).map(v => ({ x: str(v?.x, 500), g: int(v?.g, 3) })), note: str(o.note, 5000), pics: arr(o.pics).filter(p => typeof p?.id === 'string' && p.id).slice(0, 5).map(p => ({ id: p.id.slice(0, 40), w: +p.w || 4, h: +p.h || 3 })), worry: str(o.worry, 2000) || str(arr(o.ev).find(v => v?.q)?.x, 2000), at: Number.isFinite(o.at) ? o.at : 0 });
 // 서버에는 고민을 ev 목록 안에 q 표시로 넣는다(보안 규칙이 정한 칸만 쓸 수 있어서)
 export const pack = ({ worry, ...d }) => ({ ...d, ev: [...d.ev.map(v => ({ ...v, x: v.x.trim() })).filter(v => v.x), ...(worry.trim() ? [{ q: 1, x: worry.trim() }] : [])], note: d.note.trim() });
-export const filled = d => !!(d.m || d.e || d.worry.trim() || d.st || d.feel.length || d.body.length || d.note.trim() || d.ev.some(v => v.x.trim()));
+export const filled = d => !!(d.m || d.e || d.worry.trim() || d.st || d.feel.length || d.body.length || d.note.trim() || d.pics.length || d.ev.some(v => v.x.trim()));
 export const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 export const state = d => avg([d.e, d.st].filter(Boolean)); // 1(힘듦)~5(좋음)
 
