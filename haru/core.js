@@ -34,4 +34,4 @@ export const round = s => `${((s - 1) * 12.5).toFixed(1)}%`;
 export const look = (m, s) => `${m ? `background:${color(m)};` : ''}border-radius:${round(s || 3)}`;
 export const kind = (m, s) => 'cell' + (m ? '' : ' nom') + (s ? '' : ' nos');
 export const tile = (m, s) => `<i class="${kind(m, s)}" style="${look(m, s)}"></i>`;
-export const tell = (m, s) => [m ? `기분 ${MOOD[Math.round(m) - 1][1]}` : '기분 안 적음', s ? `상태 ${STATE[Math.round(s) - 1]}` : '상태 안 적음'].join(', ');
+export const tell = (m, s) => [m ? `기분 ${MOOD[Math.round(m) - 1][1]}` : '기분 안 적음', s ? `몸 상태 ${STATE[Math.round(s) - 1]}` : '몸 상태 안 적음'].join(', ');

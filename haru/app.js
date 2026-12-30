@@ -1,8 +1,8 @@
-import { Store } from './store.js?v=12';
-import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=12';
-import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=12';
-import { pick, strip, frame, lazy, big } from './pics.js?v=12';
-import { drawStats, statsClick, statsWho } from './stats.js?v=12';
+import { Store } from './store.js?v=13';
+import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=13';
+import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=13';
+import { pick, strip, frame, lazy, big } from './pics.js?v=13';
+import { drawStats, statsClick, statsWho } from './stats.js?v=13';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -33,7 +33,7 @@ const BACK = '<button type="button" class="back" data-back="1" aria-label="뒤�
 const render = () => { liked = likes(); const v = at.v; if (v === 'diary') drawDiary(); else if (v === 'day') drawDay(); else if (v === 'worry') drawWorry(); else if (v === 'room' || v === 'chat') drawTalk(); else if (v === 'stat') { clearTimeout(render.t); render.t = setTimeout(() => at.v === 'stat' && drawStats(people(), live && Store.me), live ? 60 : 0); } badges(); };
 
 /* ── 일기 쓰기 ── */
-const DK = 'haru-draft-3'; let drafts = disk.get(DK) || {}, day = today(), wipe = false, D, sending = false; const fresh = {}; // fresh: 아직 안 올린 사진(날짜별)
+const DK = 'haru-draft-3'; let drafts = disk.get(DK) || {}, day = today(), D, sending = false; const fresh = {}; // fresh: 아직 안 올린 사진(날짜별)
 const mine = k => { const p = (Store.days[Store.me] || []).find(p => p.id === k); return p ? clean(p) : Store.older[k] ? clean(Store.older[k]) : null; };
 // 예전에 '상황'과 '고민'으로 나눠 적은 글은 고칠 때 본문에 이어 붙인다. 너무 길면 나뉜 채로 둔다
 const join = d => { const t = [d.note, ...d.ev.filter(v => v.x.trim()).map(v => v.x + (v.g ? ` (${HOW[v.g - 1]})` : '')), d.worry && '고민: ' + d.worry].filter(Boolean).join('\n\n'); return t.length > 5000 ? d : { ...d, note: t, ev: [], worry: '' }; };
@@ -42,28 +42,13 @@ const keep = () => { drafts[day] = D; disk.set(DK, drafts); btn(); };
 const btn = () => { const b = $('#post'); if (!b) return; const up = mine(day), n = fresh[day]?.length; b.disabled = sending || !(filled(D) || n); b.textContent = sending ? '올리는 중' : up ? '고친 일기 올리기' : '일기 올리기'; $('#dst').textContent = n ? '아직 안 올렸습니다. 사진은 올려야 남습니다.' : drafts[day] ? '임시로 저장했습니다. 아직 안 올렸습니다.' : up ? '올린 일기입니다. 고치면 바로 바뀝니다.' : '올리면 초대 링크를 가진 사람 모두에게 보입니다.'; };
 const opts = (id, f) => f.map((x, i) => `<button type="button" id="${id}${i + 1}" data-one="${id}" data-v="${i + 1}" aria-pressed="${D[id] === i + 1}">${x}</button>`).join('');
 const shapes = (id, t, set) => `<fieldset><legend>${t}</legend><div class="five">${opts(id, set.map((x, i) => `<i class="shape" style="border-radius:${round(i + 1)}"></i>${x}`))}</div></fieldset>`;
-const chips = (id, set) => set.map(x => `<button type="button" data-many="${id}" data-x="${esc(x)}" aria-pressed="${D[id].includes(x)}">${esc(x)}</button>`).join('');
-// 분류를 고르면 그 안의 낱말만 보여 준다. 감정은 고른 기분에 맞는 분류를 먼저 연다
-const MY = '직접', opened = {}, groups = id => id === 'body' ? BODIES : { ...FEELS, [MY]: own() };
-const groupOf = id => opened[id] || (id === 'body' ? '몸 전체' : !D.m ? '신나는' : ['슬픈','불안한','그저 그런','편안한','신나는'][D.m - 1]);
-function picker(id) {
-  const G = groups(id), g = groupOf(id), o = G[g];
-  return `<div class="tabs" role="group" aria-label="${id === 'body' ? '몸' : '감정'} 분류">${Object.entries(G).map(([k, l], i) => { const n = l.filter(x => D[id].includes(x)).length; return `<button type="button" id="${id}g${i}" data-group="${id}" data-g="${k}" aria-pressed="${k === g}">${k}${n ? ` <b aria-label="${n}개 고름">${n}</b>` : ''}</button>`; }).join('')}</div>
-  <div class="chips words" role="group" aria-label="${g}">${g === MY && wipe ? o.map((x, i) => `<button type="button" id="dw-${i}" data-drop="${esc(x)}">${esc(x)} 빼기</button>`).join('') : chips(id, o)}</div>
-  ${g === MY ? `<form id="ff" class="row nowrap"><input id="nf" maxlength="12" autocomplete="off" aria-label="새 감정 (12자까지)" placeholder="예: 벅참"><button class="btn line">추가</button></form>${o.length ? `<button type="button" class="text" id="wipe">${wipe ? '다 뺐어요' : '목록에서 빼기'}</button>` : ''}` : ''}`;
-}
-const redraw = id => { const el = $('#pk-' + id); if (!el) return; const f = document.activeElement, k = f?.id, x = f?.dataset?.x; el.innerHTML = picker(id); (k ? document.getElementById(k) : x && $$('[data-x]', el).find(b => b.dataset.x === x))?.focus({ preventScroll: true }); };
-// 내가 만든 감정: 이 기기에 적어 둔 것과, 내 지난 기록에 쓴 것을 합친다(기기를 옮겨도 나온다)
-const FK = 'haru-feel', own = () => { const o = disk.get(FK) || {}, hide = o.hide || []; return [...new Set([...(o.add || []), ...(Store.days[Store.me] || []).flatMap(p => clean(p).feel), ...D.feel])].filter(x => !FEEL.includes(x) && (!hide.includes(x) || D.feel.includes(x))).slice(0, 40); };
-function addFeel(v) { const x = word(v); if (!x) return; if (D.feel.length >= 30) return say('감정은 30개까지 고를 수 있습니다'); const o = disk.get(FK) || {}; if (!FEEL.includes(x)) disk.set(FK, { add: [...new Set([...(o.add || []), x])], hide: (o.hide || []).filter(y => y !== x) }); if (!D.feel.includes(x)) D.feel.push(x); keep(); redraw('feel'); $('#nf').focus(); }
-function dropFeel(x) { const o = disk.get(FK) || {}; disk.set(FK, { add: (o.add || []).filter(y => y !== x), hide: [...new Set([...(o.hide || []), x])] }); D.feel = D.feel.filter(y => y !== x); if (!own().length) wipe = false; keep(); redraw('feel'); }
 
 function drawWrite() {
   $('#write').innerHTML = `<div class="wrap narrow"><div class="date">${BACK.replace('aria-label="뒤로"', 'aria-label="닫기"').replace(/ d="[^"]+"/, ' d="M6 6l12 12M18 6 6 18"')}<span class="gap"></span><button type="button" class="step" id="pd" aria-label="하루 전">‹</button><h1>${nice(day)}</h1><button type="button" class="step" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button><span class="gap"></span><span class="back"></span></div>
   <textarea id="long" class="paper" maxlength="5000" aria-label="일기" placeholder="오늘 하루를 자유롭게 적어 보세요.">${esc(D.note)}</textarea>
   <div id="wpicks" class="strip" hidden></div><div><label class="file wide">${icon('photo')}<span>사진 넣기</span><input type="file" id="wfile" accept="image/*" multiple></label></div>
   <fieldset><legend>오늘 기분</legend><div class="five">${opts('m', MOOD.map(x => `<i style="background:${x[0]}"></i>${x[1]}`))}</div></fieldset>
-  <div class="more">${shapes('e', '에너지', ENERGY)}${shapes('st', '긴장', STRESS)}<div><h3>몸</h3><div id="pk-body">${picker('body')}</div></div><div><h3>감정</h3><div id="pk-feel">${picker('feel')}</div></div></div>
+  ${shapes('e', '오늘 몸 상태', ENERGY)}
   <div class="send"><button type="button" class="btn" id="post"></button><p class="sub" id="dst"></p></div></div>`;
   drawPicks(); btn(); grow($('#long'));
 }
@@ -72,7 +57,7 @@ async function addPics(files) { const k = day, l = fresh[k] ||= []; await pick(f
 let aim = ''; // 불러오는 중에 또 누르면 마지막에 고른 날로 간다
 async function go(k, swap) {
   aim = k; if (live && !mine(k) && Store.more) try { await Store.fetchDay(k); } catch { aim = ''; return say('그날 일기를 불러오지 못했습니다. 인터넷 연결을 확인하세요'); }
-  if (aim !== k) return; aim = ''; day = k; wipe = false; opened.feel = opened.body = ''; load(); to({ v: 'write', day: k }, swap);
+  if (aim !== k) return; aim = ''; day = k; load(); to({ v: 'write', day: k }, swap);
 }
 
 /* 올리기 */
@@ -97,7 +82,7 @@ async function post() {
 /* ── 일기 모음 ── */
 let who = '', max = 20, sure = '', old = null; const cards = new Map(), text = {}, open = new Set(), full = new Set();
 const SK = 'haru-hankan-seen'; let seen = disk.get(SK) || 0;
-const body = (p, k, whole, n) => { const st = [p.e && `에너지 ${ENERGY[p.e - 1]}`, p.st && `긴장 ${STRESS[p.st - 1]}`, ...p.body].filter(Boolean), long = p.note.length > 350 || p.note.split('\n').length > 10, cut = long && !whole && !full.has(k), mood = [p.m && MOOD[p.m - 1][1], ...p.feel].filter(Boolean).join(', ');
+const body = (p, k, whole, n) => { const st = [p.e && `몸 상태 ${ENERGY[p.e - 1]}`, p.st && `긴장 ${STRESS[p.st - 1]}`, ...p.body].filter(Boolean), long = p.note.length > 350 || p.note.split('\n').length > 10, cut = long && !whole && !full.has(k), mood = [p.m && MOOD[p.m - 1][1], ...p.feel].filter(Boolean).join(', ');
   return `<div class="by">${p.m || state(p) ? `<div class="tile" role="img" aria-label="${tell(p.m, state(p))}">${tile(p.m, state(p))}</div>` : ''}<div><h3>${esc(nickOf(p.uid))}</h3>${mood ? `<p class="sub">${esc(mood)}</p>` : ''}</div></div>
   ${p.note ? `<p class="long${cut ? ' cut' : ''}">${esc(p.note)}</p>${cut ? `<button type="button" class="text" data-full="${esc(k)}">더 읽기</button>` : ''}` : ''}${p.pics.length ? `<div class="shots">${p.pics.map(x => frame(x, nickOf(p.uid))).join('')}</div>` : ''}
   ${p.ev.some(v => v.x) ? `<ul class="done">${p.ev.filter(v => v.x).map(v => `<li class="long">${esc(v.x)}${v.g ? ` <span class="sub">${HOW[v.g - 1]}</span>` : ''}</li>`).join('')}</ul>` : ''}${p.worry ? `<div class="quote"><h4>고민</h4><p class="long">${esc(p.worry)}</p></div>` : ''}${st.length ? `<p class="sub">${st.join(', ')}</p>` : ''}
@@ -193,13 +178,9 @@ addEventListener('click', async e => {
   else if (d.wdel) delWorry(d.wdel);
   else if (d.full) { full.add(d.full); render(); }
   else if (d.re) { open.has(d.re) ? open.delete(d.re) : open.add(d.re); if (at.v === 'day') $('#dayb textarea').focus(); else { const el = b.closest('article'); render(); if (open.has(d.re)) $('textarea', el).focus(); } }
-  else if (d.group) { opened[d.group] = d.g; wipe = false; redraw(d.group); }
   else if (d.like) like(b);
   else if (d.kindof) { b.disabled = true; try { await Store.setKind(d.kindof); } catch { say('설정을 바꾸지 못했습니다. 인터넷 연결을 확인하세요'); } b.disabled = false; bell(); }
-  else if (d.drop) dropFeel(d.drop);
-  else if (b.id === 'wipe') { wipe = !wipe; redraw('feel'); }
-  else if (d.one) { const v = +d.v; D[d.one] = D[d.one] === v ? null : v; $$(`[data-one=${d.one}]`).forEach(x => x.setAttribute('aria-pressed', D[d.one] === +x.dataset.v)); keep(); if (d.one === 'm' && !D.feel.length) { opened.feel = ''; redraw('feel'); } }
-  else if (d.many) { const a = D[d.many], i = a.indexOf(d.x); i < 0 ? a.push(d.x) : a.splice(i, 1); keep(); redraw(d.many); }
+  else if (d.one) { const v = +d.v; D[d.one] = D[d.one] === v ? null : v; if (d.one === 'e') D.st = null; $$(`[data-one=${d.one}]`).forEach(x => x.setAttribute('aria-pressed', D[d.one] === +x.dataset.v)); keep(); } // 예전 '긴장' 값은 몸 상태를 새로 고르면 비운다
   else if (b.id === 'pd') go(move(aim || day, -1), true); else if (b.id === 'nd') { const n = move(aim || day, 1); if (n <= today()) go(n, true); }
   else if (b.id === 'post') post();
   else if (d.view) to(d.view);
@@ -219,7 +200,7 @@ addEventListener('click', async e => {
 });
 addEventListener('input', e => { if (e.target.id === 'long') { D.note = e.target.value; const y = scrollY; grow(e.target); scrollTo(0, y); keep(); } });
 addEventListener('change', async e => { if (e.target.id === 'wfile') { await addPics(e.target.files); e.target.value = ''; } });
-addEventListener('submit', e => { if (e.target.id === 'cf') { e.preventDefault(); send(); } else if (e.target.id === 'ff') { e.preventDefault(); addFeel($('#nf').value); } else if (e.target.id === 'wform') { e.preventDefault(); addWorry(); } else if (e.target.id === 'wf') { e.preventDefault(); enter(); } else if (e.target.dataset.to) { e.preventDefault(); talk(e.target); } });
+addEventListener('submit', e => { if (e.target.id === 'cf') { e.preventDefault(); send(); } else if (e.target.id === 'wform') { e.preventDefault(); addWorry(); } else if (e.target.id === 'wf') { e.preventDefault(); enter(); } else if (e.target.dataset.to) { e.preventDefault(); talk(e.target); } });
 addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches && e.target.closest('article form,#cf')) { e.preventDefault(); e.target.id === 'ct' ? send() : talk(e.target.form); } });
 let now = today(); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (today() !== now) { if (day === now && at.v !== 'write') { day = today(); load(); } now = today(); } if (Store.name) render(); });
 

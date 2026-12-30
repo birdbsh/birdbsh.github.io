@@ -1,6 +1,6 @@
 // 모아 보기: 일주일, 한 달, 분기, 반년, 1년
-import { Store } from './store.js?v=12';
-import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=12';
+import { Store } from './store.js?v=13';
+import { $, esc, MOOD, local, key, today, move, nice, clean, filled, avg, state, tile, tell, look, kind } from './core.js?v=13';
 const KIND = { week: '일주일', month: '한 달', quarter: '분기', half: '반년', year: '1년' }, MON = { month: 1, quarter: 3, half: 6, year: 12 };
 let type = 'month', off = 0, who = null, pick = '', turn = 0;
 function span(t, n) {
@@ -35,18 +35,18 @@ export async function drawStats(names, me) {
   const map = type === 'week' ? `<div class="mon week">${wd}<div class="grid">${Array.from({ length: 7 }, (_, i) => move(cur.a, i)).map(k => cell(k, by[k], true)).join('')}</div></div>`
     : `<div class="mons ${type}">${Array.from({ length: MON[type] }, (_, i) => month(new Date(cur.s.getFullYear(), cur.s.getMonth() + i, 1), by, type === 'month')).join('')}</div>`;
   const p = by[pick], got = p ? `<b>${nice(pick)}</b> ${tell(p.m, state(p))}${p.feel.length ? `. ${esc(p.feel.join(', '))}` : ''} <button type="button" class="text" data-open="${pick}">일기 보기</button>` : l.length ? '칸을 누르면 그날 일기가 나옵니다.' : '이 기간에는 기록이 없습니다.';
-  const legend = `<div class="legend"><span>${[1, 2, 3, 4, 5].map(i => tile(i, 1)).join('')} 색은 기분, 노랄수록 좋음</span><span>${[1, 2, 3, 4, 5].map(i => `<i class="cell shape" style="border-radius:${(i - 1) * 12.5}%"></i>`).join('')} 모양은 상태, 둥글수록 좋음</span></div>`;
+  const legend = `<div class="legend"><span>${[1, 2, 3, 4, 5].map(i => tile(i, 1)).join('')} 색은 기분, 노랄수록 좋음</span><span>${[1, 2, 3, 4, 5].map(i => `<i class="cell shape" style="border-radius:${(i - 1) * 12.5}%"></i>`).join('')} 모양은 몸 상태, 둥글수록 좋음</span></div>`;
   let h = `${raw.part ? '<p class="tip">인터넷이 끊겨 이 기기에 남아 있는 기록만으로 계산했습니다.</p>' : ''}${map}<p class="got" role="status">${got}</p>${legend}`;
   if (l.length) {
-    const cmp = l.length > 2 && old.length > 2 ? [diff(m, M(old), '기분은'), diff(s, S(old), '상태는')].filter(Boolean).join(', ').replace(/(올랐|내렸)고$/, '$1습니다').replace(/그대로고$/, '그대로입니다') : '';
-    h += `<section class="mean"><div class="bigone">${tile(m, s)}</div><div><h2>이 기간의 평균</h2><p>${m ? `기분 <b>${one(m)}</b>` : ''}${m && s ? ', ' : ''}${s ? `상태 <b>${one(s)}</b>` : ''} <span class="sub">(5점 만점)</span></p><p>${days}일 가운데 <b>${l.length}일</b> 기록했습니다.</p>${cmp ? `<p>바로 앞 기간보다 ${cmp}.</p>` : ''}</div></section><div class="two">`;
+    const cmp = l.length > 2 && old.length > 2 ? [diff(m, M(old), '기분은'), diff(s, S(old), '몸 상태는')].filter(Boolean).join(', ').replace(/(올랐|내렸)고$/, '$1습니다').replace(/그대로고$/, '그대로입니다') : '';
+    h += `<section class="mean"><div class="bigone">${tile(m, s)}</div><div><h2>이 기간의 평균</h2><p>${m ? `기분 <b>${one(m)}</b>` : ''}${m && s ? ', ' : ''}${s ? `몸 상태 <b>${one(s)}</b>` : ''} <span class="sub">(5점 만점)</span></p><p>${days}일 가운데 <b>${l.length}일</b> 기록했습니다.</p>${cmp ? `<p>바로 앞 기간보다 ${cmp}.</p>` : ''}</div></section><div class="two">`;
     if (m) h += `<section><h2>기분</h2>${bars([5, 4, 3, 2, 1].map(i => [MOOD[i - 1][1], l.filter(p => p.m === i).length, MOOD[i - 1][0]]), l.length)}</section>`;
     const f = count(l.map(p => p.feel)).slice(0, 8), b = count(l.map(p => p.body)).slice(0, 8);
     if (f.length) h += `<section><h2>자주 느낀 감정</h2>${bars(f, l.length)}</section>`;
     if (type !== 'week' && l.length > 6) h += `<section><h2>요일별 평균</h2><div class="mon"><div class="grid">${WD.map((w, i) => { const q = l.filter(p => local(p.day).getDay() === i); return `<div class="day">${q.length ? `<i class="${kind(M(q), S(q))}" style="${look(M(q), S(q))}" role="img" aria-label="${w}요일 평균 ${tell(M(q), S(q))}" title="${tell(M(q), S(q))}"></i>` : '<i class="no"></i>'}<small>${w}</small><small class="sub">${q.length}일</small></div>`; }).join('')}</div></div></section>`;
     if (b.length) h += `<section><h2>몸</h2>${bars(b, l.length)}</section>`;
     const g = l.filter(p => p.st >= 4 && p.m), z = l.filter(p => p.st && p.st <= 2 && p.m); if (g.length > 2 && z.length > 2) h += `<section><h2>긴장과 기분</h2><p>느긋한 날 ${g.length}일의 기분은 평균 <b>${one(M(g))}</b>, 긴장한 날 ${z.length}일은 <b>${one(M(z))}</b>입니다.</p></section>`;
-    h += `</div><details${$('#tbl')?.open ? ' open' : ''} id="tbl"><summary>표로 보기</summary><div class="scroll"><table><thead><tr><th>날짜</th><th>기분</th><th>상태</th><th>감정</th></tr></thead><tbody>${[...l].reverse().map(p => `<tr><td>${nice(p.day)}</td><td>${p.m ? MOOD[p.m - 1][1] : ''}</td><td>${state(p) ? one(state(p)) : ''}</td><td>${esc(p.feel.join(', '))}</td></tr>`).join('')}</tbody></table></div></details>`;
+    h += `</div><details${$('#tbl')?.open ? ' open' : ''} id="tbl"><summary>표로 보기</summary><div class="scroll"><table><thead><tr><th>날짜</th><th>기분</th><th>몸 상태</th><th>감정</th></tr></thead><tbody>${[...l].reverse().map(p => `<tr><td>${nice(p.day)}</td><td>${p.m ? MOOD[p.m - 1][1] : ''}</td><td>${state(p) ? one(state(p)) : ''}</td><td>${esc(p.feel.join(', '))}</td></tr>`).join('')}</tbody></table></div></details>`;
   }
   if ($('#sbody')._h !== h) { const a = document.activeElement?.dataset?.pick; $('#sbody').innerHTML = h; $('#sbody')._h = h; if (a) $(`[data-pick="${a}"]`)?.focus({ preventScroll: true }); }
 }

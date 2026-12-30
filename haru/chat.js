@@ -1,7 +1,7 @@
 // 대화방 화면. '대화' 탭(room이 빈 값)과 고민마다 생기는 방(room이 고민 id)이 같이 쓴다
-import { Store } from './store.js?v=12';
-import { $, esc, key, dayName, icon } from './core.js?v=12';
-import { pick, strip, frame, lazy } from './pics.js?v=12';
+import { Store } from './store.js?v=13';
+import { $, esc, key, dayName, icon } from './core.js?v=13';
+import { pick, strip, frame, lazy } from './pics.js?v=13';
 const rows = new Map(), drafts = {}; let room = null, picks = [], sure = '', menu = '', ctx, first = true, busy = false, hold = null;
 const time = t => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 export const linked = s => s.split(/(https?:\/\/[^\s<>"']+)/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x)}</a>` : esc(x)).join('');
