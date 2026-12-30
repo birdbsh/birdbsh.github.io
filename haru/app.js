@@ -1,8 +1,8 @@
-import { Store } from './store.js?v=16';
-import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=16';
-import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=16';
-import { pick, strip, frame, lazy, big } from './pics.js?v=16';
-import { drawStats, statsClick, statsWho } from './stats.js?v=16';
+import { Store } from './store.js?v=17';
+import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=17';
+import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=17';
+import { pick, strip, frame, lazy, big } from './pics.js?v=17';
+import { drawStats, statsClick, statsWho } from './stats.js?v=17';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -226,7 +226,7 @@ async function enter() {
 const failed = k => { $('#note').dataset.k = k; note({ none: '아직 저장소가 연결되지 않았습니다.', login: '접속하지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요. 적던 글은 이 기기에 남아 있습니다.', key: '초대 링크가 맞지 않습니다. 링크를 다시 받아 주세요.', slow: '글을 불러오는 데 시간이 걸리고 있습니다. 계속 시도하는 중입니다.', lost: '연결이 끊겼습니다. 페이지를 새로 열어 주세요. 적던 글은 이 기기에 남아 있습니다.' }[k]); };
 // 안드로이드와 PC 크롬은 단추로 바로 설치한다. 아이폰은 설치 정보를 주면 주소의 열쇠가 빠져서 넣지 않는다
 let inst = null; const setInst = () => { $('#install').hidden = !inst; $('#howto').hidden = !!inst; };
-if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json?v=2'; document.head.append(l); }
+if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json?v=3'; document.head.append(l); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; setInst(); if (Store.room) hint(); });
 addEventListener('appinstalled', () => { inst = null; setInst(); hint(); });
 const tryBell = async () => { const r = await Store.bellTest(); say(r === 'ok' ? '알림을 켰습니다. 곧 시험 알림이 옵니다' : `알림은 켰지만 시험 알림을 보내지 못했습니다. 이 문구를 만든 사람에게 보내 주세요: ${r}`); };

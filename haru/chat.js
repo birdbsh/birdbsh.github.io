@@ -1,7 +1,7 @@
 // 대화방 화면. '대화' 탭(room이 빈 값)과 고민마다 생기는 방(room이 고민 id)이 같이 쓴다
-import { Store } from './store.js?v=16';
-import { $, esc, key, dayName, icon } from './core.js?v=16';
-import { pick, strip, frame, lazy } from './pics.js?v=16';
+import { Store } from './store.js?v=17';
+import { $, esc, key, dayName, icon } from './core.js?v=17';
+import { pick, strip, frame, lazy } from './pics.js?v=17';
 const rows = new Map(), drafts = {}; let room = null, picks = [], sure = '', menu = '', ctx, first = true, hold = null, re = '';
 const quotes = new Map(), short = id => id.split('_re_')[0], first20 = m => (m.text || '사진').replace(/\s+/g, ' ').slice(0, 80); // quotes: 화면에 없는 원래 말을 따로 불러온 것
 const time = t => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
