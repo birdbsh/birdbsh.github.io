@@ -1,8 +1,8 @@
-import { Store } from './store.js?v=11';
-import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=11';
-import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=11';
-import { pick, strip, frame, lazy, big } from './pics.js?v=11';
-import { drawStats, statsClick, statsWho } from './stats.js?v=11';
+import { Store } from './store.js?v=12';
+import { $, $$, esc, MOOD, ENERGY, STRESS, FEELS, BODIES, FEEL, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=12';
+import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=12';
+import { pick, strip, frame, lazy, big } from './pics.js?v=12';
+import { drawStats, statsClick, statsWho } from './stats.js?v=12';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -59,12 +59,11 @@ function addFeel(v) { const x = word(v); if (!x) return; if (D.feel.length >= 30
 function dropFeel(x) { const o = disk.get(FK) || {}; disk.set(FK, { add: (o.add || []).filter(y => y !== x), hide: [...new Set([...(o.hide || []), x])] }); D.feel = D.feel.filter(y => y !== x); if (!own().length) wipe = false; keep(); redraw('feel'); }
 
 function drawWrite() {
-  const o = $('#extra')?.open || false, n = [D.e, D.st, ...D.feel, ...D.body].filter(Boolean).length;
   $('#write').innerHTML = `<div class="wrap narrow"><div class="date">${BACK.replace('aria-label="뒤로"', 'aria-label="닫기"').replace(/ d="[^"]+"/, ' d="M6 6l12 12M18 6 6 18"')}<span class="gap"></span><button type="button" class="step" id="pd" aria-label="하루 전">‹</button><h1>${nice(day)}</h1><button type="button" class="step" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button><span class="gap"></span><span class="back"></span></div>
   <textarea id="long" class="paper" maxlength="5000" aria-label="일기" placeholder="오늘 하루를 자유롭게 적어 보세요.">${esc(D.note)}</textarea>
   <div id="wpicks" class="strip" hidden></div><div><label class="file wide">${icon('photo')}<span>사진 넣기</span><input type="file" id="wfile" accept="image/*" multiple></label></div>
   <fieldset><legend>오늘 기분</legend><div class="five">${opts('m', MOOD.map(x => `<i style="background:${x[0]}"></i>${x[1]}`))}</div></fieldset>
-  <details id="extra"${o ? ' open' : ''}><summary>감정과 몸 상태도 적기${n ? ` (${n}개 고름)` : ''}</summary><div class="more"><div><h3>감정</h3><div id="pk-feel">${picker('feel')}</div></div>${shapes('e', '에너지', ENERGY)}${shapes('st', '긴장', STRESS)}<div><h3>몸</h3><div id="pk-body">${picker('body')}</div></div></div></details>
+  <div class="more">${shapes('e', '에너지', ENERGY)}${shapes('st', '긴장', STRESS)}<div><h3>몸</h3><div id="pk-body">${picker('body')}</div></div><div><h3>감정</h3><div id="pk-feel">${picker('feel')}</div></div></div>
   <div class="send"><button type="button" class="btn" id="post"></button><p class="sub" id="dst"></p></div></div>`;
   drawPicks(); btn(); grow($('#long'));
 }
