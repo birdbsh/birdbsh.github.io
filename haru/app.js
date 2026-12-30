@@ -1,8 +1,8 @@
-import { Store } from './store.js?v=14';
-import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=14';
-import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=14';
-import { pick, strip, frame, lazy, big } from './pics.js?v=14';
-import { drawStats, statsClick, statsWho } from './stats.js?v=14';
+import { Store } from './store.js?v=15';
+import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=15';
+import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=15';
+import { pick, strip, frame, lazy, big } from './pics.js?v=15';
+import { drawStats, statsClick, statsWho } from './stats.js?v=15';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -22,7 +22,7 @@ const show = top => {
   const v = at.v, on = !!Store.name, talky = v === 'chat' || v === 'room'; document.body.classList.toggle('chatting', on && talky); document.body.classList.toggle('inner', on && ['write', 'day', 'stat', 'room'].includes(v));
   for (const x of ['diary', 'write', 'day', 'stat', 'worry']) $('#' + x).hidden = !on || x !== v; $('#chat').hidden = !on || !talky; $('#who').hidden = on; $('nav').hidden = $('#setup').hidden = !on;
   $$('nav [data-view]').forEach(a => a.dataset.view === TAB[v] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!on) return;
-  if (v === 'room') { if (Store.msgsOf !== at.id) seenIn = rseen[at.id] || 0; Store.openRoom(at.id); } else if (Store.msgsOf) Store.closeRoom(); if (talky) enterRoom(v === 'room' ? at.id : null);
+  if (v === 'room') { if (Store.msgsOf !== at.id) seenIn = rseen[at.id] || 0; Store.openRoom(at.id); } else if (Store.msgsOf) Store.closeRoom(); if (talky) enterRoom(v === 'room' ? at.id : null); Store.watchRead(v === 'room' ? at.id : talky ? 'chat' : null);
   if (v === 'write') drawWrite(); render(); if (top) scrollTo(0, 0);
 };
 const to = (s, swap) => { const n = typeof s === 'string' ? parse(s) : s; if (JSON.stringify(n) !== JSON.stringify(at) || swap) { at = n; swap ? history.replaceState({ ...n, inside: history.state?.inside }, '') : history.pushState({ ...n, inside: 1 }, ''); } show(true); };
@@ -140,14 +140,20 @@ async function addWorry() { const t = $('#wtext'), v = t.value.trim(), b = $('#w
 
 /* ── 대화(자유 대화와 고민 방) ── */
 const CK = 'haru-chat-seen'; let chatSeen = disk.get(CK) || 0; const chats = () => tidy(Store.chat);
+// 읽은 사람: 읽음 기록이 그 말보다 뒤인 사람과, 그 뒤에 말을 한 사람
+const readers = l => m => Store.reads && [...new Set([...Store.reads.filter(r => r.at >= m.at), ...l.filter(x => x.at > m.at)].map(x => x.uid))].filter(u => u !== Store.me);
+const readAt = {}; function sawAll(room, l) { // 화면을 보고 있을 때만 남긴다. 연달아 오면 한 번에 적는다
+  const last = l.findLast(m => m.uid !== Store.me)?.at; if (document.hidden || !live || !last || !Store.reads) return;
+  if (last <= Math.max(readAt[room] || 0, Store.reads.find(r => r.uid === Store.me)?.at || 0)) return; readAt[room] = last; clearTimeout(sawAll.t); if (sawAll.room && sawAll.room !== room) sawAll.go(); sawAll.room = room; sawAll.go = () => { sawAll.room = ''; Store.markRead(room, readAt[room]); }; sawAll.t = setTimeout(() => sawAll.go(), 500);
+}
 function drawTalk() {
   const base = { nickOf, heart, say, later, blocked, ready, grow };
-  if (at.v === 'chat') { const l = chats(); drawChat({ ...base, live, list: l, more: Store.chatMore, down: Store.down.chat, head: '', top: '', hint: '편하게 말하세요', empty: '아직 대화가 없습니다. 먼저 말을 걸어 보세요.', seen: 0 }); if (!document.hidden && l.length) { chatSeen = Math.max(chatSeen, l.at(-1).at); disk.set(CK, chatSeen); } return; }
+  if (at.v === 'chat') { const l = chats(); drawChat({ ...base, readers: readers(l), live, list: l, more: Store.chatMore, down: Store.down.chat, head: '', top: '', hint: '편하게 말하세요', empty: '아직 대화가 없습니다. 먼저 말을 걸어 보세요.', seen: 0 }); if (!document.hidden && l.length) { chatSeen = Math.max(chatSeen, l.at(-1).at); disk.set(CK, chatSeen); } sawAll('chat', l); return; }
   const w = worries().find(x => x.id === at.id), l = tidy(Store.msgs), k = ['w', w?.uid, at.id].join('|'); $('#chat').classList.toggle('gone', !w && !!Store.wlive);
-  drawChat({ ...base, live: Store.msgsLive, list: l, more: false, down: Store.down.room, seen: seenIn, hint: '답글 쓰기', empty: w ? '아직 답글이 없습니다. 첫 답글을 남겨 보세요.' : '', tellTo: [...new Set([w?.uid, ...l.map(m => m.uid)])].filter(u => u && u !== Store.me),
+  drawChat({ ...base, readers: readers(l), live: Store.msgsLive, list: l, more: false, down: Store.down.room, seen: seenIn, hint: '답글 쓰기', empty: w ? '아직 답글이 없습니다. 첫 답글을 남겨 보세요.' : '', tellTo: [...new Set([w?.uid, ...l.map(m => m.uid)])].filter(u => u && u !== Store.me),
     head: `<div class="title">${BACK}<h1>${w ? esc(nickOf(w.uid)) + (w.uid === Store.me ? ' (나)' : '') + '의 고민' : '고민'}</h1>${w?.uid === Store.me ? `<button type="button" class="text" data-wdel="${esc(at.id)}">${sure === k ? '답글까지 모두 지우기' : '고민 지우기'}</button>` : ''}</div>`,
     top: w ? `<div class="said"><p class="long">${esc(w.text)}</p><p class="sub">${clock(w.at)}</p><div class="row acts">${heart('w' + w.id, w.uid, w.uid, key(new Date(w.at)))}</div></div>` : Store.wlive ? '<p class="sub">지워진 고민입니다.</p>' : '' });
-  if (!document.hidden && l.length) { rseen[at.id] = Math.max(rseen[at.id] || 0, l.at(-1).at); disk.set(RS, rseen); }
+  if (!document.hidden && l.length) { rseen[at.id] = Math.max(rseen[at.id] || 0, l.at(-1).at); disk.set(RS, rseen); } if (w) sawAll(at.id, l);
 }
 async function delWorry(id) { const k = ['w', Store.me, id].join('|'); if (sure !== k) { sure = k; render(); setTimeout(() => { if (sure === k) { sure = ''; render(); } }, 4000); return; } sure = ''; if (!await ready()) return; try { const r = await Store.delWorry(id); to('worry', true); r === 'later' ? later() : say('고민을 지웠습니다'); } catch (e) { console.warn(e); blocked(); } }
 

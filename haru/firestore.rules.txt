@@ -56,6 +56,12 @@ service cloud.firestore {
           && request.resource.data.data is bytes && request.resource.data.data.size() <= 500000;
         allow delete: if member() && (resource.data.uid == request.auth.uid || ('room' in resource.data && host(resource.data.room)));
       }
+      match /read/{id} {
+        allow read: if member();
+        allow create, update: if mine() && request.resource.data.keys().hasOnly(['uid','room','at']) && request.resource.data.at is number
+          && request.resource.data.room is string && request.resource.data.room.size() <= 40 && id == request.auth.uid + '_' + request.resource.data.room;
+        allow delete: if member() && (resource.data.uid == request.auth.uid || host(resource.data.room));
+      }
       match /cfg/{id} { allow get: if member(); }
       match /talk/{id} {
         allow read: if member();

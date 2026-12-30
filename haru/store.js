@@ -8,6 +8,7 @@
 //   rooms/<방 열쇠>/chat/<id>             {uid, text, at, pic?, w?, h?} 자유 대화
 //     답장은 id가 <새 id>_re_<원래 말의 id>이다
 //   rooms/<방 열쇠>/pics/<id>             {uid, data, room?} 사진
+//   rooms/<방 열쇠>/read/<사람>_<방>        {uid, room, at} 어디까지 읽었는지. room은 고민 id, 자유 대화는 'chat'
 //   rooms/<방 열쇠>/push/<사람>_<기기>       {uid, token} 알림 받을 기기. 토큰 뒤에 ' 끈종류'가 붙는다(d 일기, t 답글, w 고민, c 대화, l 공감)
 //   rooms/<방 열쇠>/cfg/push              알림 발송 전용 키. 서버가 없어 글 쓴 기기가 직접 보낸다. 이 키로는 알림 발송만 된다
 // 방 열쇠는 초대 링크의 # 뒤에 있다. 규칙 원본은 공개 레포에 두지 않는다(열쇠가 들어 있음).
@@ -16,7 +17,7 @@ const LS = { get(k) { try { return localStorage.getItem('haru-' + k); } catch { 
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
 let F, A, db, auth, it, pass = null, stops = [], lim = 100, tries = 0, wait = 0, cb, up, down; let clim = 50, sentAt = 0; const subs = {}; const urls = {}, pics = new Map(), told = new Set(); let dead = false; const kept = new Map(); let opened = new Promise((a, b) => { up = a; down = b; }); opened.catch(() => {}); // 거부되면 몇 번 다시 해 본 뒤에 링크가 틀렸다고 알린다
 export const Store = {
-  me: null, canWrite: false, people: {}, days: {}, talk: {}, chat: [], chatMore: false, worries: [], recent: [], msgs: [], down: {}, extra: {}, older: {}, more: false, room: null, name: null,
+  me: null, canWrite: false, people: {}, days: {}, talk: {}, chat: [], chatMore: false, worries: [], recent: [], msgs: [], reads: null, down: {}, extra: {}, older: {}, more: false, room: null, name: null,
   findRoom(s) { const m = String(s).match(/#?([a-z2-7]{24})$/); return m ? m[1] : null; },
   pickRoom() { const r = this.findRoom(location.hash) || LS.get('room'); if (!r) return false; this.room = r; this.name = LS.get('name'); LS.set('room', r); if (location.hash !== '#' + r) history.replaceState(history.state, '', '#' + r); return true; },
   link() { return location.origin + location.pathname + '#' + this.room; },
@@ -36,7 +37,7 @@ export const Store = {
   },
   _go() {
     this.me = auth.currentUser.uid; this.canWrite = true; F.setDoc(F.doc(this._col('people'), this.me), { nick: this.name }).catch(() => {}); if (this.bell()) this.bellOn().catch(() => {});
-    this._watch(...cb); this._chat(); this._live('worry', () => F.query(this._col('worry'), F.orderBy('at', 'desc'), F.limit(100)), (l, s) => { this.worries = l; this.wlive ||= !s.metadata.fromCache; }); this._live('recent', () => F.query(this._col('wchat'), F.orderBy('at', 'desc'), F.limit(200)), l => { this.recent = l; }); if (this.msgsOf) this.openRoom(this.msgsOf); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
+    this._watch(...cb); this._chat(); this._live('worry', () => F.query(this._col('worry'), F.orderBy('at', 'desc'), F.limit(100)), (l, s) => { this.worries = l; this.wlive ||= !s.metadata.fromCache; }); this._live('recent', () => F.query(this._col('wchat'), F.orderBy('at', 'desc'), F.limit(200)), l => { this.recent = l; }); if (this.msgsOf) this.openRoom(this.msgsOf); if (this.readOf) this.watchRead(this.readOf); setTimeout(() => this._pass().catch(() => {}), 2500); // 발송 허가를 미리 받아 두어, 글을 올리자마자 닫아도 알림이 덜 빠지게 한다
   },
   // 이름이 곧 계정이다. 방 열쇠를 섞으므로 링크가 없는 사람은 이름을 알아도 들어올 수 없다. 링크가 있는 사람끼리는 서로 믿는다
   async _id(name) { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(this.room + '|' + name.normalize('NFC').replace(/\s/g, '').toLowerCase())))].map(x => x.toString(16).padStart(2, 0)).join(''); return { mail: 'n' + h.slice(0, 24) + '@haru.invalid', pass: h.slice(24) }; },
@@ -72,9 +73,12 @@ export const Store = {
   // 고민의 대화방. 보고 있는 방 하나만 전체를 지켜본다
   openRoom(id) { if (this.msgsOf !== id) { this.msgsOf = id; this.msgs = []; this.msgsLive = false; } if (F && this.me) this._live('room', () => F.query(this._col('wchat'), F.where('room', '==', id)), (l, s) => { if (this.msgsOf === id) { this.msgs = l; this.msgsLive ||= l.length > 0 || !s.metadata.fromCache; } }); },
   closeRoom() { subs.room?.stop?.(); delete subs.room; this.msgsOf = null; this.msgs = []; },
+  // 읽음. 보고 있는 방 하나만 지켜본다. 서버 것을 받기 전에는 reads가 null이다
+  watchRead(room) { if (this.readOf === room && subs.read) return; this.readOf = room; this.reads = null; subs.read?.stop?.(); delete subs.read; if (room && F && this.me) this._live('read', () => F.query(this._col('read'), F.where('room', '==', room)), (l, s) => { if (this.readOf === room && (this.reads || !s.metadata.fromCache)) this.reads = l; }); },
+  markRead(room, at) { return F.setDoc(F.doc(this._col('read'), this.me + '_' + room), { uid: this.me, room, at }).catch(e => console.warn('읽음', e.code)); },
   addWorry(text) { const r = F.doc(this._col('worry')); return this._w(F.setDoc(r, { uid: this.me, text, at: Date.now() }), () => this._tell('새 고민을 올렸습니다', 'w' + r.id, 'w', null, 'room-' + r.id)); },
   async delWorry(id) { // 방의 글과 사진을 먼저 지우고 고민을 마지막에 지운다(남의 글을 지울 권한이 고민 주인에게서 나온다)
-    const l = (await F.getDocs(F.query(this._col('wchat'), F.where('room', '==', id)))).docs.flatMap(d => [d.ref, ...(d.data().pic ? [F.doc(this._col('pics'), d.data().pic)] : [])]); l.push(F.doc(this._col('worry'), id));
+    const l = (await F.getDocs(F.query(this._col('wchat'), F.where('room', '==', id)))).docs.flatMap(d => [d.ref, ...(d.data().pic ? [F.doc(this._col('pics'), d.data().pic)] : [])]); l.push(...(await F.getDocs(F.query(this._col('read'), F.where('room', '==', id)))).docs.map(d => d.ref), F.doc(this._col('worry'), id));
     for (let i = 0; i < l.length; i += 300) { const b = F.writeBatch(db); l.slice(i, i + 300).forEach(x => b.delete(x)); if (await this._w(b.commit()) === 'later') return 'later'; } return 'ok';
   },
   chatSend(text, p, room, only, re) { // 글과 사진을 한 번에 넣어 한쪽만 올라가는 일이 없게 한다
