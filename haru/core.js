@@ -22,6 +22,15 @@ const int = (x, n) => Number.isInteger(x) && x >= 1 && x <= n ? x : null, arr = 
 export const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 export const clean = (o = {}) => ({ m: int(o.m, 5), e: int(o.e, 5), st: int(o.st, 5), feel: [...new Set(arr(o.feel).filter(x => typeof x === 'string').map(word).filter(Boolean))].slice(0, 30), body: BODY.filter(x => arr(o.body).includes(x)),
   ev: arr(o.ev).filter(v => !v?.q).slice(0, 9).map(v => ({ x: str(v?.x, 500), g: int(v?.g, 3) })), note: str(o.note, 5000), pics: arr(o.pics).filter(p => typeof p?.id === 'string' && p.id).slice(0, 5).map(p => ({ id: p.id.slice(0, 40), w: +p.w || 4, h: +p.h || 3 })), worry: str(o.worry, 2000) || str(arr(o.ev).find(v => v?.q)?.x, 2000), at: Number.isFinite(o.at) ? o.at : 0 });
+// 일기 팁: 네 가지 물음에 답하면 [소제목, 답]을 이어 붙인 글 하나가 된다. 저장하는 칸은 그냥 일기와 같다
+export const TIP = [['기억에 남은 순간', '어떤 순간이 기억에 남았나요?', '점심때 친구가 먼저 말을 걸어 줬다'], ['그때의 감정', '그때 어떤 감정을 느꼈나요?', '반갑고 조금 놀랐다'], ['그렇게 느낀 이유', '왜 그런 감정을 느꼈나요?', '요즘 혼자 먹는 날이 많았다'], ['나에 대해 알게 된 것', '나에 대해 무엇을 알게 됐나요?', '먼저 다가와 주는 걸 좋아한다']];
+export const tipJoin = a => a.map((x, i) => x.trim() && TIP[i][0] + '\n' + x.trim()).filter(Boolean).join('\n\n');
+export const tipSplit = s => { // 팁으로 쓴 글이 아니면 null
+  const a = ['', '', '', '']; let n = -1;
+  for (const [j, x] of s.split('\n').entries()) { const i = TIP.findIndex((t, i) => i > n && t[0] === x); if (i >= 0 && (!j || a[n]?.endsWith('\n\n'))) n = i; else if (n < 0) return null; else a[n] += x + '\n'; }
+  return a.map(x => x.trim());
+};
+export const tipShow = s => { const a = tipSplit(s); return a ? a.map((x, i) => x && `<b>${TIP[i][0]}</b>\n${esc(x)}`).filter(Boolean).join('\n\n') : esc(s); };
 // 서버에는 고민을 ev 목록 안에 q 표시로 넣는다(보안 규칙이 정한 칸만 쓸 수 있어서)
 export const pack = ({ worry, ...d }) => ({ ...d, ev: [...d.ev.map(v => ({ ...v, x: v.x.trim() })).filter(v => v.x), ...(worry.trim() ? [{ q: 1, x: worry.trim() }] : [])], note: d.note.trim() });
 export const filled = d => !!(d.m || d.e || d.worry.trim() || d.st || d.feel.length || d.body.length || d.note.trim() || d.pics.length || d.ev.some(v => v.x.trim()));

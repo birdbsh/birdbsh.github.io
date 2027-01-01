@@ -1,8 +1,8 @@
-import { Store } from './store.js?v=17';
-import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell } from './core.js?v=17';
-import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=17';
-import { pick, strip, frame, lazy, big } from './pics.js?v=17';
-import { drawStats, statsClick, statsWho } from './stats.js?v=17';
+import { Store } from './store.js?v=18';
+import { $, $$, esc, MOOD, ENERGY, STRESS, pack, HOW, key, today, move, local, nice, dayName, icon, isDate, word, str, clean, filled, state, round, tile, tell, TIP, tipJoin, tipSplit, tipShow } from './core.js?v=18';
+import { drawChat, chatClick, enterRoom, send, tidy } from './chat.js?v=18';
+import { pick, strip, frame, lazy, big } from './pics.js?v=18';
+import { drawStats, statsClick, statsWho } from './stats.js?v=18';
 const clock = t => { const d = new Date(t), h = d.getHours(); return `${key(d) === today() ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 `}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, 0)}`; };
 const say = m => { $('#say').textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $('#say').textContent = '', m.length > 80 ? 20000 : 3500); };
 const disk = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -37,7 +37,18 @@ const DK = 'haru-draft-3'; let drafts = disk.get(DK) || {}, day = today(), D, se
 const mine = k => { const p = (Store.days[Store.me] || []).find(p => p.id === k); return p ? clean(p) : Store.older[k] ? clean(Store.older[k]) : null; };
 // 예전에 '상황'과 '고민'으로 나눠 적은 글은 고칠 때 본문에 이어 붙인다. 너무 길면 나뉜 채로 둔다
 const join = d => { const t = [d.note, ...d.ev.filter(v => v.x.trim()).map(v => v.x + (v.g ? ` (${HOW[v.g - 1]})` : '')), d.worry && '고민: ' + d.worry].filter(Boolean).join('\n\n'); return t.length > 5000 ? d : { ...d, note: t, ev: [], worry: '' }; };
-const load = () => { D = join(clean(drafts[day] || mine(day) || {})); };
+// 팁: 물음 네 칸에 나눠 쓴다. tip이 null이면 그냥 쓰기. 빈 일기는 마지막에 고른 방식으로 연다
+const TK = 'haru-tip'; let tip = null, plain = '';
+const load = () => { D = join(clean(drafts[day] || mine(day) || {})); tip = plain === day ? null : tipSplit(D.note) || (!D.note && disk.get(TK) ? ['', '', '', ''] : null); };
+const paper = () => `<div class="row tiphead"><h2>일기</h2><button type="button" id="tip">${tip ? '팁 끄기' : '팁'}</button></div>` + (tip ? `<p class="sub">쓰고 싶은 칸만 한두 문장씩 적어 보세요.</p>${TIP.map((t, i) => `<div><label for="q${i}">${t[1]}</label><textarea id="q${i}" data-q="${i}" rows="1" class="paper" placeholder="예: ${t[2]}">${esc(tip[i])}</textarea></div>`).join('')}`
+  : `<textarea id="long" class="paper" maxlength="5000" aria-label="일기" placeholder="오늘 하루를 자유롭게 적어 보세요.">${esc(D.note)}</textarea>`);
+const fit = () => { if (tip) $$('[data-q]').forEach((t, i) => { t.maxLength = Math.max(tip[i].length, 4900 - tip.reduce((n, x, j) => n + (j === i ? 0 : x.length), 0)); }); }; // 네 칸을 합쳐 5000자를 넘지 않게
+const drawPaper = () => { $('#paper').innerHTML = paper(); $$('#paper textarea').forEach(t => grow(t)); fit(); };
+function setTip() { // 쓰던 글은 첫 칸으로 옮기고, 끄면 답을 이어 붙인 글로 돌려준다
+  const was = D.note; if (!tip && was.length > 4900 && !tipSplit(was)) return say('글이 길어서 팁을 쓸 수 없습니다');
+  if (tip) { D.note = tip.slice(1).some(x => x.trim()) ? tipJoin(tip) : tip[0]; tip = null; plain = day; } else { tip = tipSplit(was) || [was, '', '', '']; D.note = tipJoin(tip); plain = ''; }
+  disk.set(TK, tip ? 1 : 0); if (D.note !== was) keep(); drawPaper(); const l = [...$$('#paper textarea')]; (l.find(t => !t.value) || l[0]).focus();
+}
 const keep = () => { drafts[day] = D; disk.set(DK, drafts); btn(); };
 const btn = () => { const b = $('#post'); if (!b) return; const up = mine(day), n = fresh[day]?.length; b.disabled = sending || !(filled(D) || n); b.textContent = sending ? '올리는 중' : up ? '고친 일기 올리기' : '일기 올리기'; $('#dst').textContent = n ? '아직 안 올렸습니다. 사진은 올려야 남습니다.' : drafts[day] ? '임시로 저장했습니다. 아직 안 올렸습니다.' : up ? '올린 일기입니다. 고치면 바로 바뀝니다.' : '올리면 초대 링크를 가진 사람 모두에게 보입니다.'; };
 const opts = (id, f) => f.map((x, i) => `<button type="button" id="${id}${i + 1}" data-one="${id}" data-v="${i + 1}" aria-pressed="${D[id] === i + 1}">${x}</button>`).join('');
@@ -45,12 +56,12 @@ const shapes = (id, t, set) => `<fieldset><legend>${t}</legend><div class="five"
 
 function drawWrite() {
   $('#write').innerHTML = `<div class="wrap narrow"><div class="date">${BACK.replace('aria-label="뒤로"', 'aria-label="닫기"').replace(/ d="[^"]+"/, ' d="M6 6l12 12M18 6 6 18"')}<span class="gap"></span><button type="button" class="step" id="pd" aria-label="하루 전">‹</button><h1>${nice(day)}</h1><button type="button" class="step" id="nd" aria-label="하루 뒤" ${day >= today() ? 'disabled' : ''}>›</button><span class="gap"></span><span class="back"></span></div>
-  <textarea id="long" class="paper" maxlength="5000" aria-label="일기" placeholder="오늘 하루를 자유롭게 적어 보세요.">${esc(D.note)}</textarea>
+  <div id="paper"></div>
   <div id="wpicks" class="strip" hidden></div><div><label class="file wide">${icon('photo')}<span>사진 넣기</span><input type="file" id="wfile" accept="image/*" multiple></label></div>
   <fieldset><legend>오늘 기분</legend><div class="five">${opts('m', MOOD.map(x => `<i style="background:${x[0]}"></i>${x[1]}`))}</div></fieldset>
   ${shapes('e', '오늘 몸 상태', ENERGY)}
   <div class="send"><button type="button" class="btn" id="post"></button><p class="sub" id="dst"></p></div></div>`;
-  drawPicks(); btn(); grow($('#long'));
+  drawPaper(); drawPicks(); btn();
 }
 const drawPicks = () => { const l = [...D.pics, ...(fresh[day] || [])], el = $('#wpicks'); if (!el) return; el.innerHTML = strip(l); el.hidden = !l.length; lazy(el); };
 async function addPics(files) { const k = day, l = fresh[k] ||= []; await pick(files, l, 5 - D.pics.length, say); if (k === day) { drawPicks(); btn(); } }
@@ -82,9 +93,9 @@ async function post() {
 /* ── 일기 모음 ── */
 let who = '', max = 20, sure = '', old = null; const cards = new Map(), text = {}, open = new Set(), full = new Set();
 const SK = 'haru-hankan-seen'; let seen = disk.get(SK) || 0;
-const body = (p, k, whole, n) => { const st = [p.e && `몸 상태 ${ENERGY[p.e - 1]}`, p.st && `긴장 ${STRESS[p.st - 1]}`, ...p.body].filter(Boolean), long = p.note.length > 350 || p.note.split('\n').length > 10, cut = long && !whole && !full.has(k), mood = [p.m && MOOD[p.m - 1][1], ...p.feel].filter(Boolean).join(', ');
+const body = (p, k, whole, n) => { const st = [p.e && `몸 상태 ${ENERGY[p.e - 1]}`, p.st && `긴장 ${STRESS[p.st - 1]}`, ...p.body].filter(Boolean), tips = tipSplit(p.note), long = p.note.length > 350 || p.note.split('\n').length > (tips ? 16 : 10), cut = long && !whole && !full.has(k), mood = [p.m && MOOD[p.m - 1][1], ...p.feel].filter(Boolean).join(', ');
   return `<div class="by">${p.m || state(p) ? `<div class="tile" role="img" aria-label="${tell(p.m, state(p))}">${tile(p.m, state(p))}</div>` : ''}<div><h3>${esc(nickOf(p.uid))}</h3>${mood ? `<p class="sub">${esc(mood)}</p>` : ''}</div></div>
-  ${p.note ? `<p class="long${cut ? ' cut' : ''}">${esc(p.note)}</p>${cut ? `<button type="button" class="text" data-full="${esc(k)}">더 읽기</button>` : ''}` : ''}${p.pics.length ? `<div class="shots">${p.pics.map(x => frame(x, nickOf(p.uid))).join('')}</div>` : ''}
+  ${p.note ? `<p class="long${cut ? ' cut' : ''}${tips ? ' tips' : ''}">${tipShow(p.note)}</p>${cut ? `<button type="button" class="text" data-full="${esc(k)}">더 읽기</button>` : ''}` : ''}${p.pics.length ? `<div class="shots">${p.pics.map(x => frame(x, nickOf(p.uid))).join('')}</div>` : ''}
   ${p.ev.some(v => v.x) ? `<ul class="done">${p.ev.filter(v => v.x).map(v => `<li class="long">${esc(v.x)}${v.g ? ` <span class="sub">${HOW[v.g - 1]}</span>` : ''}</li>`).join('')}</ul>` : ''}${p.worry ? `<div class="quote"><h4>고민</h4><p class="long">${esc(p.worry)}</p></div>` : ''}${st.length ? `<p class="sub">${st.join(', ')}</p>` : ''}
   <div class="row acts">${heart('d' + p.uid + '_' + p.day, p.uid, p.uid, p.day)}<button type="button" class="act" data-re="${esc(k)}" aria-expanded="${open.has(k)}">${icon('reply')}답글${n ? ' ' + n : ''}</button>${p.uid === Store.me ? `<button class="text" data-write="${p.day}">고치기</button>${del('p', p.uid, p.day)}` : ''}</div>`; };
 const del = (t, uid, id) => { const k = [t, uid, id].join('|'); return `<button class="text" data-del="${esc(k)}">${sure === k ? '정말 지우기' : '지우기'}</button>`; };
@@ -188,6 +199,7 @@ addEventListener('click', async e => {
   else if (d.kindof) { b.disabled = true; try { await Store.setKind(d.kindof); } catch { say('설정을 바꾸지 못했습니다. 인터넷 연결을 확인하세요'); } b.disabled = false; bell(); }
   else if (d.one) { const v = +d.v; D[d.one] = D[d.one] === v ? null : v; if (d.one === 'e') D.st = null; $$(`[data-one=${d.one}]`).forEach(x => x.setAttribute('aria-pressed', D[d.one] === +x.dataset.v)); keep(); } // 예전 '긴장' 값은 몸 상태를 새로 고르면 비운다
   else if (b.id === 'pd') go(move(aim || day, -1), true); else if (b.id === 'nd') { const n = move(aim || day, 1); if (n <= today()) go(n, true); }
+  else if (b.id === 'tip') setTip();
   else if (b.id === 'post') post();
   else if (d.view) to(d.view);
   else if (b.id === 'setup') { $('#myname').textContent = Store.name; bell(); $('#set').showModal(); }
@@ -204,7 +216,7 @@ addEventListener('click', async e => {
   else if (d.who !== undefined) { who = d.who; max = 20; render(); }
   else if (d.del) { if (sure !== d.del) { sure = d.del; render(); setTimeout(() => { if (sure === d.del) { sure = ''; render(); } }, 4000); return; } sure = ''; const [t, u, i] = d.del.split('|'); try { const p = t === 'p' && (posts().find(p => p.uid === u && p.day === i) || found()); await (t === 'p' ? Store.delDay(u, i, p?.pics.map(x => x.id)) : Store.delTalk(u, i)); say('지웠습니다'); if (t === 'p') { delete drafts[i]; disk.set(DK, drafts); if (at.v === 'day') return back(); } else await again(); } catch { blocked(); } render(); }
 });
-addEventListener('input', e => { if (e.target.id === 'long') { D.note = e.target.value; const y = scrollY; grow(e.target); scrollTo(0, y); keep(); } });
+addEventListener('input', e => { const q = e.target.dataset.q; if (e.target.id === 'long' || q) { if (q) { tip[q] = e.target.value; D.note = tipJoin(tip); fit(); } else D.note = e.target.value; const y = scrollY; grow(e.target); scrollTo(0, y); keep(); } });
 addEventListener('change', async e => { if (e.target.id === 'wfile') { await addPics(e.target.files); e.target.value = ''; } });
 addEventListener('submit', e => { if (e.target.id === 'cf') { e.preventDefault(); send(); } else if (e.target.id === 'wform') { e.preventDefault(); addWorry(); } else if (e.target.id === 'wf') { e.preventDefault(); enter(); } else if (e.target.dataset.to) { e.preventDefault(); talk(e.target); } });
 addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches && e.target.closest('article form,#cf')) { e.preventDefault(); e.target.id === 'ct' ? send() : talk(e.target.form); } });

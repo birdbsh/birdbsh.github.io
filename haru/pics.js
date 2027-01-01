@@ -1,6 +1,6 @@
 // 사진: 줄이기, 필요할 때 불러오기, 크게 보기. 일기와 대화가 같이 쓴다
-import { Store } from './store.js?v=17';
-import { $, $$, esc } from './core.js?v=17';
+import { Store } from './store.js?v=18';
+import { $, $$, esc } from './core.js?v=18';
 // 긴 변 1280px, 400KB 아래의 JPEG로 줄인다. 다시 그리므로 촬영 위치 같은 숨은 정보도 빠진다
 export async function shrink(file) {
   const im = await createImageBitmap(file, { imageOrientation: 'from-image' }); let side = 1280, q = .82;
